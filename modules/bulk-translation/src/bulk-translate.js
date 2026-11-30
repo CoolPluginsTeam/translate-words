@@ -9,7 +9,7 @@ import { selectTargetContent } from './redux-store/features/selectors.js';
 import { buildQuotaRecoverableTranslateInfo, countMergedTranslatedStrings } from './gemini-quota-recoverable.js';
 import { buildMediaPayload, storeMediaStrings } from './components/media-translation/index.js';
 import { filterSourceString } from './components/store-source-string/index.js';
-import { applyFilters } from '@wordpress/hooks';
+import { applyFilters, doAction } from '@wordpress/hooks';
 
 const initBulkTranslate=async (postKeys=[], nonce, storeDispatch, prefix, updateDestoryHandler, signal)=>{
     window.lmatBulkTranslationQuotaExceeded = false;
@@ -229,6 +229,36 @@ export const updateContent=async ({source, postId, sourceLang, lang, editorType,
             }
 
             updateTranslateData({provider: service, sourceLang, targetLang: lang, currentPostId: successPayload.post_id, parentPostId: postId, editorType, updateTranslateDataNonce: successPayload.update_translate_data_nonce, extraData, signal});
+
+            if(editorType !== 'taxonomy'){
+                const strings = store.getState().translatedContent[postId] || {};
+                const pairs = [];
+                Object.keys(strings).forEach((key) => {
+                    const source = strings[key]?.source;
+                    const translation = strings[key]?.translation?.[service]?.[lang];
+                    if('string' === typeof source && 'string' === typeof translation && '' !== translation.trim()){
+                        pairs.push({ source, translation });
+                    }
+                });
+
+                /**
+                 * Action: `lmat.bulkTranslation.postTranslated`
+                 *
+                 * Fires after a post was translated and saved by bulk translation.
+                 *
+                 * @param {Object} context { postId, lang, translationId, updated, service, editorType, pairs }; pairs are
+                 *                         the source strings and their translations.
+                 */
+                doAction('lmat.bulkTranslation.postTranslated', {
+                    postId,
+                    lang,
+                    translationId: successPayload.post_id,
+                    updated: Boolean(successPayload.updated),
+                    service,
+                    editorType,
+                    pairs,
+                });
+            }
 
             successPayload.post_title = '' === successPayload.post_title ? __('N/A', 'translate-words') : successPayload.post_title;
             updateData={targetPostId: successPayload.post_id, targetPostTitle: successPayload.post_title, targetLanguage: lang, postLink: successPayload.post_link, postEditLink: successPayload.post_edit_link, elementorEditLink: successPayload.elementor_edit_link || false, status: 'completed', messageClass: 'success'};
