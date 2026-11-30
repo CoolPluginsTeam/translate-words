@@ -154,6 +154,17 @@ const reducer = (state = TranslateDefaultState, action) => {
         case LmatActionTypes.contentFetchStatus: // Action to save the content fetch status
             // Update the state with the new content fetch status
             return { ...state, contentFetchStatus: action.status };
+        case LmatActionTypes.removeEntries: { // Action to remove entries that do not need translating
+            const next = { ...state, content: { ...state.content }, metaFields: { ...state.metaFields } };
+            action.entries.forEach(({ type, id }) => {
+                if (['title', 'excerpt', 'slug'].includes(type)) {
+                    next[type] = {};
+                } else if (['content', 'metaFields'].includes(type) && undefined !== id) {
+                    delete next[type][id];
+                }
+            });
+            return next;
+        }
         default: // If the action type does not match any case
             return state; // Return the current state unchanged
     }

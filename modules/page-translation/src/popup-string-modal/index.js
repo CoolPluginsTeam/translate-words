@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from "@wordpress/element";
 import { updateTranslateData } from "../helper/index.js";
 import { select } from "@wordpress/data";
+import { doAction } from "@wordpress/hooks";
 import StringPopUpHeader from "./header.js";
 import StringPopUpBody from "./body.js";
 import StringPopUpFooter from "./footer.js";
@@ -99,7 +100,7 @@ const popStringModal = (props) => {
         destroyHandlersRef.current = [];
     
         if (!props.postDataFetchStatus) {
-            props.fetchPostData({
+            Promise.resolve(props.fetchPostData({
                 postId: props.postId,
                 sourceLang: props.sourceLang,
                 targetLang: props.targetLang,
@@ -107,7 +108,12 @@ const popStringModal = (props) => {
                 refPostData: (data) => setRefPostData((prev) => ({ ...prev, ...data })),
                 updateDestroyHandler,
                 signal: abortController.signal,
-            });
+            })).then((result) => {
+                // Every string was removed by an add-on that already knows its translation: nothing to wait for.
+                if (result && result.removed > 0 && 0 === result.remaining) {
+                    setTranslatePending(false);
+                }
+            }).catch(() => {});
         }
     
         return () => {
@@ -184,6 +190,23 @@ const popStringModal = (props) => {
         setTranslatePending(true);
         setHasTranslateError(false);
         setRecoverableAiErrorBlocksUpdate(false);
+
+        /**
+         * Action: `lmat.pageTranslation.afterTranslate`
+         *
+         * Fires when the user applies the translation, before it is written into the editor.
+         *
+         * @param {Object} context { entries, service, sourceLang, targetLang, postId, currentPostId }; each entry has
+         *                         its translations by provider in `translatedData`.
+         */
+        doAction('lmat.pageTranslation.afterTranslate', {
+            entries: select('block-lmatPageTranslation/translate').getTranslationEntries(),
+            service,
+            sourceLang: props.sourceLang,
+            targetLang: props.targetLang,
+            postId: props.postId,
+            currentPostId: props.currentPostId,
+        });
 
         props.translatePost({ postContent: postContent, modalClose: modalClose, service: service });
         props.pageTranslate(true);

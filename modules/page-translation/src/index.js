@@ -6,8 +6,9 @@ import UpdateGutenbergPage from "./create-translated-post/gutenberg/index.js";
 import ClassicPostFetch from "./fetch-post/classic/index.js";
 import UpdateClassicPage from "./create-translated-post/classic/index.js";
 import Notice from "./component/notice/index.js";
-import { select } from "@wordpress/data";
+import { select, dispatch } from "@wordpress/data";
 import { sprintf, __ } from "@wordpress/i18n";
+import { applyFilters } from "@wordpress/hooks";
 
 // Elementor post fetch and update page
 import ElementorPostFetch from "./fetch-post/elementor/index.js";
@@ -135,6 +136,31 @@ const StringModalBodyNotice = () => {
     });
   }
 
+  /**
+   * Filter: `lmat.pageTranslation.modalNotices`
+   *
+   * Adds notices at the top of the strings popup.
+   *
+   * @param {Array<{className: string, message: string|Object}>} notices Notices; message is text or a React element.
+   * @param {Object} context { editorType, sourceLang, targetLang, retranslate }.
+   */
+  const extraNotices = applyFilters("lmat.pageTranslation.modalNotices", [], {
+    editorType,
+    sourceLang: lmatPageTranslationGlobal.source_lang,
+    targetLang: lmatPageTranslationGlobal.target_lang,
+    retranslate: lmatPageTranslationGlobal.retranslate || null,
+  });
+  if (Array.isArray(extraNotices)) {
+    extraNotices.forEach((notice) => {
+      if (notice && notice.message) {
+        notices.push({
+          className: notice.className || "lmat-page-translation-notice lmat-page-translation-notice-info",
+          message: "string" === typeof notice.message ? <p>{notice.message}</p> : notice.message,
+        });
+      }
+    });
+  }
+
   const noticeLength = notices.length;
 
   if (notices.length > 0) {
@@ -187,8 +213,19 @@ const App = () => {
   const [loading, setLoading] = useState(true);
 
   const fetchPostData = async (data) => {
-    await MetaFieldsFetch(data);
-    await fetchPost(data);
+    // Hold back "fetch done" until the strings are filtered, so no provider starts on the full list.
+    let fetchStatus = null;
+    const fetchData = {
+      ...data,
+      updatePostDataFetch: (status) => {
+        fetchStatus = status;
+      },
+    };
+
+    await MetaFieldsFetch(fetchData);
+    await fetchPost(fetchData);
+
+    const filterResult = await filterSourceStrings();
 
     const allEntries = wp.data
       .select("block-lmatPageTranslation/translate")
@@ -219,6 +256,59 @@ const App = () => {
         sourceWordCount: totalWordCount,
         sourceCharacterCount: totalCharacterCount,
       });
+
+    if (null !== fetchStatus) {
+      data.updatePostDataFetch(fetchStatus);
+    }
+
+    return filterResult;
+  };
+
+  /**
+   * Lets add-ons drop strings that do not need translating (see `lmat.pageTranslation.sourceStrings`).
+   *
+   * @returns {Promise<{total: number, removed: number, remaining: number}>}
+   */
+  const filterSourceStrings = async () => {
+    const entries = select("block-lmatPageTranslation/translate").getTranslationEntries();
+    let kept = entries;
+
+    try {
+      /**
+       * Filter: `lmat.pageTranslation.sourceStrings`
+       *
+       * Runs once the source is fetched, before any string is translated. Return the entries that still need
+       * translating (or a Promise of them); the others are removed from the table and no provider gets them.
+       * Supply their translation with `lmat.pageTranslation.translatedString`.
+       *
+       * @param {Array<{type: string, id: string, source: string}>} entries Entries to translate.
+       * @param {Object} context { sourceLang, targetLang, postId, currentPostId, editorType, retranslate }.
+       */
+      kept = await applyFilters("lmat.pageTranslation.sourceStrings", entries, {
+        sourceLang,
+        targetLang,
+        postId,
+        currentPostId,
+        editorType,
+        retranslate: window.lmatPageTranslationGlobal.retranslate || null,
+      });
+    } catch (e) {
+      // An add-on error must not stop the translation: translate everything.
+      kept = entries;
+    }
+
+    if (!Array.isArray(kept) || kept.length >= entries.length) {
+      return { total: entries.length, removed: 0, remaining: entries.length };
+    }
+
+    const keep = new Set(kept.map((entry) => entry && entry.type + "\u0000" + entry.id));
+    const removed = entries
+      .filter((entry) => !keep.has(entry.type + "\u0000" + entry.id))
+      .map((entry) => ({ type: entry.type, id: entry.id }));
+
+    dispatch("block-lmatPageTranslation/translate").removeEntries(removed);
+
+    return { total: entries.length, removed: removed.length, remaining: entries.length - removed.length };
   };
 
   const updatePostDataFetch = (status) => {

@@ -263,3 +263,15 @@ export const contentFetchStatus = (status) => {
         status: status
     }
 }
+
+/**
+ * Action creator for removing entries that do not need translating.
+ * @param {Array<{type: string, id: string}>} entries - Entries to remove, as getTranslationEntries() lists them.
+ * @returns {Object} The action object containing the type and entries.
+ */
+export const removeEntries = (entries) => {
+    return {
+        type: LmatActionTypes.removeEntries,
+        entries: Array.isArray(entries) ? entries : []
+    }
+}

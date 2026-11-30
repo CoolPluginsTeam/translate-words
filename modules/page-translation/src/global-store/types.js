@@ -62,6 +62,9 @@ const LmatActionTypes = {
 
     // Action type for saving the content fetch status
     contentFetchStatus: 'CONTENT_FETCH_STATUS',
+
+    // Action type for removing entries that do not need translating
+    removeEntries: 'REMOVE_ENTRIES',
 };
 
 export default LmatActionTypes;

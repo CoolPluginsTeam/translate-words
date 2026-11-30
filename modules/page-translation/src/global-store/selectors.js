@@ -1,3 +1,5 @@
+import { applyFilters } from '@wordpress/hooks';
+
 /**
  * Retrieves the translation entries from the given state.
  *
@@ -139,6 +141,37 @@ export const getBlockRules = (state) => {
  * @returns {string} The translated string for the given type and source, or the original source text if no translation is found.
  */
 export const getTranslatedString = (state, type, source, id = null, provider = null) => {
+    const translation = findTranslatedString(state, type, source, id, provider);
+
+    if (undefined !== translation) {
+        return translation;
+    }
+
+    /**
+     * Filter: `lmat.pageTranslation.translatedString`
+     *
+     * Supplies a translation for a string the app has none for, for example one an add-on removed from the
+     * table with `lmat.pageTranslation.sourceStrings` because it already knows its translation.
+     *
+     * @param {string} source  Source text, used when no add-on returns a translation.
+     * @param {Object} context { type, id, source, provider }.
+     */
+    const filtered = applyFilters('lmat.pageTranslation.translatedString', source, { type, id, source, provider });
+
+    return 'string' === typeof filtered ? filtered : source;
+};
+
+/**
+ * Translated string from the store, undefined when the store has none for that provider.
+ *
+ * @param {Object} state - The state object containing translation data.
+ * @param {string} type - The type of the translation entry.
+ * @param {string} source - The source text of the translation entry.
+ * @param {string} id - The identifier of the translation entry.
+ * @param {string} provider - The provider of the translation.
+ * @returns {string|undefined}
+ */
+const findTranslatedString = (state, type, source, id = null, provider = null) => {
 
     // Check if the type is 'title' or 'excerpt' and if the source matches
     if (['title', 'excerpt'].includes(type) && state[type].source === source && state[type].translatedData && state[type].translatedData[provider]) {
@@ -157,8 +190,8 @@ export const getTranslatedString = (state, type, source, id = null, provider = n
         // Return the target text if it exists, otherwise return the source text
         return undefined !== state.content[id]?.translatedData[provider] ? state.content[id]?.translatedData[provider] : state.content[id]?.source;
     }
-    // If no matches, return the original source text
-    return source;
+    // No translation in the store.
+    return undefined;
 }
 
 /**
