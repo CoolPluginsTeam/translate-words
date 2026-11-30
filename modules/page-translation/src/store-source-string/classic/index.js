@@ -57,7 +57,7 @@ const ClassicSaveSource = (post_data) => {
                 const action = `${key}SaveSource`;
                 dispatch('block-lmatPageTranslation/translate')[action](post_data[key]);
             }
-        }else if(key === 'slug_name' && lmatPageTranslationGlobal.slug_translation_option === 'slug_translate'){
+        }else if(key === 'slug_name' && lmatPageTranslationGlobal.slug_translation_option === 'slug_translate' && !lmatPageTranslationGlobal.retranslate){
             if(post_data[key] && post_data[key].trim() !== ''){
                 dispatch('block-lmatPageTranslation/translate').slugSaveSource(post_data[key]);
             }

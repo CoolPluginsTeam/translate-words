@@ -153,10 +153,20 @@ const SettingModal = (props) => {
                 ele.addEventListener('click', openModalOnLoadHandler);
             }
         })
+
+        /**
+         * Event: `lmat-page-translation:open` on `document`.
+         *
+         * Opens the provider popup, as the translate button does. An add-on fires it to start the app on an
+         * existing post, where there is no translate button.
+         */
+        document.addEventListener('lmat-page-translation:open', handleMetaFieldBtnClick);
+
         return () => {
             if (metaFieldBtn) {
                 metaFieldBtn.removeEventListener('click', handleMetaFieldBtnClick);
             }
+            document.removeEventListener('lmat-page-translation:open', handleMetaFieldBtnClick);
         }
     }, [serviceModalErrors])
 

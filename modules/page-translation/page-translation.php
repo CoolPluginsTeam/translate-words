@@ -227,6 +227,16 @@ class Linguator_Page_Translation {
 	 */
 	public function linguator_enqueue_gutenberg_translate_assets() {
 		$current_screen = get_current_screen();
+
+		// An existing post an add-on asked to translate again (see get_existing_post_context()).
+		if ( method_exists( $current_screen, 'is_block_editor' ) && $current_screen->is_block_editor() ) {
+			$context = $this->get_existing_post_context();
+			if ( $context ) {
+				$this->enqueue_existing_post_assets( $context, 'gutenberg' );
+				return;
+			}
+		}
+
 		if (
 			isset( $_GET['from_post'], $_GET['new_lang'], $_GET['_wpnonce'] ) &&
 			wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'new-post-translation' )
@@ -288,6 +298,15 @@ class Linguator_Page_Translation {
 
 		if ( isset( $current_screen ) && isset( $current_screen->id ) && $current_screen->id === 'edit-page' ) {
 			return;
+		}
+
+		// An existing post an add-on asked to translate again (see get_existing_post_context()).
+		if ( method_exists( $current_screen, 'is_block_editor' ) && ! $current_screen->is_block_editor() ) {
+			$context = $this->get_existing_post_context();
+			if ( $context ) {
+				$this->enqueue_existing_post_assets( $context, 'classic' );
+				return;
+			}
 		}
 
 		if (
@@ -407,6 +426,109 @@ class Linguator_Page_Translation {
 
 		wp_enqueue_style( 'lmat-elementor-translate', plugins_url( 'admin/assets/css/lmat-elementor-translate.min.css', LINGUATOR_ROOT_FILE ), array(), LINGUATOR_VERSION );
 		$this->linguator_enqueue_automatic_translate_assets( $parent_post_language_slug, $post_language_slug, 'elementor', $data );
+	}
+
+	/**
+	 * Context of an existing post the page translation app runs on, null when it only runs on new translations.
+	 *
+	 * Only on the edit screen of a translated post type, for users who may edit both the post and the post it is
+	 * translated from.
+	 *
+	 * @since 2.3.0
+	 *
+	 * @return array|null Context from the `lmat_page_translation_context` filter, with `source_id` as an integer.
+	 */
+	private function get_existing_post_context() {
+		global $post, $pagenow;
+
+		if ( 'post.php' !== $pagenow || ! ( $post instanceof \WP_Post ) || ! function_exists( 'LMAT' ) || ! LMAT()->model->is_translated_post_type( $post->post_type ) ) {
+			return null;
+		}
+
+		/**
+		 * Filters whether the page translation app runs on an existing post, for example to translate it again
+		 * after its source changed.
+		 *
+		 * By default the app only runs on a new translation (post-new.php with from_post and new_lang). Return an
+		 * array to run it on the post being edited: `source_id` is the post to translate from (required); any other
+		 * keys are passed to the app as `lmatPageTranslationGlobal.retranslate`. On an existing post the app does
+		 * not offer itself on load and opens when `lmat-page-translation:open` is fired on `document`; it replaces
+		 * the content but never the slug.
+		 *
+		 * @since 2.3.0
+		 *
+		 * @param array|null $context Default null.
+		 * @param \WP_Post   $post    Post being edited.
+		 */
+		$context = apply_filters( 'lmat_page_translation_context', null, $post );
+		if ( ! is_array( $context ) || empty( $context['source_id'] ) ) {
+			return null;
+		}
+
+		$source_id = absint( $context['source_id'] );
+		if ( $source_id === (int) $post->ID || ! get_post( $source_id ) ) {
+			return null;
+		}
+
+		// Fetching the source content needs edit_post on it, as for a new translation.
+		if ( ! current_user_can( 'edit_post', $post->ID ) || ! current_user_can( 'edit_post', $source_id ) ) {
+			return null;
+		}
+
+		$context['source_id'] = $source_id;
+
+		return $context;
+	}
+
+	/**
+	 * Loads the page translation app on an existing post, translating from the context's source.
+	 *
+	 * Posts built with Elementor, Divi or WPBakery are left out.
+	 *
+	 * @since 2.3.0
+	 *
+	 * @param array  $context     Context from get_existing_post_context().
+	 * @param string $editor_type 'gutenberg' or 'classic'.
+	 * @return void
+	 */
+	private function enqueue_existing_post_assets( array $context, $editor_type ) {
+		global $post;
+
+		$source_id   = $context['source_id'];
+		$source_lang = linguator_get_post_language( $source_id, 'slug' );
+		$target_lang = linguator_get_post_language( $post->ID, 'slug' );
+		if ( ! $source_lang || ! $target_lang || $source_lang === $target_lang ) {
+			return;
+		}
+
+		$builders = array(
+			'builder' === get_post_meta( $source_id, '_elementor_edit_mode', true ),
+			'on' === get_post_meta( $source_id, '_et_pb_use_builder', true ),
+			in_array( get_post_meta( $source_id, '_wpb_vc_js_status', true ), array( 'true', true ), true ),
+		);
+		if ( in_array( true, $builders, true ) ) {
+			return;
+		}
+
+		$data = array(
+			'action_fetch'   => 'lmat_fetch_post_content',
+			'parent_post_id' => $source_id,
+			'retranslate'    => $context,
+		);
+
+		if ( 'gutenberg' === $editor_type ) {
+			$data['action_block_rules'] = 'lmat_block_parsing_rules';
+		} else {
+			$data['action_update_status'] = 'lmat_update_classic_translate_status';
+			$data['classic_status_key']   = wp_create_nonce( 'lmat_classic_translate_nonce' );
+
+			$source_content = get_the_content( null, false, $source_id );
+			if ( preg_match( '/<!--[\s\S]*?-->/s', $source_content ) && strpos( $source_content, '<!--' ) < strpos( $source_content, '-->' ) ) {
+				$data['blockCommentTag'] = 'true';
+			}
+		}
+
+		$this->linguator_enqueue_automatic_translate_assets( $source_lang, $target_lang, $editor_type, $data );
 	}
 
 	public function linguator_enqueue_automatic_translate_assets( $source_lang, $target_lang, $editor_type, $extra_data = array() ) {

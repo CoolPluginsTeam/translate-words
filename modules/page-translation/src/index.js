@@ -24,6 +24,13 @@ import "./index.scss";
 
 const editorType = window.lmatPageTranslationGlobal.editor_type;
 
+/**
+ * Whether the app runs on an existing post (see the `lmat_page_translation_context` PHP filter).
+ *
+ * @returns {boolean}
+ */
+const isExistingPostTranslation = () => Boolean(window.lmatPageTranslationGlobal.retranslate);
+
 const init = () => {
   let lmatModals = new Array();
   const lmatSettingModalWrp =
@@ -418,7 +425,8 @@ if (editorType === "gutenberg") {
 
     const providers = window.lmatPageTranslationGlobal.providers;
 
-    if (sourceLang && "" !== sourceLang && providers.length > 0) {
+    // On an existing post the app opens on request (lmat-page-translation:open), not on load.
+    if (sourceLang && "" !== sourceLang && providers.length > 0 && !isExistingPostTranslation()) {
       insertMessagePopup();
     }
 
@@ -440,7 +448,8 @@ if (editorType === "classic") {
 
     const providers = window.lmatPageTranslationGlobal.providers;
 
-    if (sourceLang && "" !== sourceLang && providers.length > 0) {
+    // On an existing post the app opens on request (lmat-page-translation:open), not on load.
+    if (sourceLang && "" !== sourceLang && providers.length > 0 && !isExistingPostTranslation()) {
       insertMessagePopup();
     }
 

@@ -34,6 +34,11 @@ const translatePost = async (props) => {
 
         editPost(data);
 
+        // An existing post keeps its slug, so its URL does not change.
+        if(lmatPageTranslationGlobal.retranslate){
+            return;
+        }
+
         if(lmatPageTranslationGlobal.slug_translation_option === 'slug_translate'){
             const slugData = select('block-lmatPageTranslation/translate').getTranslatedString('slug', postContent.slug_name, null, service);
 
@@ -171,6 +176,11 @@ const translatePost = async (props) => {
 
         if (postContentData.length <= 0) {
             return;
+        }
+
+        // An existing post already has content: replace it instead of adding the translation after it.
+        if(lmatPageTranslationGlobal.retranslate){
+            dispatch('core/block-editor').resetBlocks([]);
         }
 
         Object.values(postContentData).forEach(block => {

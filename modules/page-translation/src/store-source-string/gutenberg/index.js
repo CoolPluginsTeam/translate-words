@@ -149,7 +149,7 @@ const GutenbergBlockSaveSource = (block, blockRules) => {
             }
         }
 
-        if(key === 'slug_name' && lmatPageTranslationGlobal.slug_translation_option === 'slug_translate'){
+        if(key === 'slug_name' && lmatPageTranslationGlobal.slug_translation_option === 'slug_translate' && !lmatPageTranslationGlobal.retranslate){
             if(block[key] && block[key].trim() !== ''){
                 dispatch('block-lmatPageTranslation/translate').slugSaveSource(block[key]);
             }
