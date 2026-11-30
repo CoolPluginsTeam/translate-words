@@ -1682,6 +1682,26 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 					foreach ( $translate_lang as $lang ) {
 						if ( in_array( $lang, $lmat_langs_slugs ) ) {
 							$post_translate_status = $linguator->model->post->get_translation( $postId, $lang );
+
+							/**
+							 * Filters whether bulk translation translates an existing translation again instead of skipping it.
+							 *
+							 * The translation is then updated in place when it is written (see `lmat_bulk_translate_allow_update`).
+							 *
+							 * @since 2.3.0
+							 *
+							 * @param bool            $include        Default false: existing translations are skipped.
+							 * @param int             $post_id        Source post ID.
+							 * @param string          $lang           Target language slug.
+							 * @param int             $translation_id Existing translation post ID.
+							 * @param WP_REST_Request $request        Entries request.
+							 */
+							if ( $post_translate_status && apply_filters( 'lmat_bulk_translate_include_existing', false, (int) $postId, $lang, (int) $post_translate_status, $params ) ) {
+								$posts_translate[ $postId ]['languages'][]       = $lang;
+								$posts_translate[ $postId ]['existing'][ $lang ] = (int) $post_translate_status;
+								continue;
+							}
+
 							if ( ! $post_translate_status ) {
 								$posts_translate[ $postId ]['languages'][] = $lang;
 							} else {
@@ -1912,6 +1932,38 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 
 			global $linguator;
 			$post_clone   = new \Linguator_Sync_Post_Model( $linguator );
+
+			// An existing translation is only overwritten when an add-on allows it for this request.
+			$target_lang_object = $linguator->model->get_language( $target_language );
+			$existing_id        = $target_lang_object ? (int) $linguator->model->post->get( $source_post_id, $target_lang_object ) : 0;
+			if ( $existing_id > 0 ) {
+				/**
+				 * Filters whether bulk translation may update an existing translation in place.
+				 *
+				 * @since 2.3.0
+				 *
+				 * @param bool            $allow          Default false: the request is refused.
+				 * @param int             $post_id        Source post ID.
+				 * @param int             $translation_id Existing translation post ID.
+				 * @param string          $lang           Target language slug.
+				 * @param WP_REST_Request $request        Request.
+				 */
+				if ( ! apply_filters( 'lmat_bulk_translate_allow_update', false, $source_post_id, $existing_id, $target_language, $request ) ) {
+					return new WP_Error( 'translation_exists', __( 'This post already has a translation in this language.', 'translate-words' ), array( 'status' => 409 ) );
+				}
+
+				/**
+				 * Fires before bulk translation updates an existing translation in place.
+				 *
+				 * @since 2.3.0
+				 *
+				 * @param int    $post_id        Source post ID.
+				 * @param int    $translation_id Translation post ID.
+				 * @param string $lang           Target language slug.
+				 */
+				do_action( 'lmat_before_update_translation', $source_post_id, $existing_id, $target_language );
+			}
+
 			try {
 				// AI-supplied content must keep inline media text while IDs/URLs remap.
 				if ( isset( $post_data['post_content'] ) ) {
@@ -1947,6 +1999,20 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 				}
 			}
 
+			if ( $existing_id > 0 ) {
+				/**
+				 * Fires after bulk translation updated an existing translation in place.
+				 *
+				 * @since 2.3.0
+				 *
+				 * @param int    $post_id        Source post ID.
+				 * @param int    $translation_id Translation post ID.
+				 * @param string $lang           Target language slug.
+				 * @param string $context        Where the update came from: 'bulk'.
+				 */
+				do_action( 'lmat_translation_updated', $source_post_id, (int) $new_post_id, $target_language, 'bulk' );
+			}
+
 			$post_link      = html_entity_decode( get_the_permalink( $new_post_id ) );
 			$post_title_out = html_entity_decode( get_the_title( $new_post_id ) );
 			$post_edit_link = html_entity_decode( get_edit_post_link( $new_post_id ) );
@@ -1972,6 +2038,8 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 					'post_edit_link'              => $post_edit_link,
 					'elementor_edit_link'         => $elementor_edit_link,
 					'update_translate_data_nonce' => wp_create_nonce( 'lmat_update_translate_data_nonce' ),
+					// Whether an existing translation was updated rather than a new one created.
+					'updated'                     => $existing_id > 0,
 				)
 			);
 		}

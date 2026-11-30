@@ -299,7 +299,7 @@ const bulkTranslateEntries = async ({ids, langs, storeDispatch, signal}) => {
     const nonce = lmatBulkTranslationGlobal.nonce;
     let storeParseBlockRules=false;
 
-    const body={
+    let body={
         ids: JSON.stringify(ids),
         lang: JSON.stringify(langs),
         privateKey: bulkTranslatePrivateKey,
@@ -310,6 +310,20 @@ const bulkTranslateEntries = async ({ids, langs, storeDispatch, signal}) => {
     if(lmatBulkTranslationGlobal.taxonomy_page && '' !== lmatBulkTranslationGlobal.taxonomy_page){
         body.taxonomy=lmatBulkTranslationGlobal.taxonomy_page;
         postUrl='lmat:bulk-translate-taxonomy-entries';
+    }
+
+    /**
+     * Filter: `lmat.bulkTranslation.entriesRequest`
+     *
+     * Parameters of the request listing what to translate, for example to ask for existing translations too
+     * (see the `lmat_bulk_translate_include_existing` PHP filter). The base parameters cannot be removed.
+     *
+     * @param {Object} body    Request parameters.
+     * @param {Object} context { ids, langs, route }.
+     */
+    const filteredBody = applyFilters('lmat.bulkTranslation.entriesRequest', { ...body }, { ids, langs, route: postUrl });
+    if (filteredBody && 'object' === typeof filteredBody) {
+        body = { ...filteredBody, ids: body.ids, lang: body.lang, privateKey: body.privateKey, ...(body.taxonomy ? { taxonomy: body.taxonomy } : {}) };
     }
 
     let untranslatedPosts;
