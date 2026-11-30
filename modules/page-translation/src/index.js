@@ -550,10 +550,32 @@ if (editorType === "classic") {
   });
 }
 
+/**
+ * Existing translation in Elementor: mount the app without the Translate button; it opens on
+ * lmat-page-translation:open.
+ */
+const mountElementorExistingPostApp = () => {
+  if (hasElementorTranslateData()) {
+    mountElementorTranslateApp();
+    return;
+  }
+
+  let tries = 0;
+  const retryId = setInterval(() => {
+    tries += 1;
+    if (hasElementorTranslateData()) {
+      clearInterval(retryId);
+      mountElementorTranslateApp();
+    } else if (tries >= 40) {
+      clearInterval(retryId);
+    }
+  }, 250);
+};
+
 // Elementor translate button append
 if (editorType === "elementor") {
   jQuery(window).on("elementor:init", function () {
-    elementor.on("document:loaded", appendElementorTranslateBtn);
+    elementor.on("document:loaded", isExistingPostTranslation() ? mountElementorExistingPostApp : appendElementorTranslateBtn);
   });
 }
 

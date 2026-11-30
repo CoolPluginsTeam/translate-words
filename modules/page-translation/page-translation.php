@@ -386,6 +386,11 @@ class Linguator_Page_Translation {
 		$parent_post_language_slug = get_post_meta( get_the_ID(), '_lmat_parent_post_language_slug', true );
 
 		if ( ( ! empty( $page_translated ) && $page_translated === 'true' ) || empty( $parent_post_language_slug ) ) {
+			// An existing translation an add-on asked to translate again (see get_existing_post_context()).
+			$context = $this->get_existing_post_context();
+			if ( $context ) {
+				$this->enqueue_existing_elementor_assets( $context );
+			}
 			return;
 		}
 
@@ -453,7 +458,8 @@ class Linguator_Page_Translation {
 		 * array to run it on the post being edited: `source_id` is the post to translate from (required); any other
 		 * keys are passed to the app as `lmatPageTranslationGlobal.retranslate`. On an existing post the app does
 		 * not offer itself on load and opens when `lmat-page-translation:open` is fired on `document`; it replaces
-		 * the content but never the slug.
+		 * the content but never the slug. In Elementor it updates the widgets with the same element IDs in the open
+		 * editor (see `lmat.pageTranslation.elementorTranslations`) and the user saves the page.
 		 *
 		 * @since 2.3.0
 		 *
@@ -529,6 +535,45 @@ class Linguator_Page_Translation {
 		}
 
 		$this->linguator_enqueue_automatic_translate_assets( $source_lang, $target_lang, $editor_type, $data );
+	}
+
+	/**
+	 * Loads the page translation app in Elementor on an existing translation, translating from the context's source.
+	 *
+	 * The app reads the source document and writes each translated text into the widget with the same element ID in
+	 * the open editor; the document is saved when the user saves in Elementor, so widgets without a counterpart are
+	 * left as they are. Media texts are left out.
+	 *
+	 * @since 2.3.0
+	 *
+	 * @param array $context Context from get_existing_post_context().
+	 * @return void
+	 */
+	private function enqueue_existing_elementor_assets( array $context ) {
+		global $post;
+
+		$source_id = $context['source_id'];
+		if ( ! class_exists( '\Elementor\Plugin' ) || 'builder' !== get_post_meta( $source_id, '_elementor_edit_mode', true ) ) {
+			return;
+		}
+
+		$source_lang = linguator_get_post_language( $source_id, 'slug' );
+		$target_lang = linguator_get_post_language( $post->ID, 'slug' );
+		$document    = \Elementor\Plugin::$instance->documents->get( $source_id );
+		if ( ! $source_lang || ! $target_lang || $source_lang === $target_lang || ! $document ) {
+			return;
+		}
+
+		$data = array(
+			'update_elementor_data' => 'lmat_update_elementor_data',
+			'elementorData'         => $document->get_elements_data(),
+			'parent_post_id'        => $source_id,
+			'parent_post_title'     => get_the_title( $source_id ),
+			'retranslate'           => $context,
+		);
+
+		wp_enqueue_style( 'lmat-elementor-translate', plugins_url( 'admin/assets/css/lmat-elementor-translate.min.css', LINGUATOR_ROOT_FILE ), array(), LINGUATOR_VERSION );
+		$this->linguator_enqueue_automatic_translate_assets( $source_lang, $target_lang, 'elementor', $data );
 	}
 
 	public function linguator_enqueue_automatic_translate_assets( $source_lang, $target_lang, $editor_type, $extra_data = array() ) {
