@@ -6,8 +6,48 @@ import { __, sprintf } from '@wordpress/i18n'
 import apiFetch from "@wordpress/api-fetch"
 import { getNonce } from '../utils'
 import { toast } from 'sonner'
+import { applyFilters } from '@wordpress/hooks'
 import ApiKey from './api-key';
 import ProviderList from './provider-list.jsx';
+import { hasDirtyPanels, saveDirtyPanels, subscribePanelChanges } from './external-provider-panel.jsx';
+
+/**
+ * Filter: `lmat.settings.translation.extraFields`
+ *
+ * Lets an add-on add fields to the Translation tab. Each field is
+ * `{ key, render({ value, onChange, data }), normalize?(value) }`; it is shown, and saved under its key, only
+ * when the settings response holds that key.
+ *
+ * @param {Object} data Settings data.
+ * @return {Array}
+ */
+const getExtraFields = (data) => {
+    const fields = applyFilters('lmat.settings.translation.extraFields', []);
+
+    return (Array.isArray(fields) ? fields : []).filter(
+        (field) => field && field.key && 'function' === typeof field.render && data?.[field.key] !== undefined
+    );
+};
+
+const normalizeExtraValue = (field, value) => ('function' === typeof field.normalize ? field.normalize(value) : value);
+
+const getExtraValues = (fields, data) => fields.reduce((values, field) => {
+    values[field.key] = normalizeExtraValue(field, data?.[field.key]);
+    return values;
+}, {});
+
+// Linguator Pro settings shown locked on this tab while Pro does not provide them.
+const PRO_LOCKED_FIELDS = [
+    {
+        key: 'ai_context_prompt',
+        title: __('Translation Context', 'translate-words'),
+        description: __('Describe your site so AI translations match its purpose, audience, tone and wording. It is added to every AI translation request.', 'translate-words'),
+        placeholder: __('For example: A family-run bakery in Lyon. Friendly, informal tone; address readers as "you". Keep product names such as "Pain de Campagne" untranslated.', 'translate-words'),
+    },
+];
+
+// Linguator Pro pricing page, linked from a locked Pro setting.
+const getProFieldUrl = (fieldKey) => `https://linguator.com/pricing/?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=get_pro&utm_content=settings_${fieldKey}`;
 
 const TranslationConfig = ({ data, setData }) => {
 
@@ -67,12 +107,33 @@ const TranslationConfig = ({ data, setData }) => {
     const [isSaving, setIsSaving] = useState(false)
     const [apiKeyDirty, setApiKeyDirty] = useState(false)
     const geminiApiKeyRef = useRef(null)
+    // Whether an external provider's panel (such as an API key) has unsaved changes.
+    const [panelsDirty, setPanelsDirty] = useState(false)
+    // Add-on fields (see getExtraFields).
+    const extraFields = getExtraFields(data)
+    const savedExtraValues = JSON.stringify(getExtraValues(extraFields, data))
+    const [extraValues, setExtraValues] = useState(() => getExtraValues(extraFields, data))
+
+    // Takes the saved values again after a save.
+    useEffect(() => {
+        setExtraValues(JSON.parse(savedExtraValues))
+    }, [savedExtraValues])
 
     useEffect(() => {
         if (!geminiTranslation) {
             setApiKeyDirty(false)
         }
     }, [geminiTranslation])
+
+    useEffect(() => {
+        const update = () => setPanelsDirty(hasDirtyPanels(externalKeys))
+        update()
+        return subscribePanelChanges(update)
+    }, [externalKeys.join(',')])
+
+    const extraChanged = () => JSON.stringify(
+        extraFields.reduce((values, field) => ({ ...values, [field.key]: normalizeExtraValue(field, extraValues[field.key]) }), {})
+    ) !== savedExtraValues
 
     const hasChanges = () => {
         return googleMachineTranslation !== provider?.google ||
@@ -82,13 +143,14 @@ const TranslationConfig = ({ data, setData }) => {
             externalChanged() ||
             defaultProvider !== savedDefaultProvider ||
             bulkTranslationPostStatus !== (aiTranslation?.bulk_translation_post_status || 'draft') ||
-            slugTranslationOption !== (aiTranslation?.slug_translation_option || 'title_translate');
+            slugTranslationOption !== (aiTranslation?.slug_translation_option || 'title_translate') ||
+            extraChanged();
     };
 
     useEffect(() => {
         const geminiSectionOpen = wpAiClientAvailable && geminiTranslation
-        setHandleButtonDisabled(!hasChanges() && !(geminiSectionOpen && apiKeyDirty))
-    }, [chromeLocalAITranslation, edgeLocalAITranslation, googleMachineTranslation, geminiTranslation, externalEnabled, defaultProvider, bulkTranslationPostStatus, slugTranslationOption, wpAiClientAvailable, apiKeyDirty])
+        setHandleButtonDisabled(!hasChanges() && !(geminiSectionOpen && apiKeyDirty) && !panelsDirty)
+    }, [chromeLocalAITranslation, edgeLocalAITranslation, googleMachineTranslation, geminiTranslation, externalEnabled, defaultProvider, bulkTranslationPostStatus, slugTranslationOption, wpAiClientAvailable, apiKeyDirty, panelsDirty, extraValues, savedExtraValues])
 
     const providerStates = {
         google: [googleMachineTranslation, setGoogleMachineTranslation],
@@ -124,6 +186,14 @@ const TranslationConfig = ({ data, setData }) => {
                 }
             }
 
+            // An enabled external provider that needs setup (such as an API key) cannot be saved without it.
+            for (const key of externalKeys) {
+                const setupMessage = (externalProviders[key]?.setup_required_message || '').toString().trim()
+                if (externalEnabled[key] && '' !== setupMessage && !externalConfigured[key] && !hasDirtyPanels([key])) {
+                    throw new Error(setupMessage)
+                }
+            }
+
             apiBody = {
                 ai_translation_configuration: {
                     provider: {
@@ -146,6 +216,9 @@ const TranslationConfig = ({ data, setData }) => {
             if (apiKeyPayload?.models) {
                 apiBody.models = apiKeyPayload.models
             }
+            extraFields.forEach((field) => {
+                apiBody[field.key] = normalizeExtraValue(field, extraValues[field.key])
+            })
 
             setLastUpdatedValue({ googleMachineTranslation, chromeLocalAITranslation, edgeLocalAITranslation, geminiTranslation, externalEnabled, defaultProvider, bulkTranslationPostStatus, slugTranslationOption })
             if (aiTranslation && (
@@ -163,16 +236,19 @@ const TranslationConfig = ({ data, setData }) => {
                     ...apiBody
                 }))
             }
+            // Panels of enabled external providers save their own fields first.
+            const enabledExternalKeys = externalKeys.filter((key) => externalEnabled[key])
             //API Call (single settings request includes Gemini keys/models when present)
-            const response = apiFetch({
-                path: 'lmat/v1/settings',
-                method: 'POST',
-                'headers': {
-                    'Content-Type': 'application/json',
-                    'X-WP-Nonce': getNonce()
-                },
-                body: JSON.stringify(apiBody)
-            })
+            const response = saveDirtyPanels(enabledExternalKeys)
+                .then(() => apiFetch({
+                    path: 'lmat/v1/settings',
+                    method: 'POST',
+                    'headers': {
+                        'Content-Type': 'application/json',
+                        'X-WP-Nonce': getNonce()
+                    },
+                    body: JSON.stringify(apiBody)
+                }))
                 .then((settingsResponse) => {
                     setData(prev => ({ ...prev, ...settingsResponse }))
                     if (apiKeyPayload && geminiApiKeyRef.current?.syncAfterParentSave) {
@@ -360,6 +436,52 @@ const TranslationConfig = ({ data, setData }) => {
                 </div>
             </Container.Item>
             <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
+            {extraFields.map((field) => (
+                <React.Fragment key={field.key}>
+                    <Container.Item>
+                        {field.render({
+                            value: extraValues[field.key],
+                            onChange: (value) => setExtraValues(prev => ({ ...prev, [field.key]: value })),
+                            data,
+                        })}
+                    </Container.Item>
+                    <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
+                </React.Fragment>
+            ))}
+            {/* Linguator Pro settings, locked while Pro does not provide them. */}
+            {PRO_LOCKED_FIELDS
+                .filter((locked) => !extraFields.some((field) => field.key === locked.key))
+                .map((locked) => {
+                    // The License tab while Pro is installed without an active license, otherwise the Pro page.
+                    const proUrl = window?.lmat_settings?.pro_license_url || getProFieldUrl(locked.key);
+                    return (
+                        <React.Fragment key={locked.key}>
+                            <Container.Item>
+                                <Label size='md' className='font-bold flex items-center gap-2'>
+                                    {locked.title}
+                                    <a href={proUrl} target='_blank' rel='noopener noreferrer' className='no-underline'>
+                                        <Badge label={__('Pro', 'translate-words')} size="xs" variant="blue" />
+                                    </a>
+                                </Label>
+                                <Label variant='help'>{locked.description}</Label>
+                                <div style={{ marginTop: "20px" }}>
+                                    <textarea
+                                        aria-label={sprintf(
+                                            /* translators: %s: setting name */
+                                            __('%s (available in Linguator Pro)', 'translate-words'),
+                                            locked.title
+                                        )}
+                                        className='w-full font-normal placeholder-text-tertiary outline outline-1 outline-border-disabled bg-field-background-disabled cursor-not-allowed text-text-disabled border-none p-3.5 py-2.5 rounded-md text-sm'
+                                        rows={5}
+                                        placeholder={locked.placeholder}
+                                        disabled
+                                    />
+                                </div>
+                            </Container.Item>
+                            <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
+                        </React.Fragment>
+                    );
+                })}
             <Container className='flex items-center justify-end'>
                 <Container.Item className='flex gap-6'>
                     <Button

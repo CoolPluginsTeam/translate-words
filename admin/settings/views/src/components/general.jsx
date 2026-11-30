@@ -94,8 +94,10 @@ const General = ({ data, setData }) => {
     const [selectedLanguageSwitchers, setSelectedLanguageSwitchers] = useState(data.lmat_language_switcher_options || ['default']); // Selected Language Switcher options
     const [showTerms, setShowTerms] = useState(false); // For showing/hiding terms box
     const [menuSyncVisibility, setMenuSyncVisibility] = useState(data.menu_sync_visibility !== undefined ? data.menu_sync_visibility : false); // For Menu Sync feature visibility
+    // License tab URL, set while Linguator Pro is installed without an active license.
+    const proLicenseUrl = window?.lmat_settings?.pro_license_url || '';
     // Pro switches: only the keys Linguator Pro registered are present in the settings response.
-    const availableProToggles = PRO_TOGGLES.filter((toggle) => data[toggle.key] !== undefined);
+    const availableProToggles = PRO_TOGGLES.filter((toggle) => data[toggle.key] !== undefined && !proLicenseUrl);
     const [proToggles, setProToggles] = useState(() => getProToggleValues(availableProToggles, data));
     // Add-on fields shown under a Pro switch (see getExtraFields).
     const extraFields = getExtraFields(data);
@@ -998,9 +1000,10 @@ const General = ({ data, setData }) => {
                 {/* Linguator Pro sections */}
                 {PRO_TOGGLES.map((toggle) => {
                     // Without Linguator Pro the setting is absent: show it locked, linking to the Pro page.
-                    const locked = data[toggle.key] === undefined;
+                    // With Pro installed but unlicensed, it is locked too and links to the License tab.
+                    const locked = data[toggle.key] === undefined || '' !== proLicenseUrl;
                     const unavailable = !locked && toggle.requiresUrlLanguage && 0 === forceLang;
-                    const proUrl = getProUrl(toggle.key);
+                    const proUrl = proLicenseUrl || getProUrl(toggle.key);
                     return (
                         <React.Fragment key={toggle.key}>
                             <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
