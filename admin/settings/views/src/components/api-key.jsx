@@ -32,11 +32,11 @@ const ApiKey = forwardRef(function ApiKey({ data, setData, embedded = false, onP
   const [keyDrafts, setKeyDrafts] = useState({ gemini: '' })
   const [availableModels, setAvailableModels] = useState({ gemini: [] })
   const [models, setModels] = useState({
-    gemini_model: 'gemini-2.5-flash',
+    gemini_model: 'gemini-3.8-flash',
   })
   const [handleButtonDisabled, setHandleButtonDisabled] = useState(true)
   const initialModelsRef = useRef({
-    gemini_model: 'gemini-2.5-flash',
+    gemini_model: 'gemini-3.8-flash',
   })
 
   const computeHasPendingSave = useCallback(() => {
@@ -64,7 +64,7 @@ const ApiKey = forwardRef(function ApiKey({ data, setData, embedded = false, onP
       gemini: Boolean(nextMasked.gemini),
     })
     const nextModels = {
-      gemini_model: m?.gemini_model || 'gemini-2.5-flash',
+      gemini_model: m?.gemini_model || 'gemini-3.8-flash',
     }
     setModels(nextModels)
     initialModelsRef.current = nextModels
@@ -108,7 +108,7 @@ const ApiKey = forwardRef(function ApiKey({ data, setData, embedded = false, onP
           gemini: Boolean(nextMasked.gemini),
         })
         const nextModels = {
-          gemini_model: m?.gemini_model || 'gemini-2.5-flash',
+          gemini_model: m?.gemini_model || 'gemini-3.8-flash',
         }
         setModels(nextModels)
         initialModelsRef.current = nextModels

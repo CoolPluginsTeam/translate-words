@@ -1,3 +1,5 @@
+import { applyFilters } from '@wordpress/hooks';
+
 const FilterTargetContent = (props, storeUpdateContent) => {
     const { item, saveFilteredString } = props;
     const skipTags = props.skipTags || [];
@@ -450,7 +452,23 @@ const FilterTargetContent = (props, storeUpdateContent) => {
                 }
             }).join('');
 
-            saveFilteredString(item.type, item.id, filteredStringContent);
+            /**
+             * Filter: `lmat.pageTranslation.filteredString`
+             *
+             * Lets an add-on change the source string sent to a browser translator, for example to wrap
+             * glossary terms in no-translate tags. Only a non-empty string is used.
+             *
+             * @param {string} filteredStringContent Source string with no-translate tags added.
+             * @param {Object} context               { service, sourceLang, targetLang, item }.
+             */
+            const extendedString = applyFilters('lmat.pageTranslation.filteredString', filteredStringContent, {
+                service: props.service,
+                sourceLang: props.sourceLang,
+                targetLang: props.targetLang,
+                item,
+            });
+
+            saveFilteredString(item.type, item.id, typeof extendedString === 'string' && extendedString !== '' ? extendedString : filteredStringContent);
         }
     }
 

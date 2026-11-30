@@ -1,6 +1,7 @@
 import ChromeAiTranslator from "./local-ai-translator.js";
 import { __ } from "@wordpress/i18n";
 import { select, dispatch } from "@wordpress/data";
+import { doAction } from "@wordpress/hooks";
 import SaveTranslation from "../../store-translated-string/index.js";
 import StoreTimeTaken from "../../../component/store-time-taken/index.js";
 
@@ -38,6 +39,9 @@ const localAiTranslator = async (props) => {
             startTime = 0;
             return;
         }
+
+        // Documented in string-modal-scroll: lets an add-on fix the cell before it is translated and read.
+        doAction('lmat.pageTranslation.beforeReadTranslation', ele, { provider: props.service || 'localAiTranslator', sourceLang: props.sourceLang, targetLang: props.targetLang });
 
         const scrollStringContainer = (position) => {
             stringContainer.scrollTop(position);
