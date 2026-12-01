@@ -1,11 +1,11 @@
 import {filterContent, updateFilterContent} from './components/filter-content/index.js';
-import { updatePendingPosts, unsetPendingPost, updateCompletedPosts, updateTranslatePostInfo, updateCountInfo, updateSourceContent, updateParentPostsInfo, updateTargetContent, updateTargetLanguages, updateBlockParseRules, updateProgressStatus, updateAllowedMetaFields, updateErrorPostsInfo } from './redux-store/features/actions.js';
+import { updatePendingPosts, unsetPendingPost, updateCompletedPosts, updateTranslatePostInfo, updateCountInfo, updateSourceContent, updateTranslatedContent, markReusedStrings, updateParentPostsInfo, updateTargetContent, updateTargetLanguages, updateBlockParseRules, updateProgressStatus, updateAllowedMetaFields, updateErrorPostsInfo } from './redux-store/features/actions.js';
 import { store } from './redux-store/store.js';
 import { __,sprintf } from '@wordpress/i18n';
 import Provider from './components/translate-provider/index.js';
 import { updateTranslateData } from './helper/index.js';
 import LoopCallback from './components/loop-callback/index.js';
-import { selectTargetContent } from './redux-store/features/selectors.js';
+import { selectTargetContent, selectSourceEntries } from './redux-store/features/selectors.js';
 import { buildQuotaRecoverableTranslateInfo, countMergedTranslatedStrings } from './gemini-quota-recoverable.js';
 import { buildMediaPayload, storeMediaStrings } from './components/media-translation/index.js';
 import { filterSourceString } from './components/store-source-string/index.js';
@@ -557,6 +557,7 @@ const bulkTranslateEntries = async ({ids, langs, storeDispatch, signal}) => {
 					elementorMedia: elementor_media,
 					storeDispatch,
 				} );
+
             
                 if(['classic', 'block', 'elementor', 'taxonomy'].includes(editor_type)){
 
@@ -574,6 +575,48 @@ const bulkTranslateEntries = async ({ids, langs, storeDispatch, signal}) => {
                         storeDispatch(updateSourceContent({postId, uniqueKey: 'excerpt', value: excerpt}));
                         storeDispatch(updateTargetContent({postId, uniqueKey: 'excerpt', value: filterSourceString(excerpt, { service: activeProvider, sourceLanguage, postId, key: 'excerpt' })}));
                     }
+
+                    /**
+                     * Filter: `lmat.bulkTranslation.reusedTranslations`
+                     *
+                     * Translations to reuse instead of translating again, for example remembered translations of an
+                     * existing translation that is being updated. Strings given here are not sent to an AI provider or
+                     * Chrome AI, and keep the given translation. Return an object (or a promise of one):
+                     * { [lang]: { [key]: translation } }.
+                     *
+                     * @param {Object|null} reused  Default null: nothing is reused.
+                     * @param {Object}      context { postId, languages, existing ({ [lang]: translation ID }), strings
+                     *                              ({ [key]: source }), editorType, sourceLanguage, provider, signal }.
+                     */
+                    const reusedResult = await Promise.resolve(applyFilters('lmat.bulkTranslation.reusedTranslations', null, {
+                        postId,
+                        languages,
+                        existing: posts[postId].existing || {},
+                        strings: selectSourceEntries(store.getState(), postId),
+                        editorType: editor_type,
+                        sourceLanguage,
+                        provider: activeProvider,
+                        signal,
+                    })).catch(() => null);
+
+                    if (reusedResult && 'object' === typeof reusedResult) {
+                        languages.forEach((lang) => {
+                            const forLang = reusedResult[lang];
+                            if (!forLang || 'object' !== typeof forLang) {
+                                return;
+                            }
+
+                            const sourceEntries = selectSourceEntries(store.getState(), postId);
+                            const keys = Object.keys(forLang).filter((key) => 'string' === typeof forLang[key] && '' !== forLang[key].trim() && undefined !== sourceEntries[key] && 'post_name' !== key);
+                            keys.forEach((key) => {
+                                storeDispatch(updateTranslatedContent({ postId, uniqueKey: key, key: lang, provider: activeProvider, value: forLang[key] }));
+                            });
+                            if (keys.length) {
+                                storeDispatch(markReusedStrings({ postId, lang, keys }));
+                            }
+                        });
+                    }
+
 
                     const previousParentPostsInfo=store.getState().parentPostsInfo[postId];
                     

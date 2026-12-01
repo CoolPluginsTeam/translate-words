@@ -1579,7 +1579,45 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 				$lmat_langs           = $linguator->model->get_languages_list();
 				$lmat_langs_slugs     = array_column( $lmat_langs, 'slug' );
 				
-				foreach ( $post_ids as $postId ) {
+				// What each selected post is translated into. An add-on may send a selected post through another one,
+				// e.g. a selected translation through its source; the languages of posts sent the same way are merged.
+				$jobs = array();
+				foreach ( $post_ids as $selected_id ) {
+					/**
+					 * Filters the post a selected post is bulk translated from, and into which languages.
+					 *
+					 * @since 2.3.0
+					 *
+					 * @param array{post_id:int,languages:string[]} $job         Default: the selected post, into every chosen language.
+					 * @param int                                   $selected_id Selected post ID.
+					 * @param string[]                              $languages   Languages chosen in the popup.
+					 * @param array                                 $params      Entries request.
+					 */
+					$job = apply_filters(
+						'lmat_bulk_translate_selected_post',
+						array(
+							'post_id'   => $selected_id,
+							'languages' => $translate_lang,
+						),
+						$selected_id,
+						$translate_lang,
+						$params
+					);
+
+					$job_id    = is_array( $job ) && isset( $job['post_id'] ) ? absint( $job['post_id'] ) : 0;
+					$job_langs = is_array( $job ) && isset( $job['languages'] ) && is_array( $job['languages'] )
+						? array_values( array_intersect( $translate_lang, array_map( 'sanitize_key', $job['languages'] ) ) )
+						: array();
+					if ( 0 === $job_id || array() === $job_langs ) {
+						continue;
+					}
+
+					$jobs[ $job_id ] = isset( $jobs[ $job_id ] ) ? array_values( array_unique( array_merge( $jobs[ $job_id ], $job_langs ) ) ) : $job_langs;
+				}
+
+				foreach ( $jobs as $postId => $post_langs ) {
+					// Languages in the order they were chosen.
+					$post_langs = array_values( array_intersect( $translate_lang, $post_langs ) );
 
 					if ( ! current_user_can( 'edit_post', $postId ) ) {
 						continue;
@@ -1674,12 +1712,12 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 					$gutenberg_block = true;
 				}
 				$term_service = new Post_Term_Translation_Service( LMAT() );
-				foreach ( $term_service->get_pending_names( $postId, $translate_lang ) as $key => $name ) {
+				foreach ( $term_service->get_pending_names( $postId, $post_langs ) as $key => $name ) {
 					$posts_translate[ $postId ]['metaFields'][ $key ] = $name;
 					$allowed_meta_fields[ $key ] = array( 'type' => 'string', 'status' => true );
 				}
 
-					foreach ( $translate_lang as $lang ) {
+					foreach ( $post_langs as $lang ) {
 						if ( in_array( $lang, $lmat_langs_slugs ) ) {
 							$post_translate_status = $linguator->model->post->get_translation( $postId, $lang );
 
@@ -2097,7 +2135,52 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 				$taxonomy     = sanitize_text_field( $params['taxonomy'] );
 				$taxonomy_ids = json_decode( $params['ids'] );
 
-				foreach ( $taxonomy_ids as $taxonomy_id ) {
+				// What each selected term is translated into (see `lmat_bulk_translate_selected_term`).
+				$term_jobs = array();
+				foreach ( (array) $taxonomy_ids as $selected_id ) {
+					$selected_id = absint( $selected_id );
+					if ( 0 === $selected_id ) {
+						continue;
+					}
+
+					/**
+					 * Filters the term a selected term is bulk translated from, and into which languages.
+					 *
+					 * @since 2.3.0
+					 *
+					 * @param array{post_id:int,languages:string[]} $job         Default: the selected term, into every chosen language.
+					 * @param int                                   $selected_id Selected term ID.
+					 * @param string[]                              $languages   Languages chosen in the popup.
+					 * @param string                                $taxonomy    Taxonomy.
+					 * @param WP_REST_Request                       $request     Entries request.
+					 */
+					$job = apply_filters(
+						'lmat_bulk_translate_selected_term',
+						array(
+							'post_id'   => $selected_id,
+							'languages' => (array) $translate_lang,
+						),
+						$selected_id,
+						(array) $translate_lang,
+						$taxonomy,
+						$request
+					);
+
+					$job_id    = is_array( $job ) && isset( $job['post_id'] ) ? absint( $job['post_id'] ) : 0;
+					$job_langs = is_array( $job ) && isset( $job['languages'] ) && is_array( $job['languages'] )
+						? array_values( array_intersect( (array) $translate_lang, array_map( 'sanitize_key', $job['languages'] ) ) )
+						: array();
+					if ( 0 === $job_id || array() === $job_langs ) {
+						continue;
+					}
+
+					$term_jobs[ $job_id ] = isset( $term_jobs[ $job_id ] ) ? array_values( array_unique( array_merge( $term_jobs[ $job_id ], $job_langs ) ) ) : $job_langs;
+				}
+
+				foreach ( $term_jobs as $taxonomy_id => $term_langs ) {
+					// Languages in the order they were chosen.
+					$term_langs = array_values( array_intersect( (array) $translate_lang, $term_langs ) );
+
 					$taxonomy_translate[ $taxonomy_id ]['sourceLanguage'] = linguator_get_term_language( $taxonomy_id );
 					$taxonomy_data                                        = get_term( $taxonomy_id, $taxonomy );
 
@@ -2121,7 +2204,7 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 						$taxonomy_translate[ $taxonomy_id ]['content'] = $taxonomy_data->description;
 					}
 
-					foreach ( $translate_lang as $lang ) {
+					foreach ( $term_langs as $lang ) {
 						if ( in_array( $lang, $lmat_langs_slugs ) ) {
 							$post_translate_status = linguator_get_term( $taxonomy_id, $lang );
 

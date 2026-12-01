@@ -9,6 +9,7 @@ import SettingModalFooter from "./footer.js";
 import { __, sprintf } from "@wordpress/i18n";   
 import ErrorModalBox from "../component/error-modal-box/index.js";
 import TranslateService, { resolveDefaultService } from "../component/translate-provider/index.js";
+import { applyFilters } from "@wordpress/hooks";
 
 const SettingModal = (props) => {
     const [activeService, setActiveService] = useState({});
@@ -434,6 +435,25 @@ const SettingModal = (props) => {
     const hasProviders = validProviders.length > 0;
     const isSettingModalOpen = settingVisibility || noValidProvider;
 
+    /**
+     * Filter: `lmat.pageTranslation.settingsSections`
+     *
+     * Extra sections shown across the provider popup, under the provider cards and above Start Translation, for
+     * example retranslation options on an existing translation. Each item is a React element with a key.
+     *
+     * @param {Array}  sections Elements.
+     * @param {Object} context  { prefix, postId, targetLang, editorType, retranslate }.
+     */
+    const extraSections = isSettingModalOpen && hasProviders
+        ? applyFilters('lmat.pageTranslation.settingsSections', [], {
+            prefix: 'lmat-page-translation',
+            postId: lmatPageTranslationGlobal.current_post_id,
+            targetLang,
+            editorType: lmatPageTranslationGlobal.editor_type,
+            retranslate: Boolean(lmatPageTranslationGlobal.retranslate),
+        })
+        : [];
+
     return (
         <>
             {errorModalVisibility && serviceModalErrors[errorModalVisibility] &&
@@ -464,6 +484,9 @@ const SettingModal = (props) => {
                             activeProvider={selectedProvider}
                             onSelectProvider={setSelectedProvider}
                         />
+                        {Array.isArray(extraSections) && extraSections.length > 0 && (
+                            <div className="lmat-page-translation-setting-modal-extra" style={{ width: 0, minWidth: '100%' }}>{extraSections}</div>
+                        )}
                         <SettingModalFooter
                             hasProviders={hasProviders}
                             selectedProvider={selectedProvider}

@@ -295,6 +295,11 @@ class LocalAiTranslate {
     async translateContent(index) {
         const textObject=JSON.parse(JSON.stringify(this.textContentObject));
 
+        // Strings whose translation into this language was reused are not translated again.
+        const reused = store.getState().reusedStrings?.[this.postId]?.[this.activeTargetLangs] || {};
+        Object.keys(reused).forEach((key) => { delete textObject[key]; });
+        this.totalTranslatedLength = Math.max(1, Object.keys(textObject).length);
+
         if(Object.keys(textObject).length > 0 && !this.stopTranslation){
             this.startTime=new Date();
             await this.localAiTranslator.init(textObject);

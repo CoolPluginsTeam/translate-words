@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Button, Checkbox, Container, Input, Label, RadioButton, Badge, Switch } from '@bsf/force-ui'
+import { Button, Checkbox, Container, Input, Label, RadioButton, Badge } from '@bsf/force-ui'
 import { Languages, Link } from 'lucide-react';
 import { RiDraftLine } from "react-icons/ri";
 import { __, sprintf } from '@wordpress/i18n'
@@ -36,19 +36,13 @@ const getExtraValues = (fields, data) => fields.reduce((values, field) => {
     return values;
 }, {});
 
-// Linguator Pro settings shown locked on this tab while Pro does not provide them: a text box, or a switch.
+// Linguator Pro settings shown locked on this tab while Pro does not provide them.
 const PRO_LOCKED_FIELDS = [
     {
         key: 'ai_context_prompt',
         title: __('Translation Context', 'translate-words'),
         description: __('Describe your site so AI translations match its purpose, audience, tone and wording. It is added to every AI translation request.', 'translate-words'),
         placeholder: __('For example: A family-run bakery in Lyon. Friendly, informal tone; address readers as "you". Keep product names such as "Pain de Campagne" untranslated.', 'translate-words'),
-    },
-    {
-        key: 'retranslation_enabled',
-        type: 'switch',
-        title: __('Retranslation', 'translate-words'),
-        description: __('Flag translations whose source changed, and translate only what changed again. Text that did not change keeps its earlier translation.', 'translate-words'),
     },
 ];
 
@@ -471,19 +465,6 @@ const TranslationConfig = ({ data, setData }) => {
                                 </Label>
                                 <Label variant='help'>{locked.description}</Label>
                                 <div style={{ marginTop: "20px" }}>
-                                    {'switch' === locked.type ? (
-                                        <Switch
-                                            aria-label={sprintf(
-                                                /* translators: %s: setting name */
-                                                __('%s (available in Linguator Pro)', 'translate-words'),
-                                                locked.title
-                                            )}
-                                            id={`lmat-pro-${locked.key}`}
-                                            disabled
-                                            size="sm"
-                                            value={false}
-                                        />
-                                    ) : (
                                     <textarea
                                         aria-label={sprintf(
                                             /* translators: %s: setting name */
@@ -495,7 +476,6 @@ const TranslationConfig = ({ data, setData }) => {
                                         placeholder={locked.placeholder}
                                         disabled
                                     />
-                                    )}
                                 </div>
                             </Container.Item>
                             <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
