@@ -393,8 +393,6 @@ const ProviderList = ({
                         status={geminiConfigured ? 'ready' : 'missing-key'}
                         statusLabel={geminiConfigured ? __('Ready', 'translate-words') : __('Missing API Key', 'translate-words')}
                         defaultDisabledReason={geminiConfigured ? '' : __('Add the API key before setting this provider as default.', 'translate-words')}
-                        actionLabel={providers.gemini.enabled && !geminiConfigured ? __('Add API Key', 'translate-words') : ''}
-                        onAction={() => document.getElementById('gemini-api-key')?.focus()}
                         extra={providers.gemini.enabled ? geminiExtra : null}
                     />
                 )}
@@ -424,8 +422,6 @@ const ProviderList = ({
                                     ? __('Ready', 'translate-words')
                                     : (!external.configured && external.status_label ? external.status_label : __('Not configured', 'translate-words'))}
                                 defaultDisabledReason={configured ? '' : sprintf(__('Set up %s before making it the default provider.', 'translate-words'), external.label)}
-                                actionLabel={state.enabled && !configured ? (external.action_label || __('Add API Key', 'translate-words')) : ''}
-                                onAction={() => document.querySelector(`.lmat-external-provider-panel[data-provider="${key}"] input:not([disabled])`)?.focus()}
                                 extra={state.enabled ? (
                                     <div className="pt-0">
                                         <ExternalProviderPanel

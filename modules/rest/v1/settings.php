@@ -991,6 +991,18 @@ class Settings extends Abstract_Controller {
 			$params = array();
 		}
 
+		// REST sanitization can cast null to an empty string, so inspect the original JSON body.
+		$raw_params = json_decode( $request->get_body(), true );
+		$schema = $this->options->get_schema();
+		foreach ( is_array( $raw_params ) ? $raw_params : array() as $name => $value ) {
+			if ( null === $value && isset( $schema['properties'][ $name ] ) ) {
+				$validation = rest_validate_value_from_schema( $value, $schema['properties'][ $name ], $name );
+				if ( is_wp_error( $validation ) ) {
+					return $this->add_status_to_error( $validation );
+				}
+			}
+		}
+
 		$incoming_keys   = isset( $params['keys'] ) && is_array( $params['keys'] ) ? $params['keys'] : array();
 		$incoming_models = isset( $params['models'] ) && is_array( $params['models'] ) ? $params['models'] : array();
 

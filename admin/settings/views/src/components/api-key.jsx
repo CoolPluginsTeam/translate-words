@@ -27,6 +27,7 @@ const providerMeta = [
 const ApiKey = forwardRef(function ApiKey({ data, setData, embedded = false, onPendingChange }, ref) {
   const normalizeApiKey = useCallback((v) => (v || '').toString().replace(/\s+/g, '').trim(), [])
   const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
   const [masked, setMasked] = useState({ gemini: '' })
   const [configured, setConfigured] = useState({ gemini: false })
   const [keyDrafts, setKeyDrafts] = useState({ gemini: '' })
@@ -281,30 +282,16 @@ const ApiKey = forwardRef(function ApiKey({ data, setData, embedded = false, onP
   }), [keyDrafts, models, configured, masked, normalizeApiKey])
 
   async function SaveSettings({ resetProvider } = {}) {
+    setSaving(true)
     try {
-      const run = persistApiKeys({ resetProvider }).catch((error) => {
-        if (error?.message) {
-          throw new Error(error.message)
-        }
-        throw new Error(__("Something went wrong", 'translate-words'))
-      })
-
-      const showToast = !embedded || resetProvider
-      if (showToast) {
-        toast.promise(run, {
-          loading: resetProvider
-            ? __('API key resetting…', 'translate-words')
-            : __('Saving Settings', 'translate-words'),
-          success: resetProvider
-            ? __('API key reset', 'translate-words')
-            : __('Settings Saved', 'translate-words'),
-          error: (error) => error.message,
-        })
-      } else {
-        await run
-      }
+      await persistApiKeys({ resetProvider })
+      toast.success(resetProvider
+        ? __('API key reset', 'translate-words')
+        : __('API key saved', 'translate-words'))
     } catch (error) {
       toast.error(error?.message || __("Something went wrong", "translate-words"))
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -372,7 +359,7 @@ const ApiKey = forwardRef(function ApiKey({ data, setData, embedded = false, onP
                         size="md"
                         type="text"
                         placeholder={p.placeholder}
-                        disabled={isConfigured}
+                        disabled={isConfigured || saving}
                         value={displayValue}
                         onChange={(v) => {
                           if (isConfigured) return
@@ -395,10 +382,10 @@ const ApiKey = forwardRef(function ApiKey({ data, setData, embedded = false, onP
                         tag="button"
                         type="button"
                         variant="primary"
-                        onClick={() => SaveSettings({ resetProvider: p.key })}
-                        disabled={!isConfigured}
+                        onClick={() => SaveSettings(isConfigured ? { resetProvider: p.key } : {})}
+                        disabled={saving || (!isConfigured && !normalizeApiKey(draft))}
                       >
-                        {__('Reset', 'translate-words')}
+                        {saving ? __('Saving…', 'translate-words') : isConfigured ? __('Reset', 'translate-words') : __('Save', 'translate-words')}
                       </Button>
                     </div>
                   </div>
