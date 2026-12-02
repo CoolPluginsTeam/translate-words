@@ -165,9 +165,17 @@ if ( ! class_exists( 'CPAF_Tools_Page' ) ) {
 		 */
 		private static function tools_by_pack( array $packs ) {
 			$grouped = array();
+			$owners  = array();
 
 			foreach ( $packs as $pack ) {
 				$grouped[ $pack['id'] ] = array();
+
+				// Some packs share a namespace (Linguator and Linguator Pro).
+				// Match declared abilities so each tool appears in its own pack.
+				foreach ( $pack['abilities'] as $class_name ) {
+					$ability = new $class_name();
+					$owners[ $ability->get_name() ] = $pack['id'];
+				}
 			}
 
 			if ( ! function_exists( 'wp_get_abilities' ) ) {
@@ -178,7 +186,7 @@ if ( ! class_exists( 'CPAF_Tools_Page' ) ) {
 				$name = $ability->get_name();
 
 				foreach ( $packs as $pack ) {
-					if ( 0 !== strpos( $name, $pack['namespace'] . '/' ) ) {
+					if ( ! isset( $owners[ $name ] ) || $owners[ $name ] !== $pack['id'] ) {
 						continue;
 					}
 
@@ -273,7 +281,7 @@ if ( ! class_exists( 'CPAF_Tools_Page' ) ) {
 		 * @return string Short description.
 		 */
 		private static function short_description( $description ) {
-			$text      = preg_replace( '/^(?:AutoPoly|AutoMLP|LocoAI|Loco)\s*:\s*/i', '', trim( (string) $description ) );
+			$text      = preg_replace( '/^(?:AutoPoly|AutoMLP|AutoTP|LocoAI|Loco)\s*:\s*/i', '', trim( (string) $description ) );
 			$sentences = preg_split( '/(?<=[.!?])\s+/', (string) $text, 2 );
 			$first     = is_array( $sentences ) && isset( $sentences[0] ) ? $sentences[0] : (string) $text;
 

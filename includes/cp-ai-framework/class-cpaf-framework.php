@@ -197,6 +197,7 @@ if ( ! class_exists( 'CPAF_Framework' ) ) {
 				\CoolPlugins\AiFramework\Packs\Wpml\Pack::definition(),
 				\CoolPlugins\AiFramework\Packs\Loco\Pack::definition(),
 				\CoolPlugins\AiFramework\Packs\Inspector\Pack::definition(),
+				\CoolPlugins\AiFramework\Packs\TranslatePress\Pack::definition(),
 			);
 
 			return array_values(
@@ -427,6 +428,9 @@ if ( ! class_exists( 'CPAF_Framework' ) ) {
 						break;
 					case 'inspector':
 						$parts[] = self::t( 'Translation Inspector: start with get-inspector-status.' );
+						break;
+					case 'translatepress':
+						$parts[] = self::t( 'AutoTP (TranslatePress): translates the rendered strings of published pages, not copies of posts. Call get-site-info first and follow its translation_workflow, then list-posts and get-page-strings. A successful save is not completion: check not_found and rejected in every save-translations result and finish with get-translation-status.' );
 						break;
 				}
 			}

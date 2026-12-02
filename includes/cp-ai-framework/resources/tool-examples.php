@@ -20,6 +20,35 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 return array(
+	// AutoTP (TranslatePress).
+	'autotp/get-site-info' => array(
+		'try'     => 'Is my TranslatePress site ready to translate into French?',
+		'returns' => array( 'Source and target languages, AI providers and license state', 'Requirements to resolve and the translation workflow to follow' ),
+	),
+	'autotp/list-posts' => array(
+		'try'     => 'Find the published Contact page to translate',
+		'returns' => array( 'Published content matching the search and post type', 'Post IDs and URLs to use with the page tools' ),
+	),
+	'autotp/get-page-strings' => array(
+		'try'     => 'Show the Contact page strings that still need French translations',
+		'returns' => array( 'Rendered page strings with their IDs and current translations', 'Pending URL slugs when slug translation is enabled' ),
+	),
+	'autotp/save-translations' => array(
+		'try'     => 'Save these French translations for the Contact page',
+		'returns' => array( 'Saved string and slug translations', 'Rejected entries and IDs that were not found, to check before reporting success' ),
+	),
+	'autotp/auto-translate-page' => array(
+		'try'     => 'Translate the Contact page into French using the configured AI provider',
+		'returns' => array( 'A batch of translated and saved strings using the site owner\'s AI credits', 'Remaining work and any rate limit; URL slugs need save-translations' ),
+	),
+	'autotp/get-translation-status' => array(
+		'try'     => 'Check whether the French Contact page translation is complete',
+		'returns' => array( 'Translated and pending string counts, plus pending slugs', 'Completion status and a review URL for each page and language' ),
+	),
+	'autotp/clear-translations' => array(
+		'try'     => 'Clear the French translations for the Contact page',
+		'returns' => array( 'The result of clearing translations in the requested scope', 'Any errors to resolve before translating again' ),
+	),
 
 	// AutoMLP (WPML).
 	'automlp/get-translation-status'        => array(
