@@ -132,23 +132,23 @@
     flex-shrink: 0;
 }
 
-.cais-status-dot.checking {
+.cais-status-dot.cais-status-checking {
     background: #cbd5e1;
     animation: cais-pulse 1.2s ease-in-out infinite;
 }
 
-.cais-status-dot.ready,
-.cais-status-dot.available {
+.cais-status-dot.cais-status-ready,
+.cais-status-dot.cais-status-available {
     background: var(--cais-ok);
 }
 
-.cais-status-dot.action,
-.cais-status-dot.downloadable {
+.cais-status-dot.cais-status-action,
+.cais-status-dot.cais-status-downloadable {
     background: var(--cais-warn);
 }
 
-.cais-status-dot.error,
-.cais-status-dot.secure-error {
+.cais-status-dot.cais-status-error,
+.cais-status-dot.cais-status-secure-error {
     background: var(--cais-danger);
 }
 
