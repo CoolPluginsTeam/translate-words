@@ -52,12 +52,16 @@ $expected = array(
 	'autotp/get-site-info', 'autotp/list-posts', 'autotp/get-page-strings',
 	'autotp/save-translations', 'autotp/auto-translate-page',
 	'autotp/get-translation-status', 'autotp/clear-translations',
+	'autotp/get-translation-settings', 'autotp/update-translation-settings',
+	'autotp/get-translation-usage', 'autotp/configure-auto-translation',
+	'autotp/configure-language-detection', 'autotp/get-seo-settings',
+	'autotp/update-seo-settings', 'autotp/test-provider', 'autotp/auto-translate-slugs',
 );
-check( $expected === CPAF_Framework::ability_names(), 'All seven AutoTP tools must be exposed.' );
+check( $expected === CPAF_Framework::ability_names(), 'All sixteen AutoTP tools must be exposed.' );
 CPAF_Framework::register_abilities();
 check( $expected === array_keys( $registered ), 'All AutoTP abilities must register.' );
 CPAF_Framework::register_abilities();
-check( 7 === count( $registered ), 'Repeated registration must not duplicate tools.' );
+check( 16 === count( $registered ), 'Repeated registration must not duplicate tools.' );
 check( true === $registered['autotp/clear-translations']['meta']['annotations']['destructive'], 'Clearing must remain marked destructive.' );
 check( true === $registered['autotp/get-page-strings']['meta']['annotations']['readonly'], 'Reading strings must remain read-only.' );
 
@@ -71,7 +75,7 @@ foreach ( $expected as $name ) {
 $groups = new ReflectionMethod( 'CPAF_Tools_Page', 'grouped_tools' );
 $rows = array_map( function ( $name ) { return array( 'name' => $name ); }, $expected );
 $grouped = $groups->invoke( null, $packs[0], $rows );
-check( 3 === count( $grouped ), 'AutoTP tools must appear in three named groups.' );
+check( 4 === count( $grouped ), 'AutoTP tools must appear in four named groups.' );
 $grouped_names = array();
 foreach ( $grouped as $group ) {
 	foreach ( $group['tools'] as $tool ) {

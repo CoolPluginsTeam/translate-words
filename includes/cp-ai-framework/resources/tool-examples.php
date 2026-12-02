@@ -20,6 +20,42 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 return array(
+	'autotp/get-translation-settings' => array(
+		'try' => 'Show my AutoTP providers, models and request settings',
+		'returns' => array( 'Enabled providers and configured models without API keys', 'Custom prompt, request limits, automatic translation and language detection settings' ),
+	),
+	'autotp/update-translation-settings' => array(
+		'try' => 'Set AutoTP to use batches of 3 strings and a 90 second timeout',
+		'returns' => array( 'Effective saved settings and whether the update succeeded', 'Any options that could not be saved' ),
+	),
+	'autotp/get-translation-usage' => array(
+		'try' => 'How many words can automatic frontend translation still translate today?',
+		'returns' => array( 'Words used today in UTC and the configured daily limit', 'Remaining frontend allowance; excludes bulk and MCP translation' ),
+	),
+	'autotp/configure-auto-translation' => array(
+		'try' => 'Enable automatic translation on page visits using OpenAI with a daily limit of 10000 words',
+		'returns' => array( 'Effective enabled flag, provider and daily limit settings', 'An error if the provider is unavailable or TranslatePress core machine translation conflicts' ),
+	),
+	'autotp/configure-language-detection' => array(
+		'try' => 'Detect the visitor language from the browser first, then their IP',
+		'returns' => array( 'Effective language detection switch and detection order', 'Other settings remain unchanged' ),
+	),
+	'autotp/get-seo-settings' => array(
+		'try' => 'Are SEO metadata and URL slug translations enabled?',
+		'returns' => array( 'Effective SEO and slug translation switches', 'Whether the AutoTP SEO module is loaded' ),
+	),
+	'autotp/update-seo-settings' => array(
+		'try' => 'Enable SEO metadata and URL slug translation',
+		'returns' => array( 'Saved SEO switches without removing existing translations', 'Changes take full effect on the next request' ),
+	),
+	'autotp/test-provider' => array(
+		'try' => 'Test my configured OpenAI model by translating Hello into French',
+		'returns' => array( 'Sample translation and elapsed time without saving to the site', 'Success, rate limit status and provider errors; uses AI credits' ),
+	),
+	'autotp/auto-translate-slugs' => array(
+		'try' => 'Use the configured AI provider to translate the Contact page URL into French',
+		'returns' => array( 'Saved missing slugs, rejected entries and pending slugs', 'Completion and rate limit status; uses AI credits' ),
+	),
 	// AutoTP (TranslatePress).
 	'autotp/get-site-info' => array(
 		'try'     => 'Is my TranslatePress site ready to translate into French?',

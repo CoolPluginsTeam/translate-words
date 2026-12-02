@@ -204,7 +204,7 @@ final class Get_Site_Info extends Abstract_Ability {
 		$settings = is_array( $settings ) ? $settings : array();
 
 		return array(
-			'enabled'  => ! empty( $settings['enabled'] ),
+			'enabled'  => isset( $settings['enabled'] ) && 'yes' === $settings['enabled'],
 			'provider' => isset( $settings['provider'] ) ? (string) $settings['provider'] : '',
 		);
 	}
@@ -222,7 +222,7 @@ final class Get_Site_Info extends Abstract_Ability {
 
 		return array(
 			'available'   => $available,
-			'version'     => '1.0.0',
+			'version'     => '1.1.0',
 			'content'     => $available ? $content : '',
 			'quick_rules' => array(
 				__( '1. Find the post with list-posts, then call get-page-strings for it and the target language.', 'automatic-translate-addon-pro-for-translatepress' ),

@@ -88,7 +88,7 @@ final class Pack {
 			'groups'       => array(
 				array(
 					'label' => __( 'Translate', 'automatic-translate-addon-pro-for-translatepress' ),
-					'tools' => array( 'get-page-strings', 'save-translations', 'auto-translate-page' ),
+					'tools' => array( 'get-page-strings', 'save-translations', 'auto-translate-page', 'auto-translate-slugs', 'test-provider' ),
 				),
 				array(
 					'label' => __( 'Content', 'automatic-translate-addon-pro-for-translatepress' ),
@@ -96,7 +96,11 @@ final class Pack {
 				),
 				array(
 					'label' => __( 'Site & Status', 'automatic-translate-addon-pro-for-translatepress' ),
-					'tools' => array( 'get-site-info', 'get-translation-status' ),
+					'tools' => array( 'get-site-info', 'get-translation-status', 'get-translation-settings', 'get-translation-usage', 'get-seo-settings' ),
+				),
+				array(
+					'label' => __( 'Settings', 'automatic-translate-addon-pro-for-translatepress' ),
+					'tools' => array( 'update-translation-settings', 'configure-auto-translation', 'configure-language-detection', 'update-seo-settings' ),
 				),
 			),
 			'abilities'    => array(
@@ -107,6 +111,15 @@ final class Pack {
 				Auto_Translate_Page::class,
 				Get_Translation_Status::class,
 				Clear_Translations::class,
+				Abilities\Environment\Get_Translation_Settings::class,
+				Abilities\Settings\Update_Translation_Settings::class,
+				Abilities\Environment\Get_Translation_Usage::class,
+				Abilities\Settings\Configure_Auto_Translation::class,
+				Abilities\Settings\Configure_Language_Detection::class,
+				Abilities\Environment\Get_Seo_Settings::class,
+				Abilities\Settings\Update_Seo_Settings::class,
+				Abilities\Translation\Test_Provider::class,
+				Abilities\Translation\Auto_Translate_Slugs::class,
 			),
 		);
 	}

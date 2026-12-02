@@ -430,7 +430,7 @@ if ( ! class_exists( 'CPAF_Framework' ) ) {
 						$parts[] = self::t( 'Translation Inspector: start with get-inspector-status.' );
 						break;
 					case 'translatepress':
-						$parts[] = self::t( 'AutoTP (TranslatePress): translates the rendered strings of published pages, not copies of posts. Call get-site-info first and follow its translation_workflow, then list-posts and get-page-strings. A successful save is not completion: check not_found and rejected in every save-translations result and finish with get-translation-status.' );
+						$parts[] = self::t( 'AutoTP (TranslatePress): translates the rendered strings of published pages, not copies of posts. Call get-site-info first and follow its translation_workflow, then list-posts and get-page-strings. A successful save is not completion: check not_found and rejected in every save-translations result and finish with get-translation-status. Use auto-translate-slugs for pending URLs. Read get-translation-settings before configuration changes; settings tools preserve omitted fields. test-provider and auto-translate-slugs spend AI credits. get-translation-usage covers only automatic frontend translation, not MCP jobs or provider billing.' );
 						break;
 				}
 			}

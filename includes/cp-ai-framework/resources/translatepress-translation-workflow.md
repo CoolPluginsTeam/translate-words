@@ -37,7 +37,17 @@ Use `auto-translate-page` when the user wants the add-on's configured AI (OpenAI
 
 1. Call it with `post_id` and `target_language`. Repeat while `remaining` is above 0.
 2. If `rate_limited` is true or `errors` is not empty, stop and tell the user.
-3. It does not translate URL slugs: send `pending_slugs` through `save-translations`.
+3. For pending URL slugs, call `auto-translate-slugs` with the same post and language to use the configured AI, or translate them yourself through `save-translations`. Read `slugs.rejected`, `errors`, `rate_limited` and `pending_slugs`. Repeat only while work remains and there are no errors or rate limits.
+
+## Settings and provider checks
+
+- Read `get-translation-settings` before changing configuration. Use `update-translation-settings` for provider switches, models, custom prompt and request limits. It accepts only named settings and never exposes or changes API keys. `google` means Google Gemini; Chrome and Edge providers need a browser.
+- `test-provider` translates a short sample using the saved model and prompt without saving to the site. It spends AI credits and is throttled; do not test repeatedly after a rate limit.
+- `configure-auto-translation` controls future frontend page visits, not the current translation job. It requires an enabled provider with a key, an AutoTP license, and TranslatePress core machine translation turned off.
+- `get-translation-usage` reports the automatic frontend translation counter, which resets at midnight UTC. It does not include bulk/MCP translation or provider billing.
+- `configure-language-detection` controls browser/IP detection for visitors. Change it only when requested.
+- Use `get-seo-settings` and `update-seo-settings` for SEO and slug switches. Changes take full effect on the next request. Existing translations are kept.
+- Inspect `updated`, `failed_options` and the effective `settings` after every settings write. Omitted settings are preserved.
 
 ## Verify and report
 

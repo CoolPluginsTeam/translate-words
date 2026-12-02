@@ -41,7 +41,7 @@ if ( $older_first ) {
 	$expected = $directories[1];
 }
 cpaf_boot();
-if ( CPAF_Framework::dir() !== $expected || CPAF_Framework::version() !== '1.2.1' ) {
+if ( CPAF_Framework::dir() !== $expected || CPAF_Framework::version() !== '1.3.0' ) {
 	throw new RuntimeException( 'The expected framework copy did not win.' );
 }
 foreach ( array( 'mcp_adapter_init', 'wp_abilities_api_init', 'wp_abilities_api_categories_init', 'admin_menu', 'rest_api_init' ) as $hook ) {

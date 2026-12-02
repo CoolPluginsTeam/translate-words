@@ -63,7 +63,7 @@ final class Auto_Translate_Page extends Abstract_Ability {
 	 * @return string Translated description.
 	 */
 	public function get_description() {
-		return __( 'AutoTP: translate a page\'s pending strings on the server with the AI provider configured in the add-on (OpenAI, Google Gemini or Anthropic, using the site owner\'s API key and the add-on\'s prompt), then save them. Use it instead of save-translations when the user wants the add-on\'s own AI to do the work. Each call handles up to max_strings strings (default 100, at most 200) and uses the site owner\'s AI credits; call again while "remaining" is above 0. URL slugs are not translated here: send pending_slugs through save-translations. Stop and tell the user if rate_limited is true.', 'automatic-translate-addon-pro-for-translatepress' );
+		return __( 'AutoTP: translate a page\'s pending strings on the server with the AI provider configured in the add-on (OpenAI, Google Gemini or Anthropic, using the site owner\'s API key and the add-on\'s prompt), then save them. Use it instead of save-translations when the user wants the add-on\'s own AI to do the work. Each call handles up to max_strings strings (default 100, at most 200) and uses the site owner\'s AI credits; call again while "remaining" is above 0. URL slugs are not translated here: use auto-translate-slugs with the same post and language, or send pending_slugs through save-translations. Stop and tell the user if rate_limited is true.', 'automatic-translate-addon-pro-for-translatepress' );
 	}
 
 	/**
