@@ -570,6 +570,7 @@
 	}
 
 	function setConnected( id ) {
+		refreshConnections();
 		var title = document.createElement( 'strong' );
 		var count = parseInt( data.tools, 10 ) || 0;
 
@@ -703,6 +704,7 @@
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify( { client: id, regenerate: newPassword } ),
 		} ).then( function ( body ) {
+			refreshConnections();
 			return copyText( show( id, body.data ) ).then( function () {
 				setReady( id, true );
 			} ).catch( function () {} );
@@ -749,9 +751,115 @@
 		}
 	} );
 
-	var revoke = root.querySelector( '[data-linguator-mcp-revoke]' );
-	if ( revoke ) { revoke.addEventListener( 'click', function () {
-		api( 'credentials', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify( { client: selectedClient() } ) } ).then( function () { stopPolling(); promptBox.value = ''; load(); } ).catch( function ( error ) { showError( error.message || i18n.requestFailed ); } );
-	} ); }
+	/* ---------- Saved app connections ---------- */
+	var management = root.querySelector( '.linguator-mcp-management' );
+	var connectionsBox = root.querySelector( '[data-linguator-mcp-connections]' );
+	var connectionsMessage = root.querySelector( '[data-linguator-mcp-connections-message]' );
+	var refreshButton = root.querySelector( '[data-linguator-mcp-refresh-connections]' );
+	var connectionRequest = 0;
+
+	function connectionMessage( text ) {
+		connectionsMessage.textContent = text;
+		connectionsMessage.hidden = ! text;
+	}
+
+	function appendConnectionDate( cell, timestamp ) {
+		if ( ! timestamp ) { cell.textContent = i18n.never; return; }
+		var date = new Date( timestamp * 1000 );
+		var time = document.createElement( 'time' );
+		time.dateTime = date.toISOString();
+		time.title = date.toLocaleString();
+		time.textContent = date.toLocaleDateString( undefined, { day: 'numeric', month: 'short', year: 'numeric' } );
+		var clock = document.createElement( 'small' );
+		clock.textContent = date.toLocaleTimeString( undefined, { hour: '2-digit', minute: '2-digit' } );
+		time.appendChild( clock );
+		cell.appendChild( time );
+	}
+
+	function renderConnections( items ) {
+		connectionsBox.textContent = '';
+		if ( ! items.length ) { connectionMessage( i18n.noApps ); return; }
+		connectionMessage( '' );
+		var table = document.createElement( 'table' );
+		table.className = 'widefat linguator-mcp-connections-table';
+		var heading = table.createTHead().insertRow();
+		[ i18n.app, i18n.status, i18n.lastUsed, i18n.expires, i18n.action ].forEach( function ( label ) {
+			var cell = document.createElement( 'th' );
+			cell.scope = 'col';
+			cell.textContent = label;
+			heading.appendChild( cell );
+		} );
+		var body = table.createTBody();
+		items.forEach( function ( item ) {
+			var row = body.insertRow();
+			var app = document.createElement( 'span' );
+			app.className = 'linguator-mcp-connection-app';
+			var name = document.createElement( 'strong' );
+			name.textContent = item.label;
+			app.appendChild( name );
+			row.insertCell().appendChild( app );
+			var state = item.status === 'expired' ? 'expired' : ( item.status === 'used' ? 'used' : 'pending' );
+			var badge = document.createElement( 'span' );
+			badge.className = 'linguator-mcp-connection-badge is-' + state;
+			badge.textContent = state === 'expired' ? i18n.expired : ( state === 'used' ? i18n.used : i18n.pending );
+			row.insertCell().appendChild( badge );
+			appendConnectionDate( row.insertCell(), item.last_used );
+			appendConnectionDate( row.insertCell(), item.expires );
+			var button = document.createElement( 'button' );
+			button.type = 'button';
+			button.className = 'button button-small linguator-mcp-connection-disconnect';
+			button.textContent = i18n.disconnect;
+			button.setAttribute( 'data-linguator-mcp-disconnect-client', item.client );
+			button.setAttribute( 'aria-label', i18n.disconnect + ': ' + item.label );
+			row.insertCell().appendChild( button );
+		} );
+		connectionsBox.appendChild( table );
+	}
+
+	function refreshConnections() {
+		if ( ! management || ! management.open ) { return; }
+		var request = ++connectionRequest;
+		connectionsBox.setAttribute( 'aria-busy', 'true' );
+		refreshButton.disabled = true;
+		refreshButton.setAttribute( 'aria-busy', 'true' );
+		connectionMessage( i18n.loadingApps );
+		api( 'connections' ).then( function ( body ) {
+			if ( request === connectionRequest ) { renderConnections( body.connections || [] ); }
+		} ).catch( function ( error ) {
+			if ( request === connectionRequest ) {
+				connectionsBox.textContent = '';
+				connectionMessage( error.message || i18n.requestFailed );
+			}
+		} ).then( function () {
+			if ( request === connectionRequest ) {
+				connectionsBox.setAttribute( 'aria-busy', 'false' );
+				refreshButton.disabled = false;
+				refreshButton.setAttribute( 'aria-busy', 'false' );
+			}
+		} );
+	}
+
+	if ( management && connectionsBox && connectionsMessage && refreshButton ) {
+		management.addEventListener( 'toggle', function () { if ( management.open ) { refreshConnections(); } } );
+		refreshButton.addEventListener( 'click', refreshConnections );
+		connectionsBox.addEventListener( 'click', function ( event ) {
+			var button = event.target.closest( '[data-linguator-mcp-disconnect-client]' );
+			if ( ! button || button.disabled ) { return; }
+			var client = button.getAttribute( 'data-linguator-mcp-disconnect-client' );
+			button.disabled = true;
+			api( 'credentials', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify( { client: client } ) } ).then( function () {
+				// Ignore an older list response even if management was closed mid-request.
+				++connectionRequest;
+				refreshButton.disabled = false;
+				refreshButton.setAttribute( 'aria-busy', 'false' );
+				connectionsBox.setAttribute( 'aria-busy', 'false' );
+				if ( client === selectedClient() ) { load(); }
+				refreshConnections();
+			} ).catch( function ( error ) {
+				button.disabled = false;
+				connectionMessage( error.message || i18n.requestFailed );
+			} );
+		} );
+	}
 	load();
 }() );

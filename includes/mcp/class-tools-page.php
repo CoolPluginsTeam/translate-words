@@ -134,6 +134,18 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 						'connected'     => LMAT_MCP_Module::t( 'Connected to %s.' ),
 						'connectedTools' => LMAT_MCP_Module::t( '%d translation tools are ready to use.' ),
 						'timeout'       => LMAT_MCP_Module::t( 'No connection was detected within three minutes. Check that you sent the prompt and restarted the app, or generate the prompt again.' ),
+						'app'          => LMAT_MCP_Module::t( 'App' ),
+						'status'       => LMAT_MCP_Module::t( 'Status' ),
+						'lastUsed'     => LMAT_MCP_Module::t( 'Last used' ),
+						'expires'      => LMAT_MCP_Module::t( 'Expires' ),
+						'action'       => LMAT_MCP_Module::t( 'Action' ),
+						'used'         => LMAT_MCP_Module::t( 'Used' ),
+						'pending'      => LMAT_MCP_Module::t( 'Not used yet' ),
+						'expired'      => LMAT_MCP_Module::t( 'Expired' ),
+						'never'        => LMAT_MCP_Module::t( 'Never' ),
+						'disconnect'   => LMAT_MCP_Module::t( 'Disconnect' ),
+						'loadingApps'  => LMAT_MCP_Module::t( 'Loading app connections...' ),
+						'noApps'       => LMAT_MCP_Module::t( 'No saved app connections yet.' ),
 					),
 				)
 			);
@@ -730,7 +742,7 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 							</li>
 							<li data-linguator-mcp-step="prompt">
 								<h3 class="linguator-mcp-step-title"><?php echo esc_html( LMAT_MCP_Module::t( 'Generate setup details' ) ); ?></h3>
-								<p class="linguator-mcp-step-text" data-linguator-mcp-generate-intro><?php echo esc_html( LMAT_MCP_Module::t( 'Each app receives a token restricted to this plugin. Tokens are shown once and expire after 90 days. Generating a new token replaces the previous token for that app. Revoke a connection on this page.' ) ); ?></p>
+								<p class="linguator-mcp-step-text" data-linguator-mcp-generate-intro><?php echo esc_html( LMAT_MCP_Module::t( 'Each app receives a token restricted to this plugin. Tokens are shown once and expire after 90 days. Generating a new token replaces the previous token for that app. Disconnect an app under Manage connection.' ) ); ?></p>
 								<p>
 									<button type="button" class="button button-primary" data-linguator-mcp-generate <?php disabled( ! $adapter_compatible ); ?>><?php echo esc_html( LMAT_MCP_Module::t( 'Generate & copy prompt' ) ); ?></button>
 								</p>
@@ -790,8 +802,16 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 							</li>
 						</ol>
 
-						<p class="linguator-mcp-foot">This connection is restricted to Linguator tasks. Tokens expire after 90 days. Reconnect using this page after upgrading from the shared MCP.</p>
-<button type="button" class="button" data-linguator-mcp-revoke>Revoke this app connection</button>
+						<details class="linguator-mcp-manual linguator-mcp-management">
+							<summary><span class="linguator-mcp-manual-title"><?php echo esc_html( LMAT_MCP_Module::t( 'Manage connection' ) ); ?></span></summary>
+							<div class="linguator-mcp-connections-heading">
+								<h3><?php echo esc_html( LMAT_MCP_Module::t( 'Your saved app connections' ) ); ?></h3>
+								<button type="button" class="button linguator-mcp-connections-refresh" data-linguator-mcp-refresh-connections><?php echo esc_html( LMAT_MCP_Module::t( 'Refresh' ) ); ?></button>
+							</div>
+							<p class="linguator-mcp-foot"><?php echo esc_html( LMAT_MCP_Module::t( 'Connections created by your account for this plugin. Last used updates periodically and does not show live online status. Disconnect an app to cancel its token.' ) ); ?></p>
+							<p class="linguator-mcp-foot" data-linguator-mcp-connections-message role="status" hidden></p>
+							<div class="linguator-mcp-connections" data-linguator-mcp-connections></div>
+						</details>
 <details class="linguator-mcp-manual">
 							<summary>
 								<span class="linguator-mcp-manual-title"><?php echo esc_html( LMAT_MCP_Module::t( 'Set up manually instead' ) ); ?></span>

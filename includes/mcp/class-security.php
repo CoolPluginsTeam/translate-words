@@ -46,7 +46,9 @@ final class LMAT_MCP_Security {
    return new WP_Error( 'mcp_invalid_token', 'Invalid MCP token.', array( 'status' => 401 ) );
   }
   $user_id = (int) $parts[1];
-  $items = get_user_meta( $user_id, LMAT_MCP_Connect::meta_key(), true );
+  $snapshot = LMAT_MCP_Credential_Store::read( $user_id );
+  if ( is_wp_error( $snapshot ) ) { return $snapshot; }
+  $items = $snapshot['items'];
   $matched = false;
   foreach ( is_array( $items ) ? $items : array() as $client => $item ) {
    if ( ! is_array( $item ) || empty( $item['uuid'] ) || $parts[2] !== $item['uuid'] || empty( $item['hash'] ) || empty( $item['expires'] ) || time() >= (int) $item['expires'] ) { continue; }
@@ -55,8 +57,7 @@ final class LMAT_MCP_Security {
    if ( ! $user || ! user_can( $user, 'manage_options' ) ) { break; }
    $matched = true;
    if ( empty( $item['last_used'] ) || time() - (int) $item['last_used'] >= 300 ) {
-    $items[ $client ]['last_used'] = time();
-    update_user_meta( $user_id, LMAT_MCP_Connect::meta_key(), $items );
+    LMAT_MCP_Credential_Store::record_usage( $user_id, $snapshot, $client );
    }
    break;
   }

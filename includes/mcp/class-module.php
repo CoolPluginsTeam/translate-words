@@ -16,7 +16,7 @@ final class LMAT_MCP_Module {
   add_action( 'wp_abilities_api_init', array( __CLASS__, 'register_abilities' ), 20 );
   add_action( 'mcp_adapter_init', array( __CLASS__, 'create_mcp_server' ) );
  }
- public static function version() { return '2.0.0'; }
+ public static function version() { return '2.0.3'; }
  public static function dir() { return __DIR__; }
  public static function t( $text ) { return __( $text, 'linguator' ); }
  public static function packs() {

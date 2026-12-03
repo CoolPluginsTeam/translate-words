@@ -1280,6 +1280,178 @@ body.tools_page_linguator-mcp .wrap > .update-nag {
 	color: var(--linguator-mcp-warn);
 }
 
+.linguator-mcp-connections-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 16px;
+}
+
+.linguator-mcp-connections-heading h3 {
+	margin: 0;
+	font-size: 14px;
+}
+
+.linguator-mcp .button.linguator-mcp-connections-refresh {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 34px;
+	padding: 5px 16px;
+	border: 1px solid var(--linguator-mcp-accent);
+	border-radius: 7px;
+	background: var(--linguator-mcp-accent-soft);
+	color: var(--linguator-mcp-accent);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.5;
+	box-shadow: none;
+	transition: background-color 0.15s, color 0.15s, opacity 0.15s;
+}
+
+.linguator-mcp .button.linguator-mcp-connections-refresh:hover:not(:disabled) {
+	background: var(--linguator-mcp-accent);
+	color: #fff;
+}
+
+.linguator-mcp .button.linguator-mcp-connections-refresh:focus-visible {
+	outline: 2px solid var(--linguator-mcp-accent);
+	outline-offset: 3px;
+}
+
+.linguator-mcp .button.linguator-mcp-connections-refresh:disabled {
+	opacity: 0.6;
+	cursor: progress;
+}
+
+.linguator-mcp-connections {
+	overflow-x: auto;
+	margin-top: 16px;
+	border: 1px solid var(--linguator-mcp-border);
+	border-radius: 10px;
+	background: var(--linguator-mcp-surface);
+}
+
+.linguator-mcp-connections:empty {
+	display: none;
+}
+
+.linguator-mcp-connections .linguator-mcp-connections-table {
+	min-width: 650px;
+	border: 0;
+	border-spacing: 0;
+	box-shadow: none;
+}
+
+.linguator-mcp-connections-table th,
+.linguator-mcp-connections-table td {
+	padding: 15px 18px;
+	vertical-align: middle;
+}
+
+.linguator-mcp-connections-table thead th {
+	border-bottom: 1px solid var(--linguator-mcp-border);
+	background: var(--linguator-mcp-subtle);
+	color: var(--linguator-mcp-muted);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.linguator-mcp-connections-table tbody td {
+	border-bottom: 1px solid var(--linguator-mcp-border);
+	color: var(--linguator-mcp-text);
+	font-size: 13px;
+	transition: background-color 0.15s;
+}
+
+.linguator-mcp-connections-table tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.linguator-mcp-connections-table tbody tr:hover td {
+	background: var(--linguator-mcp-subtle);
+}
+
+.linguator-mcp-connection-app {
+	display: inline-block;
+	white-space: nowrap;
+}
+
+
+
+.linguator-mcp-connection-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 9px;
+	border: 1px solid var(--linguator-mcp-border);
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.linguator-mcp-connection-badge::before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.linguator-mcp-connection-badge.is-used {
+	border-color: var(--linguator-mcp-ok-line);
+	background: var(--linguator-mcp-ok-bg);
+	color: var(--linguator-mcp-ok);
+}
+
+.linguator-mcp-connection-badge.is-pending {
+	border-color: var(--linguator-mcp-warn-line);
+	background: var(--linguator-mcp-warn-bg);
+	color: var(--linguator-mcp-warn);
+}
+
+.linguator-mcp-connection-badge.is-expired {
+	border-color: var(--linguator-mcp-bad-line);
+	background: var(--linguator-mcp-bad-bg);
+	color: var(--linguator-mcp-bad);
+}
+
+.linguator-mcp-connections-table time {
+	white-space: nowrap;
+}
+
+.linguator-mcp-connections-table time small {
+	display: block;
+	margin-top: 3px;
+	color: var(--linguator-mcp-muted);
+	font-size: 11px;
+}
+
+.linguator-mcp-connections-table th:last-child,
+.linguator-mcp-connections-table td:last-child {
+	text-align: right;
+}
+
+.linguator-mcp .linguator-mcp-connections .linguator-mcp-connection-disconnect {
+	border-color: var(--linguator-mcp-bad-line);
+	border-radius: 6px;
+	background: var(--linguator-mcp-surface);
+	color: var(--linguator-mcp-bad);
+	white-space: nowrap;
+}
+
+.linguator-mcp .linguator-mcp-connections .linguator-mcp-connection-disconnect:hover {
+	border-color: var(--linguator-mcp-bad);
+	background: var(--linguator-mcp-bad-bg);
+}
+
+.linguator-mcp .linguator-mcp-connections .linguator-mcp-connection-disconnect:focus-visible {
+	outline: 2px solid var(--linguator-mcp-bad);
+	outline-offset: 2px;
+}
+
 .linguator-mcp-manual {
 	margin: 26px 0 0;
 	padding: 14px 0 0;
