@@ -46,10 +46,11 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 		 * @return void
 		 */
 		public static function add_menu() {
+			if ( ! LMAT_MCP_Ability_Access::can_connect() ) { return; }
 			$hook = add_management_page(
 				LMAT_MCP_Module::t( 'Linguator MCP' ),
 				LMAT_MCP_Module::t( 'Linguator MCP' ),
-				'manage_options',
+				'read',
 				self::PAGE,
 				array( __CLASS__, 'render' )
 			);
@@ -183,6 +184,7 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 			foreach ( wp_get_abilities() as $ability ) {
 				$name = $ability->get_name();
 				if ( ! in_array( $name, LMAT_MCP_Module::registered_ability_names(), true ) ) { continue; }
+				if ( ! current_user_can( 'manage_options' ) && ! LMAT_MCP_Ability_Access::allows( $name ) ) { continue; }
 
 				foreach ( $packs as $pack ) {
 					if ( ! isset( $owners[ $name ] ) || $owners[ $name ] !== $pack['id'] ) {
@@ -522,7 +524,7 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 		 * @return void
 		 */
 		public static function render() {
-			if ( ! current_user_can( 'manage_options' ) ) {
+			if ( ! LMAT_MCP_Ability_Access::can_connect() ) {
 				return;
 			}
 
@@ -594,6 +596,19 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 							<a class="linguator-mcp-btn" href="https://coolplugins.net/support/" target="_blank" rel="noopener noreferrer"><?php echo esc_html( LMAT_MCP_Module::t( 'Support' ) ); ?></a>
 						</div>
 					</div>
+
+					<?php if ( current_user_can( 'manage_options' ) ) :
+						$access_tab = isset( $_GET['tab'] ) && 'access' === $_GET['tab']; ?>
+						<nav class="nav-tab-wrapper linguator-mcp-page-tabs" aria-label="<?php echo esc_attr( LMAT_MCP_Module::t( 'MCP settings' ) ); ?>">
+							<a class="nav-tab <?php echo ! $access_tab ? 'nav-tab-active' : ''; ?>" <?php if ( ! $access_tab ) { echo 'aria-current="page"'; } ?> href="<?php echo esc_url( admin_url( 'tools.php?page=linguator-mcp' ) ); ?>"><?php echo esc_html( LMAT_MCP_Module::t( 'Connection & Tools' ) ); ?></a>
+							<a class="nav-tab <?php echo $access_tab ? 'nav-tab-active' : ''; ?>" <?php if ( $access_tab ) { echo 'aria-current="page"'; } ?> href="<?php echo esc_url( admin_url( 'tools.php?page=linguator-mcp&tab=access' ) ); ?>"><?php echo esc_html( LMAT_MCP_Module::t( 'Ability Access' ) ); ?></a>
+						</nav>
+						<?php if ( $access_tab ) {
+							LMAT_MCP_Ability_Access::render();
+							echo '</div></div>';
+							return;
+						} ?>
+					<?php endif; ?>
 
 					<header class="linguator-mcp-header">
 							<div class="linguator-mcp-header-text">

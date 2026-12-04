@@ -16,6 +16,76 @@
 	var data = window.LMAT_MCPConnect || {};
 	var i18n = data.i18n || {};
 
+	/* ---------- Ability access: edit one role while keeping every role in the form ---------- */
+	var access = root.querySelector( '[data-mcp-access]' );
+	if ( access ) {
+		var accessForm = access.querySelector( '[data-mcp-access-form]' );
+		var accessRole = access.querySelector( '[data-mcp-access-role]' );
+		if ( accessForm && accessRole ) {
+			var accessRows = Array.prototype.slice.call( access.querySelectorAll( '[data-mcp-access-row]' ) );
+			var accessInputs = Array.prototype.slice.call( accessForm.querySelectorAll( 'input[type="checkbox"]' ) );
+			var accessSearch = access.querySelector( '[data-mcp-access-search]' );
+			var accessKind = access.querySelector( '[data-mcp-access-kind]' );
+			var accessSummary = access.querySelector( '[data-mcp-access-summary]' );
+			var accessDirty = access.querySelector( '[data-mcp-access-dirty]' );
+			var accessSave = access.querySelector( '[data-mcp-access-save]' );
+			var accessDiscard = access.querySelector( '[data-mcp-access-discard]' );
+			var accessSaved = access.querySelector( '[data-mcp-access-saved]' );
+			if ( accessSaved ) {
+				window.setTimeout( function () { accessSaved.remove(); accessSaved = null; }, 2000 );
+			}
+			var hasAccessChanges = false;
+			var submittingAccess = false;
+			function updateAccess() {
+				var allowed = 0;
+				var visible = 0;
+				var query = accessSearch.value.trim().toLowerCase();
+				Array.prototype.forEach.call( access.querySelectorAll( '[data-mcp-access-column]' ), function ( cell ) {
+					cell.hidden = cell.getAttribute( 'data-mcp-access-column' ) !== accessRole.value;
+				} );
+				accessInputs.forEach( function ( input ) { if ( input.value === accessRole.value && input.checked ) { ++allowed; } } );
+				accessRows.forEach( function ( row ) {
+					row.hidden = ( accessKind.value !== 'all' && row.getAttribute( 'data-kind' ) !== accessKind.value ) || row.querySelector( 'th' ).textContent.toLowerCase().indexOf( query ) === -1;
+					if ( ! row.hidden ) { ++visible; }
+				} );
+				access.querySelector( '[data-mcp-access-empty]' ).hidden = visible > 0;
+				accessSummary.textContent = accessSummary.getAttribute( 'data-format' ).replace( '%1$s', allowed ).replace( '%2$s', accessRows.length );
+				hasAccessChanges = accessInputs.some( function ( input ) { return input.checked !== input.defaultChecked; } );
+				accessSave.disabled = ! hasAccessChanges;
+				accessDiscard.disabled = ! hasAccessChanges;
+				if ( accessSaved ) { accessSaved.hidden = hasAccessChanges; }
+				accessDirty.textContent = accessDirty.getAttribute( hasAccessChanges ? 'data-dirty' : 'data-clean' );
+				accessDirty.classList.toggle( 'is-dirty', hasAccessChanges );
+			}
+			access.classList.add( 'is-enhanced' );
+			Array.prototype.forEach.call( access.querySelectorAll( '[data-mcp-access-toolbar]' ), function ( toolbar ) { toolbar.hidden = false; } );
+			accessRole.addEventListener( 'change', updateAccess );
+			accessSearch.addEventListener( 'input', updateAccess );
+			accessSearch.addEventListener( 'keydown', function ( event ) { if ( event.key === 'Enter' ) { event.preventDefault(); } } );
+			accessKind.addEventListener( 'change', updateAccess );
+			accessForm.addEventListener( 'change', updateAccess );
+			accessForm.addEventListener( 'click', function ( event ) {
+				var preset = event.target.closest( '[data-mcp-access-preset]' );
+				if ( ! preset ) { return; }
+				accessRows.forEach( function ( row ) {
+					Array.prototype.forEach.call( row.querySelectorAll( 'input[type="checkbox"]' ), function ( input ) {
+						if ( input.value === accessRole.value ) { input.checked = preset.getAttribute( 'data-mcp-access-preset' ) === 'read' && row.getAttribute( 'data-kind' ) === 'read'; }
+					} );
+				} );
+				updateAccess();
+			} );
+			accessForm.addEventListener( 'reset', function () { window.setTimeout( updateAccess, 0 ); } );
+			accessForm.addEventListener( 'submit', function ( event ) {
+				if ( ! hasAccessChanges ) { event.preventDefault(); return; }
+				submittingAccess = true;
+			} );
+			window.addEventListener( 'beforeunload', function ( event ) {
+				if ( hasAccessChanges && ! submittingAccess ) { event.preventDefault(); event.returnValue = ''; }
+			} );
+			updateAccess();
+		}
+	}
+
 	/* ---------- MCP Adapter: install and activate ---------- */
 	function adapterRequest( fields, tolerateHtml ) {
 		var body = new FormData();

@@ -169,6 +169,12 @@ abstract class Abstract_Ability {
 	 * @return bool True when the current user has the capability.
 	 */
 	protected static function user_can( $capability, array $input = array(), ...$args ) {
+		// Role policy only restricts existing capabilities; object checks and filters remain in force.
+		if ( \LMAT_MCP_Ability_Access::configured() ) {
+			$ability = new static();
+			if ( ! \LMAT_MCP_Ability_Access::allows( $ability->get_name() ) ) { return false; }
+		}
+
 		/**
 		 * Filters the capability required to run a given ability.
 		 *

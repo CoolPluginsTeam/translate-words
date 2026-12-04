@@ -31,7 +31,7 @@ final class LMAT_MCP_Connect {
   // A nonce alone cannot replace a logged-in browser session. MCP credentials
   // and administrator application passwords cannot create or retrieve tokens.
   return ! LMAT_MCP_Security::is_authenticated()
-   && is_user_logged_in() && current_user_can( 'manage_options' )
+   && is_user_logged_in() && LMAT_MCP_Ability_Access::can_connect()
    && (int) wp_validate_auth_cookie( '', 'logged_in' ) === get_current_user_id() && wp_verify_nonce( $request->get_header( 'X-WP-Nonce' ), 'wp_rest' );
  }
  private static function reply( array $body ) {

@@ -4,9 +4,11 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 require_once __DIR__ . '/class-autoloader.php';
 LMAT_MCP_Autoloader::register( __DIR__ );
 require_once __DIR__ . '/class-module.php';
+require_once __DIR__ . '/class-ability-access.php';
 require_once __DIR__ . '/class-connect.php';
 require_once __DIR__ . '/class-security.php';
 LMAT_MCP_Security::init();
+LMAT_MCP_Ability_Access::init();
 LMAT_MCP_Connect::init();
 LMAT_MCP_Module::boot();
 

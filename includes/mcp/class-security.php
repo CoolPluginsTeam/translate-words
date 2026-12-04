@@ -54,7 +54,7 @@ final class LMAT_MCP_Security {
    if ( ! is_array( $item ) || empty( $item['uuid'] ) || $parts[2] !== $item['uuid'] || empty( $item['hash'] ) || empty( $item['expires'] ) || time() >= (int) $item['expires'] ) { continue; }
    if ( ! hash_equals( (string) $item['hash'], LMAT_MCP_Connect::token_hash( $token ) ) ) { continue; }
    $user = get_user_by( 'id', $user_id );
-   if ( ! $user || ! user_can( $user, 'manage_options' ) ) { break; }
+   if ( ! $user || ! LMAT_MCP_Ability_Access::can_connect( $user ) ) { break; }
    $matched = true;
    if ( empty( $item['last_used'] ) || time() - (int) $item['last_used'] >= 300 ) {
     LMAT_MCP_Credential_Store::record_usage( $user_id, $snapshot, $client );
@@ -79,7 +79,8 @@ final class LMAT_MCP_Security {
  }
  public static function can_execute( $name ) {
   return self::$authenticated && self::$owner === get_current_user_id()
-   && in_array( $name, LMAT_MCP_Module::ability_names(), true );
+   && in_array( $name, LMAT_MCP_Module::ability_names(), true )
+   && LMAT_MCP_Ability_Access::allows( $name );
  }
  public static function is_authenticated() { return self::$authenticated; }
  public static function deny_legacy_password( $error, $user, $item ) {

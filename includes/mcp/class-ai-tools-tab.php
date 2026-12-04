@@ -67,7 +67,7 @@ class AI_Tools_Tab {
 	 * @return array
 	 */
 	public static function add_tab( $tabs ) {
-		if ( ! is_array( $tabs ) || ! class_exists( 'LMAT_MCP_Tools_Page' ) || ! current_user_can( 'manage_options' ) ) {
+		if ( ! is_array( $tabs ) || ! class_exists( 'LMAT_MCP_Tools_Page' ) || ! \LMAT_MCP_Ability_Access::can_connect() ) {
 			return $tabs;
 		}
 
@@ -97,7 +97,7 @@ class AI_Tools_Tab {
 			'options.php',
 			__( 'AI Tools', 'linguator' ),
 			__( 'AI Tools', 'linguator' ),
-			'manage_options',
+			'read',
 			self::PAGE,
 			'__return_null'
 		);
