@@ -80,7 +80,7 @@
 .linguator-mcp-access-empty { text-align: center; padding: 28px; color: var(--linguator-mcp-muted); border: 1px solid var(--linguator-mcp-border); border-top: 0; margin: 0; }
 .linguator-mcp-access-help { margin: 22px 0; color: var(--linguator-mcp-muted); font-size: 12px; }
 .linguator-mcp-access-help summary { cursor: pointer; font-weight: 600; color: var(--linguator-mcp-text); }
-.linguator-mcp-access-help p { max-width: 850px; font-size: 12px; }
+.linguator-mcp-access-help p { font-size: 12px; }
 .linguator-mcp-access-footer { display: flex; position: sticky; bottom: 0; z-index: 2; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0 4px; background: white; border-top: 1px solid var(--linguator-mcp-border); }
 .linguator-mcp-access-footer > span { font-size: 12px; color: var(--linguator-mcp-muted); }
 .linguator-mcp-access-footer > span.is-dirty { color: var(--linguator-mcp-warn); }
