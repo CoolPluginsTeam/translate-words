@@ -50,7 +50,7 @@ export const getProProviders = () => [
         key: 'openai',
         label: 'OpenAI',
         description: __('Translate with OpenAI GPT models using your own OpenAI API key. Usage is billed to your OpenAI account.', 'translate-words'),
-        docsUrl: 'https://platform.openai.com/api-keys',
+        docsUrl: 'https://linguator.com/docs/automatic-translation-via-open-ai/',
     },
 ];
 
