@@ -239,7 +239,6 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 
 .linguator-mcp-lead {
 	margin: 0;
-	max-width: 620px;
 	color: var(--linguator-mcp-muted);
 	font-size: 14px;
 	line-height: 1.5;
