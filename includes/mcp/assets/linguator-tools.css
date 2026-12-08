@@ -37,7 +37,7 @@
 /* Page content stays centred; only the top bar spans the full width. */
 .linguator-mcp-access [hidden] { display: none !important; }
 .linguator-mcp-access .linguator-mcp-access-head { padding: 28px 30px; background: linear-gradient(120deg, var(--linguator-mcp-accent-soft), #fff 75%); }
-.linguator-mcp-access-head h1 { margin: 8px 0; padding: 0; font-size: 26px; font-weight: 650; }
+.linguator-mcp-access-head h2 { margin: 8px 0; padding: 0; font-size: 26px; font-weight: 650; }
 .linguator-mcp-access-head p { margin: 0; color: var(--linguator-mcp-muted); font-size: 14px; }
 .linguator-mcp-access-head .linguator-mcp-access-capability-note { margin-top: 10px; font-size: 12px; }
 .linguator-mcp-access-eyebrow { color: var(--linguator-mcp-accent); font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
@@ -101,7 +101,17 @@
 @media (prefers-reduced-motion: reduce) {
 	.linguator-mcp-access-switch, .linguator-mcp-access-switch::after { transition: none; }
 }
+/* No focus ring after a mouse click on the page tabs; keyboard focus keeps an outline. */
+.linguator-mcp .linguator-mcp-page-tabs .nav-tab:focus {
+	box-shadow: none;
+	outline: none;
+}
+.linguator-mcp .linguator-mcp-page-tabs .nav-tab:focus-visible {
+	outline: 2px solid var(--linguator-mcp-accent);
+	outline-offset: -2px;
+}
 .linguator-mcp .linguator-mcp-page-tabs {
+	margin-top: 32px;
 	margin-bottom: 24px;
 }
 .linguator-mcp > :not(.linguator-mcp-topbar) {

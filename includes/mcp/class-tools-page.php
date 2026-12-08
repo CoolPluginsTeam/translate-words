@@ -627,19 +627,10 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 			<div class="wrap">
 				<div class="linguator-mcp">
 
-					<?php if ( current_user_can( 'manage_options' ) ) :
-						// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only sub-tab switch.
-						$access_tab = isset( $_GET['section'] ) && 'access' === $_GET['section']; ?>
-						<nav class="nav-tab-wrapper linguator-mcp-page-tabs" aria-label="<?php echo esc_attr( LMAT_MCP_Module::t( 'MCP settings' ) ); ?>">
-							<a class="nav-tab <?php echo ! $access_tab ? 'nav-tab-active' : ''; ?>" <?php if ( ! $access_tab ) { echo 'aria-current="page"'; } ?> href="<?php echo esc_url( self::url() ); ?>"><?php echo esc_html( LMAT_MCP_Module::t( 'Connection & Tools' ) ); ?></a>
-							<a class="nav-tab <?php echo $access_tab ? 'nav-tab-active' : ''; ?>" <?php if ( $access_tab ) { echo 'aria-current="page"'; } ?> href="<?php echo esc_url( self::url( array( 'section' => 'access' ) ) ); ?>"><?php echo esc_html( LMAT_MCP_Module::t( 'Ability Access' ) ); ?></a>
-						</nav>
-						<?php if ( $access_tab ) {
-							LMAT_MCP_Ability_Access::render();
-							echo '</div></div>';
-							return;
-						} ?>
-					<?php endif; ?>
+					<?php
+					// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only sub-tab switch.
+					$access_tab = current_user_can( 'manage_options' ) && isset( $_GET['section'] ) && 'access' === $_GET['section'];
+					?>
 
 					<header class="linguator-mcp-header">
 							<div class="linguator-mcp-header-text">
@@ -648,7 +639,7 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 								<p class="linguator-mcp-assure"><?php echo self::icon( 'shield' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG from icon(). ?><span><?php echo esc_html( LMAT_MCP_Module::t( 'This connection can only run Linguator translation tools, within your account permissions.' ) ); ?></span></p>
 							</div>
 							<?php if ( $tool_total > 0 ) : ?>
-								<a class="linguator-mcp-header-link" href="#linguator-mcp-tools">
+								<a class="linguator-mcp-header-link" data-linguator-mcp-view="tools" href="<?php echo esc_url( self::url() . '#linguator-mcp-tools' ); ?>">
 									<?php
 									echo esc_html(
 										sprintf(
@@ -894,6 +885,17 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 						</div>
 					</section>
 
+					<?php if ( current_user_can( 'manage_options' ) ) : ?>
+						<nav class="nav-tab-wrapper linguator-mcp-page-tabs" id="linguator-mcp-tabs" aria-label="<?php echo esc_attr( LMAT_MCP_Module::t( 'MCP settings' ) ); ?>">
+							<a class="nav-tab <?php echo ! $access_tab ? 'nav-tab-active' : ''; ?>" <?php if ( ! $access_tab ) { echo 'aria-current="page"'; } ?> data-linguator-mcp-view="tools" href="<?php echo esc_url( self::url() . '#linguator-mcp-tabs' ); ?>"><?php echo esc_html( LMAT_MCP_Module::t( 'Connection & Tools' ) ); ?></a>
+							<a class="nav-tab <?php echo $access_tab ? 'nav-tab-active' : ''; ?>" <?php if ( $access_tab ) { echo 'aria-current="page"'; } ?> data-linguator-mcp-view="access" href="<?php echo esc_url( self::url( array( 'section' => 'access' ) ) . '#linguator-mcp-tabs' ); ?>"><?php echo esc_html( LMAT_MCP_Module::t( 'Ability Access' ) ); ?></a>
+						</nav>
+						<div data-linguator-mcp-view-panel="access" <?php echo $access_tab ? '' : 'hidden'; ?>>
+							<?php LMAT_MCP_Ability_Access::render(); ?>
+						</div>
+					<?php endif; ?>
+
+					<div data-linguator-mcp-view-panel="tools" <?php echo $access_tab ? 'hidden' : ''; ?>>
 					<div class="linguator-mcp-tools-bar" id="linguator-mcp-tools">
 						<div>
 							<h2 class="linguator-mcp-section-title"><?php echo esc_html( LMAT_MCP_Module::t( 'Available tools' ) ); ?></h2>
@@ -1019,6 +1021,7 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 <?php if ( $tool_total > 0 ) : ?>
 						<p class="linguator-mcp-no-results linguator-mcp-empty" hidden><?php echo esc_html( LMAT_MCP_Module::t( 'No tools match your search.' ) ); ?></p>
 					<?php endif; ?>
+					</div>
 				</div>
 			</div>
 			<?php

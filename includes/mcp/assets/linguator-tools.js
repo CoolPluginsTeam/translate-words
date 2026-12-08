@@ -299,6 +299,55 @@
 		button.querySelector( 'span' ).textContent = button.getAttribute( target.hidden ? 'data-linguator-mcp-show' : 'data-linguator-mcp-hide' );
 	} );
 
+	/* ---------- Page views: Connection & Tools / Ability Access, switched without a reload ---------- */
+	root.addEventListener( 'click', function ( event ) {
+		var link = event.target.closest( '[data-linguator-mcp-view]' );
+
+		// Keep the browser behaviour for new-tab and modified clicks.
+		if ( ! link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ) {
+			return;
+		}
+
+		var view = link.getAttribute( 'data-linguator-mcp-view' );
+		var panels = root.querySelectorAll( '[data-linguator-mcp-view-panel]' );
+
+		if ( ! root.querySelector( '[data-linguator-mcp-view-panel="' + view + '"]' ) ) {
+			return;
+		}
+
+		event.preventDefault();
+
+		Array.prototype.forEach.call( panels, function ( panel ) {
+			panel.hidden = panel.getAttribute( 'data-linguator-mcp-view-panel' ) !== view;
+		} );
+
+		Array.prototype.forEach.call( root.querySelectorAll( '.linguator-mcp-page-tabs [data-linguator-mcp-view]' ), function ( tab ) {
+			var active = tab.getAttribute( 'data-linguator-mcp-view' ) === view;
+
+			tab.classList.toggle( 'nav-tab-active', active );
+
+			if ( active ) {
+				tab.setAttribute( 'aria-current', 'page' );
+			} else {
+				tab.removeAttribute( 'aria-current' );
+			}
+		} );
+
+		// Keep the URL in step, so a reload or a shared link opens the same view.
+		if ( window.history && window.history.replaceState ) {
+			window.history.replaceState( null, '', link.href.split( '#' )[ 0 ] );
+		}
+
+		// Links outside the tab bar, such as "Browse tools", still jump to their target.
+		if ( ! link.closest( '.linguator-mcp-page-tabs' ) && link.hash ) {
+			var target = document.getElementById( link.hash.slice( 1 ) );
+
+			if ( target ) {
+				target.scrollIntoView();
+			}
+		}
+	} );
+
 	/* ---------- Tabs ---------- */
 	root.addEventListener( 'click', function ( event ) {
 		var tab = event.target.closest( '[role="tab"]' );

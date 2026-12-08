@@ -123,7 +123,7 @@ final class LMAT_MCP_Ability_Access {
   if ( is_wp_error( $policy ) ) { wp_die( esc_html( $policy->get_error_message() ), '', array( 'response' => 400 ) ); }
   update_option( self::OPTION, $policy, false );
   if ( get_option( self::OPTION ) !== $policy ) { wp_die( esc_html( LMAT_MCP_Module::t( 'Ability access could not be saved. Please try again.' ) ), '', array( 'response' => 500 ) ); }
-  wp_safe_redirect( LMAT_MCP_Tools_Page::url( array( 'section' => 'access', 'access_saved' => '1' ) ) );
+  wp_safe_redirect( LMAT_MCP_Tools_Page::url( array( 'section' => 'access', 'access_saved' => '1' ) ) . '#linguator-mcp-tabs' );
   exit;
  }
 
@@ -136,7 +136,7 @@ final class LMAT_MCP_Ability_Access {
   <section class="linguator-mcp-card linguator-mcp-access" data-mcp-access>
    <div class="linguator-mcp-card-head linguator-mcp-access-head">
     <span class="linguator-mcp-access-eyebrow"><?php echo esc_html( LMAT_MCP_Module::t( 'Permissions' ) ); ?></span>
-    <h1><?php echo esc_html( LMAT_MCP_Module::t( 'Ability Access' ) ); ?></h1>
+    <h2><?php echo esc_html( LMAT_MCP_Module::t( 'Ability Access' ) ); ?></h2>
     <p><?php echo esc_html( LMAT_MCP_Module::t( 'Choose what each WordPress role can do through Linguator MCP.' ) ); ?></p>
     <p class="linguator-mcp-access-capability-note"><?php echo esc_html( LMAT_MCP_Module::t( 'Users must also have the required WordPress or Linguator permissions. These switches only restrict existing access.' ) ); ?></p>
    </div>
