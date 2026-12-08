@@ -902,7 +902,7 @@
 		var table = document.createElement( 'table' );
 		table.className = 'widefat linguator-mcp-connections-table';
 		var heading = table.createTHead().insertRow();
-		[ i18n.app, i18n.status, i18n.lastUsed, i18n.expires, i18n.action ].forEach( function ( label ) {
+		[ i18n.app, i18n.status, i18n.lastUsed, i18n.action ].forEach( function ( label ) {
 			var cell = document.createElement( 'th' );
 			cell.scope = 'col';
 			cell.textContent = label;
@@ -917,13 +917,12 @@
 			name.textContent = item.label;
 			app.appendChild( name );
 			row.insertCell().appendChild( app );
-			var state = item.status === 'expired' ? 'expired' : ( item.status === 'used' ? 'used' : 'pending' );
+			var state = item.status === 'used' ? 'used' : 'pending';
 			var badge = document.createElement( 'span' );
 			badge.className = 'linguator-mcp-connection-badge is-' + state;
-			badge.textContent = state === 'expired' ? i18n.expired : ( state === 'used' ? i18n.used : i18n.pending );
+			badge.textContent = state === 'used' ? i18n.used : i18n.pending;
 			row.insertCell().appendChild( badge );
 			appendConnectionDate( row.insertCell(), item.last_used );
-			appendConnectionDate( row.insertCell(), item.expires );
 			var button = document.createElement( 'button' );
 			button.type = 'button';
 			button.className = 'button button-small linguator-mcp-connection-disconnect';

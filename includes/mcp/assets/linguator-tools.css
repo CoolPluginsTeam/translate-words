@@ -1491,12 +1491,6 @@ body.linguator-mcp-screen .wrap > .update-nag {
 	color: var(--linguator-mcp-warn);
 }
 
-.linguator-mcp-connection-badge.is-expired {
-	border-color: var(--linguator-mcp-bad-line);
-	background: var(--linguator-mcp-bad-bg);
-	color: var(--linguator-mcp-bad);
-}
-
 .linguator-mcp-connections-table time {
 	white-space: nowrap;
 }

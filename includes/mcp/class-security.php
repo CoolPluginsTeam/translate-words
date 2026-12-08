@@ -51,7 +51,7 @@ final class LMAT_MCP_Security {
   $items = $snapshot['items'];
   $matched = false;
   foreach ( is_array( $items ) ? $items : array() as $client => $item ) {
-   if ( ! is_array( $item ) || empty( $item['uuid'] ) || $parts[2] !== $item['uuid'] || empty( $item['hash'] ) || empty( $item['expires'] ) || time() >= (int) $item['expires'] ) { continue; }
+   if ( ! is_array( $item ) || empty( $item['uuid'] ) || $parts[2] !== $item['uuid'] || empty( $item['hash'] ) ) { continue; }
    if ( ! hash_equals( (string) $item['hash'], LMAT_MCP_Connect::token_hash( $token ) ) ) { continue; }
    $user = get_user_by( 'id', $user_id );
    if ( ! $user || ! LMAT_MCP_Ability_Access::can_connect( $user ) ) { break; }
@@ -61,7 +61,7 @@ final class LMAT_MCP_Security {
    }
    break;
   }
-  if ( ! $matched ) { return new WP_Error( 'mcp_invalid_token', 'Invalid, expired or revoked MCP token.', array( 'status' => 401 ) ); }
+  if ( ! $matched ) { return new WP_Error( 'mcp_invalid_token', 'Invalid or revoked MCP token.', array( 'status' => 401 ) ); }
   wp_set_current_user( $user_id );
   self::$owner = $user_id;
   self::$authenticated = true;

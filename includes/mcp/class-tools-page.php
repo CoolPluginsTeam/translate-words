@@ -180,11 +180,9 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 						'app'          => LMAT_MCP_Module::t( 'App' ),
 						'status'       => LMAT_MCP_Module::t( 'Status' ),
 						'lastUsed'     => LMAT_MCP_Module::t( 'Last used' ),
-						'expires'      => LMAT_MCP_Module::t( 'Expires' ),
 						'action'       => LMAT_MCP_Module::t( 'Action' ),
 						'used'         => LMAT_MCP_Module::t( 'Used' ),
 						'pending'      => LMAT_MCP_Module::t( 'Not used yet' ),
-						'expired'      => LMAT_MCP_Module::t( 'Expired' ),
 						'never'        => LMAT_MCP_Module::t( 'Never' ),
 						'disconnect'   => LMAT_MCP_Module::t( 'Disconnect' ),
 						'loadingApps'  => LMAT_MCP_Module::t( 'Loading app connections...' ),
@@ -779,7 +777,7 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 							</li>
 							<li data-linguator-mcp-step="prompt">
 								<h3 class="linguator-mcp-step-title"><?php echo esc_html( LMAT_MCP_Module::t( 'Generate setup details' ) ); ?></h3>
-								<p class="linguator-mcp-step-text" data-linguator-mcp-generate-intro><?php echo esc_html( LMAT_MCP_Module::t( 'Each app receives a token restricted to this plugin. Tokens are shown once and expire after 90 days. Generating a new token replaces the previous token for that app. Disconnect an app under Manage connection.' ) ); ?></p>
+								<p class="linguator-mcp-step-text" data-linguator-mcp-generate-intro><?php echo esc_html( LMAT_MCP_Module::t( 'Each app receives a token restricted to this plugin. Tokens are shown once and keep working until you disconnect the app. Generating a new token replaces the previous token for that app. Disconnect an app under Manage connection.' ) ); ?></p>
 								<p>
 									<button type="button" class="button button-primary" data-linguator-mcp-generate <?php disabled( ! $adapter_compatible ); ?>><?php echo esc_html( LMAT_MCP_Module::t( 'Generate & copy prompt' ) ); ?></button>
 								</p>

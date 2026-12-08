@@ -60,7 +60,7 @@ final class LMAT_MCP_Connect {
   }
   $uuid = wp_generate_uuid4();
   $token = $user_id . '.' . $uuid . '.' . bin2hex( random_bytes( 32 ) );
-  $credential = array( 'uuid' => $uuid, 'hash' => self::token_hash( $token ), 'expires' => time() + 90 * DAY_IN_SECONDS, 'last_used' => 0 );
+  $credential = array( 'uuid' => $uuid, 'hash' => self::token_hash( $token ), 'last_used' => 0 );
   $stored = LMAT_MCP_Credential_Store::change( $user_id, static function ( $items ) use ( $client, $credential ) { $items[ $client ] = $credential; return $items; } );
   if ( is_wp_error( $stored ) ) { return $stored; }
   $site = sanitize_title( (string) get_bloginfo( 'name' ) );
@@ -69,7 +69,7 @@ final class LMAT_MCP_Connect {
    'serverUrl' => rest_url( LMAT_MCP_Module::MCP_REST_NAMESPACE . '/' . LMAT_MCP_Module::MCP_REST_ROUTE ),
    'serverName' => ( $site ? $site . '-' : '' ) . 'linguator',
    'encodedCredentials' => base64_encode( self::USERNAME . ':' . $token ),
-   'uuid' => $uuid, 'reused' => false, 'expires' => $credential['expires'],
+   'uuid' => $uuid, 'reused' => false,
   ) ) );
  }
  /** List this user's connection metadata only; never return tokens or hashes. */
@@ -79,13 +79,12 @@ final class LMAT_MCP_Connect {
   $connections = array();
   foreach ( self::clients() as $client => $label ) {
    $item = isset( $snapshot['items'][ $client ] ) ? $snapshot['items'][ $client ] : null;
-   if ( ! is_array( $item ) || empty( $item['uuid'] ) || empty( $item['hash'] ) || empty( $item['expires'] ) ) { continue; }
+   if ( ! is_array( $item ) || empty( $item['uuid'] ) || empty( $item['hash'] ) ) { continue; }
    $last_used = isset( $item['last_used'] ) ? (int) $item['last_used'] : 0;
-   $expires = (int) $item['expires'];
    $connections[] = array(
     'client' => $client, 'label' => $label,
-    'status' => time() >= $expires ? 'expired' : ( $last_used ? 'used' : 'pending' ),
-    'last_used' => $last_used, 'expires' => $expires,
+    'status' => $last_used ? 'used' : 'pending',
+    'last_used' => $last_used,
    );
   }
   return self::reply( array( 'connections' => $connections ) );
@@ -100,7 +99,7 @@ final class LMAT_MCP_Connect {
   if ( is_wp_error( $snapshot ) ) { return $snapshot; }
   foreach ( $snapshot['items'] as $item ) {
    if ( isset( $item['uuid'] ) && $item['uuid'] === $request->get_param( 'uuid' ) ) {
-    return self::reply( array( 'connected' => ! empty( $item['last_used'] ) && time() < $item['expires'] ) );
+    return self::reply( array( 'connected' => ! empty( $item['last_used'] ) ) );
    }
   }
   return self::reply( array( 'connected' => false ) );
