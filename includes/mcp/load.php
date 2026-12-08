@@ -1,6 +1,8 @@
 <?php
 /** Linguator MCP: owned and loaded exclusively by this plugin. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
+// Add-ons (Linguator Pro) check this to add their packs to this one MCP server via the lmat_mcp_packs filter.
+if ( ! defined( 'LMAT_MCP_EXTENSION_API' ) ) { define( 'LMAT_MCP_EXTENSION_API', 1 ); }
 require_once __DIR__ . '/class-autoloader.php';
 LMAT_MCP_Autoloader::register( __DIR__ );
 require_once __DIR__ . '/class-module.php';

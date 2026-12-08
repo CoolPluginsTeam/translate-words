@@ -111,7 +111,7 @@
 }
 
 /* Remove WordPress's 10px top margin so the bar sits flush under the admin bar. */
-body.tools_page_linguator-mcp #wpbody-content > .wrap {
+body.linguator-mcp-screen #wpbody-content > .wrap {
 	margin-top: 0;
 }
 
@@ -1149,15 +1149,15 @@ body.tools_page_linguator-mcp #wpbody-content > .wrap {
 }
 
 /* Notices from other plugins are not shown on this page. The body class is
-   WordPress's own screen class for tools.php?page=linguator-mcp. */
-body.tools_page_linguator-mcp #wpbody-content > .notice,
-body.tools_page_linguator-mcp #wpbody-content > .updated,
-body.tools_page_linguator-mcp #wpbody-content > .error,
-body.tools_page_linguator-mcp #wpbody-content > .update-nag,
-body.tools_page_linguator-mcp .wrap > .notice,
-body.tools_page_linguator-mcp .wrap > .updated,
-body.tools_page_linguator-mcp .wrap > .error,
-body.tools_page_linguator-mcp .wrap > .update-nag {
+   added by LMAT_MCP_Tools_Page::body_class(). */
+body.linguator-mcp-screen #wpbody-content > .notice,
+body.linguator-mcp-screen #wpbody-content > .updated,
+body.linguator-mcp-screen #wpbody-content > .error,
+body.linguator-mcp-screen #wpbody-content > .update-nag,
+body.linguator-mcp-screen .wrap > .notice,
+body.linguator-mcp-screen .wrap > .updated,
+body.linguator-mcp-screen .wrap > .error,
+body.linguator-mcp-screen .wrap > .update-nag {
 	display: none !important;
 }
 

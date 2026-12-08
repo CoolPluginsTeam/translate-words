@@ -13,7 +13,7 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 	final class LMAT_MCP_Tools_Page {
 
 		/**
-		 * Page slug: tools.php?page=linguator-mcp.
+		 * Id prefix of this screen's assets and markup.
 		 *
 		 * @since 1.0.0
 		 * @var string
@@ -21,62 +21,102 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 		const PAGE = 'linguator-mcp';
 
 		/**
-		 * Screen hook suffix returned by add_management_page().
+		 * Dashboard page that shows the MCP screen as one of its tabs (Linguator settings).
 		 *
-		 * @since 1.4.0
+		 * @since 1.6.0
 		 * @var string
 		 */
-		private static $hook = '';
+		const HOST_PAGE = 'lmat_settings';
 
 		/**
-		 * Hooks the page into the admin menu.
+		 * Admin file the dashboard page is served from.
+		 *
+		 * @since 1.6.0
+		 * @var string
+		 */
+		const HOST_BASE = 'admin.php';
+
+		/**
+		 * Dashboard tab key of the MCP screen.
+		 *
+		 * @since 1.6.0
+		 * @var string
+		 */
+		const TAB = 'mcp';
+
+		/**
+		 * Hooks the tab's assets, body class and notice cleanup.
+		 *
+		 * The dashboard renders the tab by calling render().
 		 *
 		 * @since 1.0.0
 		 * @return void
 		 */
 		public static function init() {
-			add_action( 'admin_menu', array( __CLASS__, 'add_menu' ), 10, 0 );
 			add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ), 10, 1 );
-		}
-
-		/**
-		 * Adds the page under Tools.
-		 *
-		 * @since 1.0.0
-		 * @return void
-		 */
-		public static function add_menu() {
-			if ( ! LMAT_MCP_Ability_Access::can_connect() ) { return; }
-			$hook = add_management_page(
-				LMAT_MCP_Module::t( 'Linguator MCP' ),
-				LMAT_MCP_Module::t( 'Linguator MCP' ),
-				'read',
-				self::PAGE,
-				array( __CLASS__, 'render' )
-			);
-
-			self::$hook = is_string( $hook ) ? $hook : '';
-
+			add_filter( 'admin_body_class', array( __CLASS__, 'body_class' ), 10, 1 );
 			// Late, so it runs after every plugin has added its notices.
 			add_action( 'in_admin_header', array( __CLASS__, 'hide_admin_notices' ), 1000, 0 );
 		}
 
 		/**
-		 * Removes every WordPress admin notice from this screen.
+		 * URL of the MCP tab, with optional extra query arguments.
 		 *
-		 * The page is a setup screen and must stay uncluttered. in_admin_header
-		 * fires just before WordPress prints the notice hooks, so removing them
-		 * here catches notices from every plugin. Messages the page prints itself
-		 * are plain markup, not notice hooks, and are not affected. Notices printed
-		 * by other means are hidden by the CSS in assets/linguator-tools.css.
+		 * @since 1.6.0
+		 * @param array<string, string> $args Extra query arguments, e.g. section.
+		 * @return string Admin URL.
+		 */
+		public static function url( array $args = array() ) {
+			return add_query_arg(
+				array_merge(
+					array(
+						'page' => self::HOST_PAGE,
+						'tab'  => self::TAB,
+					),
+					$args
+				),
+				admin_url( self::HOST_BASE )
+			);
+		}
+
+		/**
+		 * Whether the current request is the MCP tab of the dashboard.
+		 *
+		 * @since 1.6.0
+		 * @return bool True on the MCP tab for a user who may connect.
+		 */
+		public static function is_screen() {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen check.
+			$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen check.
+			$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+
+			return is_admin() && self::HOST_PAGE === $page && self::TAB === $tab && LMAT_MCP_Ability_Access::can_connect();
+		}
+
+		/**
+		 * Adds a body class the tab's CSS is scoped to.
+		 *
+		 * @since 1.6.0
+		 * @param string $classes Space-separated admin body classes.
+		 * @return string Body classes.
+		 */
+		public static function body_class( $classes ) {
+			return self::is_screen() ? $classes . ' linguator-mcp-screen' : $classes;
+		}
+
+		/**
+		 * Removes every WordPress admin notice from the MCP tab.
+		 *
+		 * in_admin_header fires just before WordPress prints the notice hooks, so
+		 * removing them here catches notices from every plugin. Messages the tab
+		 * prints itself are plain markup and are not affected.
 		 *
 		 * @since 1.4.1
 		 * @return void
 		 */
 		public static function hide_admin_notices() {
-			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-
-			if ( ! $screen || '' === self::$hook || self::$hook !== $screen->id ) {
+			if ( ! self::is_screen() ) {
 				return;
 			}
 
@@ -87,14 +127,16 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 		}
 
 		/**
-		 * Loads the page's CSS and JS on this screen only.
+		 * Loads the tab's CSS and JS on the MCP tab only.
 		 *
 		 * @since 1.4.0
 		 * @param string $hook_suffix Current admin screen hook suffix.
 		 * @return void
 		 */
 		public static function enqueue( $hook_suffix ) {
-			if ( '' === self::$hook || self::$hook !== $hook_suffix ) {
+			unset( $hook_suffix );
+
+			if ( ! self::is_screen() ) {
 				return;
 			}
 
@@ -585,23 +627,12 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 			<div class="wrap">
 				<div class="linguator-mcp">
 
-					<div class="linguator-mcp-topbar">
-						<div class="linguator-mcp-topbar-left">
-							<span class="linguator-mcp-topbar-icon"><?php echo self::icon( 'translate' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG from icon(). ?></span>
-							<span class="linguator-mcp-topbar-name"><?php echo esc_html( LMAT_MCP_Module::t( 'Linguator MCP' ) ); ?></span>
-						</div>
-						<div class="linguator-mcp-topbar-right">
-							<a class="linguator-mcp-btn" href="https://coolplugins.net/products/" target="_blank" rel="noopener noreferrer"><?php echo esc_html( LMAT_MCP_Module::t( 'Explore Cool Plugins' ) ); ?></a>
-							<a class="linguator-mcp-btn" href="https://docs.coolplugins.net/" target="_blank" rel="noopener noreferrer"><?php echo self::icon( 'book' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG from icon(). ?><?php echo esc_html( LMAT_MCP_Module::t( 'Docs' ) ); ?></a>
-							<a class="linguator-mcp-btn" href="https://coolplugins.net/support/" target="_blank" rel="noopener noreferrer"><?php echo esc_html( LMAT_MCP_Module::t( 'Support' ) ); ?></a>
-						</div>
-					</div>
-
 					<?php if ( current_user_can( 'manage_options' ) ) :
-						$access_tab = isset( $_GET['tab'] ) && 'access' === $_GET['tab']; ?>
+						// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only sub-tab switch.
+						$access_tab = isset( $_GET['section'] ) && 'access' === $_GET['section']; ?>
 						<nav class="nav-tab-wrapper linguator-mcp-page-tabs" aria-label="<?php echo esc_attr( LMAT_MCP_Module::t( 'MCP settings' ) ); ?>">
-							<a class="nav-tab <?php echo ! $access_tab ? 'nav-tab-active' : ''; ?>" <?php if ( ! $access_tab ) { echo 'aria-current="page"'; } ?> href="<?php echo esc_url( admin_url( 'tools.php?page=linguator-mcp' ) ); ?>"><?php echo esc_html( LMAT_MCP_Module::t( 'Connection & Tools' ) ); ?></a>
-							<a class="nav-tab <?php echo $access_tab ? 'nav-tab-active' : ''; ?>" <?php if ( $access_tab ) { echo 'aria-current="page"'; } ?> href="<?php echo esc_url( admin_url( 'tools.php?page=linguator-mcp&tab=access' ) ); ?>"><?php echo esc_html( LMAT_MCP_Module::t( 'Ability Access' ) ); ?></a>
+							<a class="nav-tab <?php echo ! $access_tab ? 'nav-tab-active' : ''; ?>" <?php if ( ! $access_tab ) { echo 'aria-current="page"'; } ?> href="<?php echo esc_url( self::url() ); ?>"><?php echo esc_html( LMAT_MCP_Module::t( 'Connection & Tools' ) ); ?></a>
+							<a class="nav-tab <?php echo $access_tab ? 'nav-tab-active' : ''; ?>" <?php if ( $access_tab ) { echo 'aria-current="page"'; } ?> href="<?php echo esc_url( self::url( array( 'section' => 'access' ) ) ); ?>"><?php echo esc_html( LMAT_MCP_Module::t( 'Ability Access' ) ); ?></a>
 						</nav>
 						<?php if ( $access_tab ) {
 							LMAT_MCP_Ability_Access::render();

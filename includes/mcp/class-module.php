@@ -21,7 +21,44 @@ final class LMAT_MCP_Module {
  public static function t( $text ) { return __( $text, 'linguator' ); }
  public static function packs() {
   $pack = \Linguator\Mcp\Packs\Linguator\Pack::definition();
-  return call_user_func( $pack['is_available'] ) ? array( $pack ) : array();
+  if ( ! call_user_func( $pack['is_available'] ) ) { return array(); }
+  $packs = array( $pack );
+  /**
+   * Filters the add-on packs served by the Linguator MCP server.
+   *
+   * Add-ons append pack definitions so their abilities share this server, token,
+   * setup page and ability access policy. The core pack is not passed, so it
+   * cannot be removed or replaced.
+   *
+   * @since 2.2.5
+   * @param array $extra_packs Add-on pack definitions. Default empty.
+   */
+  $extra_packs = apply_filters( 'lmat_mcp_packs', array() );
+  $seen        = array( $pack['id'] => true );
+  foreach ( is_array( $extra_packs ) ? $extra_packs : array() as $extra ) {
+   if ( ! self::is_valid_pack( $extra ) || isset( $seen[ $extra['id'] ] ) || ! call_user_func( $extra['is_available'] ) ) { continue; }
+   $seen[ $extra['id'] ] = true;
+   $packs[]              = $extra;
+  }
+  return $packs;
+ }
+ /**
+  * Whether an add-on pack definition has the shape the module relies on.
+  *
+  * @since 2.2.5
+  * @param mixed $pack Pack definition from the lmat_mcp_packs filter.
+  * @return bool True when the pack can be served.
+  */
+ private static function is_valid_pack( $pack ) {
+  if ( ! is_array( $pack ) || empty( $pack['id'] ) || ! is_string( $pack['id'] ) || empty( $pack['label'] ) || empty( $pack['namespace'] )
+   || empty( $pack['category']['slug'] ) || ! isset( $pack['category']['label'], $pack['category']['description'] )
+   || ! isset( $pack['is_available'] ) || ! is_callable( $pack['is_available'] ) || empty( $pack['abilities'] ) || ! is_array( $pack['abilities'] ) ) {
+   return false;
+  }
+  foreach ( $pack['abilities'] as $class ) {
+   if ( ! is_string( $class ) || ! class_exists( $class ) || ! method_exists( $class, 'get_name' ) || ! method_exists( $class, 'get_args' ) ) { return false; }
+  }
+  return true;
  }
  public static function ability_names() {
   $names = array();
@@ -172,6 +209,23 @@ final class LMAT_MCP_Module {
 			return '';
 		}
 
+ /**
+  * Instructions sent to the AI client when it connects.
+  *
+  * @since 2.2.5
+  * @return string Server instructions.
+  */
+ public static function server_instructions() {
+  $instructions = self::t( 'Linguator translates posts, terms, strings and media, and manages languages, menus and translation settings. Start with get-site-info and follow translation_workflow. Finish with get-translation-status or verify-translations.' );
+  /**
+   * Filters the Linguator MCP server instructions, so add-ons can describe their tools.
+   *
+   * @since 2.2.5
+   * @param string $instructions Server instructions.
+   */
+  $filtered = apply_filters( 'lmat_mcp_server_instructions', $instructions );
+  return is_string( $filtered ) && '' !== $filtered ? $filtered : $instructions;
+ }
  public static function create_mcp_server( $adapter ) {
   if ( ! is_object( $adapter ) || ! method_exists( $adapter, 'create_server' ) || ! self::adapter_is_compatible() ) { return; }
   // Initialize the registry before selecting tools, irrespective of adapter hook order.
@@ -181,7 +235,7 @@ final class LMAT_MCP_Module {
   $adapter->create_server(
    self::MCP_SERVER_ID, self::MCP_REST_NAMESPACE, self::MCP_REST_ROUTE,
    self::t( 'Linguator Translation MCP' ),
-   self::t( 'Linguator translates posts, terms, strings and media, and manages languages, menus and translation settings. Start with get-site-info and follow translation_workflow. Finish with get-translation-status or verify-translations. Pro tools require the separate Linguator Pro MCP connection.' ), self::version(),
+   self::server_instructions(), self::version(),
    array( 'WP\\MCP\\Transport\\HttpTransport' ),
    'WP\\MCP\\Infrastructure\\ErrorHandling\\ErrorLogMcpErrorHandler',
    'WP\\MCP\\Infrastructure\\Observability\\NullMcpObservabilityHandler',

@@ -38,7 +38,22 @@ final class LMAT_MCP_Ability_Access {
   if ( ! $user || ! $user->exists() ) { return false; }
   if ( user_can( $user, 'manage_options' ) ) { return true; }
   // Connection eligibility does not replace each ability's original capability checks.
-  if ( ! ( user_can( $user, 'edit_posts' ) || user_can( $user, 'edit_pages' ) || user_can( $user, 'manage_categories' ) || user_can( $user, 'edit_theme_options' ) ) ) { return false; }
+  $capabilities = array( 'edit_posts', 'edit_pages', 'manage_categories', 'edit_theme_options' );
+  /**
+   * Filters the capabilities, any one of which lets a non-administrator connect to Linguator MCP.
+   *
+   * Add-ons that add packs can add the capabilities their tools need. Each ability
+   * still runs its own capability check.
+   *
+   * @since 2.2.5
+   * @param string[] $capabilities Capability names.
+   */
+  $capabilities = array_filter( (array) apply_filters( 'lmat_mcp_connect_capabilities', $capabilities ), 'is_string' );
+  $eligible     = false;
+  foreach ( $capabilities as $capability ) {
+   if ( user_can( $user, $capability ) ) { $eligible = true; break; }
+  }
+  if ( ! $eligible ) { return false; }
   foreach ( self::abilities() as $name => $ability ) {
    if ( self::allows( $name, $user ) ) { return true; }
   }
@@ -108,7 +123,7 @@ final class LMAT_MCP_Ability_Access {
   if ( is_wp_error( $policy ) ) { wp_die( esc_html( $policy->get_error_message() ), '', array( 'response' => 400 ) ); }
   update_option( self::OPTION, $policy, false );
   if ( get_option( self::OPTION ) !== $policy ) { wp_die( esc_html( LMAT_MCP_Module::t( 'Ability access could not be saved. Please try again.' ) ), '', array( 'response' => 500 ) ); }
-  wp_safe_redirect( admin_url( 'tools.php?page=linguator-mcp&tab=access&access_saved=1' ) );
+  wp_safe_redirect( LMAT_MCP_Tools_Page::url( array( 'section' => 'access', 'access_saved' => '1' ) ) );
   exit;
  }
 

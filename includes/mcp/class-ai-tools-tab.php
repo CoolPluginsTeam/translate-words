@@ -1,40 +1,36 @@
 <?php
 /**
- * Adds an "AI Tools" tab to the Linguator settings that opens the AI Translation MCP page.
+ * Shows the Linguator MCP screen as the "MCP" tab of the Linguator settings.
  *
  * @package Linguator
  */
 
 namespace Linguator\Mcp\Admin;
 
+use Linguator\Settings\Header\Header;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * The AI Translation MCP page is added by the Linguator MCP module under Tools. This puts a tab for it in the
- * Linguator settings header, next to General Settings, Static Strings and the other tabs.
- *
- * The header builds every tab link as `admin.php?page=<slug>`, so the tab points at a hidden Linguator page that
- * redirects to the real page. WordPress checks access to a page slug before `admin_init`, so the slug must be a
- * registered admin page, not just a request parameter.
+ * The tab lives at admin.php?page=lmat_settings&tab=mcp. Like the Supported Blocks tab, it prints the
+ * Linguator settings header, then the MCP screen, and keeps the React settings app off this tab.
  *
  * @since 2.3.0
  */
 class AI_Tools_Tab {
 
 	/**
-	 * Page slug the tab links to. It only redirects.
+	 * Tabs the React settings app switches in place; they need real links while this tab is open.
+	 *
+	 * @since 2.3.0
+	 * @var string[]
 	 */
-	const PAGE = 'lmat_ai_tools';
+	const APP_TABS = array( 'general', 'translation', 'switcher', 'advanced-settings' );
 
 	/**
-	 * Header tab key.
-	 */
-	const TAB = 'ai-tools';
-
-	/**
-	 * Hooks the tab and the redirect.
+	 * Hooks the header tab, its content and its assets.
 	 *
 	 * @since 2.3.0
 	 *
@@ -42,24 +38,47 @@ class AI_Tools_Tab {
 	 */
 	public static function init() {
 		add_filter( 'lmat_settings_header_tabs', array( __CLASS__, 'add_tab' ), 10, 1 );
-		add_action( 'admin_menu', array( __CLASS__, 'register_page' ), 20, 0 );
+		add_filter( 'lmat_render_languages_page', array( __CLASS__, 'render' ), 10, 3 );
+		add_filter( 'lmat_frontend_settings_assets', array( __CLASS__, 'stop_app_assets' ), 10, 3 );
+		add_filter( 'lmat_admin_settings_assets', array( __CLASS__, 'header_assets' ), 10, 3 );
 	}
 
 	/**
-	 * URL of the AI Translation MCP page.
+	 * URL of the tab.
 	 *
 	 * @since 2.3.0
 	 *
 	 * @return string
 	 */
 	public static function target_url() {
-		$page = class_exists( 'LMAT_MCP_Tools_Page' ) ? \LMAT_MCP_Tools_Page::PAGE : 'linguator-mcp';
-
-		return admin_url( 'tools.php?page=' . $page );
+		return class_exists( 'LMAT_MCP_Tools_Page' ) ? \LMAT_MCP_Tools_Page::url() : admin_url( 'admin.php?page=lmat_settings&tab=mcp' );
 	}
 
 	/**
-	 * Adds the tab to the Linguator settings header, for users who can open the page.
+	 * Whether the MCP module is loaded and the current user may connect.
+	 *
+	 * @since 2.3.0
+	 *
+	 * @return bool
+	 */
+	private static function is_available() {
+		return class_exists( 'LMAT_MCP_Tools_Page' ) && class_exists( 'LMAT_MCP_Ability_Access' ) && \LMAT_MCP_Ability_Access::can_connect();
+	}
+
+	/**
+	 * Whether a settings request is for this tab.
+	 *
+	 * @since 2.3.0
+	 *
+	 * @param mixed $tab Requested tab.
+	 * @return bool
+	 */
+	private static function is_tab( $tab ) {
+		return \LMAT_MCP_Tools_Page::TAB === $tab && self::is_available() && function_exists( 'LMAT' );
+	}
+
+	/**
+	 * Adds the tab to the Linguator settings header.
 	 *
 	 * @since 2.3.0
 	 *
@@ -67,55 +86,81 @@ class AI_Tools_Tab {
 	 * @return array
 	 */
 	public static function add_tab( $tabs ) {
-		if ( ! is_array( $tabs ) || ! class_exists( 'LMAT_MCP_Tools_Page' ) || ! \LMAT_MCP_Ability_Access::can_connect() ) {
+		if ( ! is_array( $tabs ) || ! self::is_available() ) {
 			return $tabs;
 		}
 
-		$tabs[ self::TAB ] = array(
-			'title'        => __( 'AI Tools', 'linguator' ),
+		$tabs[ \LMAT_MCP_Tools_Page::TAB ] = array(
+			'title'        => __( 'MCP', 'linguator' ),
 			'redirect'     => true,
-			'redirect_url' => self::PAGE,
+			'redirect_url' => \LMAT_MCP_Tools_Page::HOST_PAGE . '&tab=' . \LMAT_MCP_Tools_Page::TAB,
 		);
+
+		// The React app is not loaded on this tab, so its in-place tabs become plain links.
+		if ( \LMAT_MCP_Tools_Page::is_screen() ) {
+			foreach ( self::APP_TABS as $key ) {
+				if ( isset( $tabs[ $key ] ) && is_array( $tabs[ $key ] ) ) {
+					$tabs[ $key ]['redirect']     = true;
+					$tabs[ $key ]['redirect_url'] = 'lmat_settings&tab=' . $key;
+				}
+			}
+		}
 
 		return $tabs;
 	}
 
 	/**
-	 * Registers the hidden page the tab links to, and redirects as soon as it loads.
+	 * Prints the settings header and the MCP screen on this tab.
 	 *
 	 * @since 2.3.0
 	 *
-	 * @return void
+	 * @param bool   $status       Whether the settings page renders its default content.
+	 * @param string $selected_tab Requested settings tab.
+	 * @param string $active_tab   Settings screen.
+	 * @return bool False on this tab, so the default content is skipped.
 	 */
-	public static function register_page() {
-		if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
-			return;
+	public static function render( $status, $selected_tab, $active_tab ) {
+		if ( 'settings' !== $active_tab || ! self::is_tab( $selected_tab ) ) {
+			return $status;
 		}
 
-		// A parent that is a core file keeps the page out of the menu.
-		$hook = add_submenu_page(
-			'options.php',
-			__( 'AI Tools', 'linguator' ),
-			__( 'AI Tools', 'linguator' ),
-			'read',
-			self::PAGE,
-			'__return_null'
-		);
+		Header::get_instance( $selected_tab, LMAT()->model )->header();
+		\LMAT_MCP_Tools_Page::render();
 
-		if ( is_string( $hook ) && '' !== $hook ) {
-			add_action( 'load-' . $hook, array( __CLASS__, 'redirect' ), 10, 0 );
-		}
+		return false;
 	}
 
 	/**
-	 * Sends the tab's page to the AI Translation MCP page, before any output.
+	 * Keeps the React settings app off this tab.
 	 *
 	 * @since 2.3.0
 	 *
-	 * @return void
+	 * @param bool   $status          Whether to enqueue the app.
+	 * @param string $tab             Requested settings tab.
+	 * @param bool   $is_settings_tab Whether this is a settings screen.
+	 * @return bool
 	 */
-	public static function redirect() {
-		wp_safe_redirect( self::target_url() );
-		exit;
+	public static function stop_app_assets( $status, $tab, $is_settings_tab ) {
+		return $is_settings_tab && self::is_tab( $tab ) ? false : $status;
+	}
+
+	/**
+	 * Loads only the settings header assets on this tab.
+	 *
+	 * @since 2.3.0
+	 *
+	 * @param bool   $status          Whether to enqueue the default settings assets.
+	 * @param string $tab             Requested settings tab.
+	 * @param bool   $is_settings_tab Whether this is a settings screen.
+	 * @return bool
+	 */
+	public static function header_assets( $status, $tab, $is_settings_tab ) {
+		if ( ! $is_settings_tab || ! self::is_tab( $tab ) ) {
+			return $status;
+		}
+
+		Header::get_instance( $tab, LMAT()->model )->header_assets();
+
+		return false;
 	}
 }
