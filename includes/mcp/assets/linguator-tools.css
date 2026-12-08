@@ -1,0 +1,1944 @@
+/*
+ * Cool Plugins AI framework: AI Translation MCP page.
+ *
+ * Plain CSS, no build step. Everything is scoped to .linguator-mcp so it cannot leak
+ * into wp-admin. Colours are tokens on .linguator-mcp; the accent follows the user's
+ * admin colour scheme.
+ */
+.linguator-mcp {
+	--linguator-mcp-accent: var(--wp-admin-theme-color, #2271b1);
+	--linguator-mcp-accent-soft: color-mix(in srgb, var(--linguator-mcp-accent) 9%, #fff);
+	--linguator-mcp-text: #1d2327;
+	--linguator-mcp-muted: #646970;
+	--linguator-mcp-border: #e0e2e6;
+	--linguator-mcp-surface: #fff;
+	--linguator-mcp-subtle: #f6f7f9;
+	--linguator-mcp-ok: #15803d;
+	--linguator-mcp-ok-bg: #ecfdf3;
+	--linguator-mcp-ok-line: #bbf0cf;
+	--linguator-mcp-warn: #92580b;
+	--linguator-mcp-warn-bg: #fffaeb;
+	--linguator-mcp-warn-line: #f7dd9a;
+	--linguator-mcp-bad: #be123c;
+	--linguator-mcp-bad-bg: #fff1f3;
+	--linguator-mcp-bad-line: #fbc3cd;
+	--linguator-mcp-term: #0f172a;
+	--linguator-mcp-term-bar: #0b1220;
+	--linguator-mcp-radius: 12px;
+	--linguator-mcp-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.04);
+	--linguator-mcp-mono: ui-monospace, "SFMono-Regular", Consolas, Monaco, monospace;
+
+	max-width: none;
+	margin: 0;
+	padding: 0 0 24px;
+	color: var(--linguator-mcp-text);
+}
+
+/* Page content stays centred; only the top bar spans the full width. */
+.linguator-mcp-access [hidden] { display: none !important; }
+.linguator-mcp-access .linguator-mcp-access-head { padding: 28px 30px; background: linear-gradient(120deg, var(--linguator-mcp-accent-soft), #fff 75%); }
+.linguator-mcp-access-head h1 { margin: 8px 0; padding: 0; font-size: 26px; font-weight: 650; }
+.linguator-mcp-access-head p { margin: 0; color: var(--linguator-mcp-muted); font-size: 14px; }
+.linguator-mcp-access-head .linguator-mcp-access-capability-note { margin-top: 10px; font-size: 12px; }
+.linguator-mcp-access-eyebrow { color: var(--linguator-mcp-accent); font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.linguator-mcp-access .linguator-mcp-notice.is-success { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; padding: 12px 16px; border: 1px solid var(--linguator-mcp-ok-line); background: var(--linguator-mcp-ok-bg); color: var(--linguator-mcp-ok); }
+.linguator-mcp-access .linguator-mcp-notice.is-success::before { content: '\2713'; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--linguator-mcp-ok); color: #fff; font-weight: 700; }
+.linguator-mcp-access-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; margin-bottom: 20px; border: 1px solid var(--linguator-mcp-border); border-radius: 8px; background: #fff; flex-wrap: wrap; }
+.linguator-mcp-access-role { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.linguator-mcp-access-role > label { font-weight: 600; }
+.linguator-mcp-access select { min-height: 38px; border-radius: 6px; border-color: var(--linguator-mcp-border); }
+.linguator-mcp-access-role select { min-width: 190px; }
+.linguator-mcp-access-summary { padding: 5px 10px; border-radius: 20px; background: var(--linguator-mcp-subtle); color: var(--linguator-mcp-muted); font-size: 12px; white-space: nowrap; }
+.linguator-mcp-access-presets { display: flex; gap: 8px; }
+.linguator-mcp-access-filterbar { display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--linguator-mcp-border); border-bottom: 0; border-radius: 8px 8px 0 0; background: var(--linguator-mcp-subtle); }
+.linguator-mcp-access-search { flex: 1; }
+.linguator-mcp-access-search input { width: 100%; min-height: 38px; margin: 0; padding-inline: 12px; border: 1px solid var(--linguator-mcp-border); border-radius: 6px; }
+.linguator-mcp-access-scroll { overflow-x: auto; max-width: 100%; }
+.linguator-mcp-access-table { min-width: 760px; border-color: var(--linguator-mcp-border); box-shadow: none; }
+.linguator-mcp-access.is-enhanced .linguator-mcp-access-table { min-width: 0; width: 100%; }
+.linguator-mcp-access-table th, .linguator-mcp-access-table td { vertical-align: middle; padding: 18px; }
+.linguator-mcp-access-table thead th { padding-block: 12px; background: var(--linguator-mcp-subtle); font-size: 12px; color: var(--linguator-mcp-muted); font-weight: 600; }
+.linguator-mcp-access-table tbody tr:not(:last-child) > * { border-bottom: 1px solid var(--linguator-mcp-border); }
+.linguator-mcp-access-table tbody tr:hover { background: #fafbfc; }
+.linguator-mcp-access-table tbody th { min-width: 220px; font-weight: 400; }
+.linguator-mcp-access-table tbody th strong { display: block; margin-bottom: 4px; color: var(--linguator-mcp-text); font-size: 14px; }
+.linguator-mcp-access-description { display: block; max-width: 650px; color: var(--linguator-mcp-muted); font-size: 12px; line-height: 1.6; }
+.linguator-mcp-access-table code { display: inline-block; margin-top: 6px; background: transparent; padding: 0; font-size: 10px; color: #727b87; overflow-wrap: anywhere; }
+.linguator-mcp-access-table td, .linguator-mcp-access-table thead th:not(:first-child) { text-align: center; }
+.linguator-mcp-access-table td { width: 120px; }
+.linguator-mcp-access-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; white-space: nowrap; font-size: 11px; font-weight: 600; }
+.linguator-mcp-access-badge.is-read { background: var(--linguator-mcp-ok-bg); color: var(--linguator-mcp-ok); }
+.linguator-mcp-access-badge.is-write { background: #eef2ff; color: #4338ca; }
+.linguator-mcp-access-badge.is-destructive { background: var(--linguator-mcp-bad-bg); color: var(--linguator-mcp-bad); }
+.linguator-mcp-access-toggle { position: relative; display: inline-flex; align-items: center; padding: 6px; cursor: pointer; }
+.linguator-mcp-access-toggle input[type="checkbox"] { position: absolute; width: 38px; height: 22px; margin: 0; opacity: 0; z-index: 1; cursor: pointer; }
+.linguator-mcp-access-switch { width: 38px; height: 22px; border-radius: 12px; background: #a7afb9; transition: background .15s; }
+.linguator-mcp-access-switch::after { content: ''; display: block; width: 16px; height: 16px; margin: 3px; border-radius: 50%; background: white; box-shadow: 0 1px 3px #0002; transition: transform .15s; }
+.linguator-mcp-access-toggle input:checked + .linguator-mcp-access-switch { background: var(--linguator-mcp-accent); }
+.linguator-mcp-access-toggle input:checked + .linguator-mcp-access-switch::after { transform: translateX(16px); }
+.linguator-mcp-access-toggle input:focus-visible + .linguator-mcp-access-switch { outline: 2px solid var(--linguator-mcp-accent); outline-offset: 3px; }
+.linguator-mcp-access-empty { text-align: center; padding: 28px; color: var(--linguator-mcp-muted); border: 1px solid var(--linguator-mcp-border); border-top: 0; margin: 0; }
+.linguator-mcp-access-help { margin: 22px 0; color: var(--linguator-mcp-muted); font-size: 12px; }
+.linguator-mcp-access-help summary { cursor: pointer; font-weight: 600; color: var(--linguator-mcp-text); }
+.linguator-mcp-access-help p { font-size: 12px; }
+.linguator-mcp-access-footer { display: flex; position: sticky; bottom: 0; z-index: 2; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0 4px; background: white; border-top: 1px solid var(--linguator-mcp-border); }
+.linguator-mcp-access-footer > span { font-size: 12px; color: var(--linguator-mcp-muted); }
+.linguator-mcp-access-footer > span.is-dirty { color: var(--linguator-mcp-warn); }
+.linguator-mcp-access-footer > div { display: flex; gap: 8px; }
+.linguator-mcp-access-footer .button:disabled { cursor: not-allowed; }
+@media (max-width: 600px) {
+	.linguator-mcp-access .linguator-mcp-card-body, .linguator-mcp-access .linguator-mcp-access-head { padding: 18px 12px; }
+	.linguator-mcp-access-role { width: 100%; }
+	.linguator-mcp-access-role select { flex: 1; min-width: 120px; }
+	.linguator-mcp-access-summary { width: 100%; }
+	.linguator-mcp-access-filterbar { flex-wrap: wrap; padding: 10px; }
+	.linguator-mcp-access-search { flex-basis: 100%; }
+	.linguator-mcp-access-table th, .linguator-mcp-access-table td { padding: 12px 8px; }
+	.linguator-mcp-access-table tbody th { min-width: 0; }
+	.linguator-mcp-access-table td { width: auto; }
+	.linguator-mcp-access-description, .linguator-mcp-access-table code { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.linguator-mcp-access-switch, .linguator-mcp-access-switch::after { transition: none; }
+}
+.linguator-mcp .linguator-mcp-page-tabs {
+	margin-bottom: 24px;
+}
+.linguator-mcp > :not(.linguator-mcp-topbar) {
+	max-width: 1200px;
+	margin-right: auto;
+	margin-left: auto;
+}
+
+/* Remove WordPress's 10px top margin so the bar sits flush under the admin bar. */
+body.tools_page_linguator-mcp #wpbody-content > .wrap {
+	margin-top: 0;
+}
+
+/* Top bar: plain white strip, same pattern as the plugins' own dashboards. */
+.linguator-mcp-topbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 16px;
+	margin: 0 -20px 24px -22px;
+	padding: 10px 30px;
+	border-bottom: 1px solid #ddd;
+	background: #fff;
+	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.linguator-mcp-topbar-left,
+.linguator-mcp-topbar-right {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+
+.linguator-mcp-topbar-right {
+	gap: 12px;
+}
+
+.linguator-mcp-topbar-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	border-radius: 10px;
+	background: var(--linguator-mcp-accent-soft);
+	color: var(--linguator-mcp-accent);
+}
+
+.linguator-mcp-topbar-name {
+	font-size: 18px;
+	font-weight: 700;
+	color: #000;
+}
+
+.linguator-mcp-topbar-title {
+	font-size: 14px;
+}
+
+.linguator-mcp-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	min-height: 36px;
+	padding: 8px 16px;
+	border: 1px solid #c6ced0;
+	border-radius: 6px;
+	background: #fff;
+	box-shadow: inset 1px 1px 2px #00000010;
+	color: var(--linguator-mcp-text);
+	font-size: 13px;
+	line-height: 1.25;
+	text-decoration: none;
+	transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.linguator-mcp-btn .linguator-mcp-icon {
+	width: 15px;
+	height: 15px;
+}
+
+.linguator-mcp-btn:hover,
+.linguator-mcp-btn:focus {
+	border-color: var(--linguator-mcp-accent);
+	background: var(--linguator-mcp-accent-soft);
+	color: var(--linguator-mcp-accent);
+}
+
+.linguator-mcp *,
+.linguator-mcp *::before,
+.linguator-mcp *::after {
+	box-sizing: border-box;
+}
+
+.linguator-mcp-icon {
+	flex: none;
+	width: 18px;
+	height: 18px;
+}
+
+/* Header */
+.linguator-mcp-header {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	margin: 12px 0 24px;
+	padding-bottom: 20px;
+	border-bottom: 1px solid var(--linguator-mcp-border);
+}
+
+.linguator-mcp-header-text {
+	flex: 1;
+	min-width: 0;
+}
+
+.linguator-mcp-header h1 {
+	margin: 0 0 8px;
+	padding: 0;
+	font-size: 26px;
+	font-weight: 700;
+	line-height: 1.25;
+}
+
+.linguator-mcp-lead {
+	margin: 0;
+	max-width: 620px;
+	color: var(--linguator-mcp-muted);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.linguator-mcp-chip {
+	flex: none;
+	padding: 2px 10px;
+	border: 1px solid var(--linguator-mcp-border);
+	border-radius: 999px;
+	background: var(--linguator-mcp-subtle);
+	color: var(--linguator-mcp-muted);
+	font-size: 12px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.linguator-mcp-header-link {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	padding: 0 20px;
+	border: 1px solid var(--linguator-mcp-accent);
+	border-radius: 8px;
+	background: #fff;
+	color: var(--linguator-mcp-accent);
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+	transition: background-color 0.15s, color 0.15s;
+}
+
+.linguator-mcp-header-link:hover,
+.linguator-mcp-header-link:focus {
+	background: var(--linguator-mcp-accent);
+	color: #fff;
+}
+
+.linguator-mcp-header-link .linguator-mcp-icon {
+	width: 15px;
+	height: 15px;
+}
+
+.linguator-mcp-assure {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 12px 0 0;
+	color: var(--linguator-mcp-muted);
+	font-size: 12px;
+}
+
+.linguator-mcp-assure .linguator-mcp-icon {
+	width: 14px;
+	height: 14px;
+	color: var(--linguator-mcp-ok);
+}
+
+/* Cards and headings */
+.linguator-mcp-card {
+	margin: 0 0 24px;
+	border: 1px solid var(--linguator-mcp-border);
+	border-radius: var(--linguator-mcp-radius);
+	background: var(--linguator-mcp-surface);
+	box-shadow: var(--linguator-mcp-shadow);
+	overflow: hidden;
+}
+
+.linguator-mcp-card-head {
+	padding: 20px 28px;
+	border-bottom: 1px solid var(--linguator-mcp-border);
+	background: linear-gradient(120deg, var(--linguator-mcp-subtle), var(--linguator-mcp-surface) 55%, var(--linguator-mcp-accent-soft));
+}
+
+.linguator-mcp-card-body {
+	padding: 24px 28px 28px;
+}
+
+.linguator-mcp-card > h2,
+.linguator-mcp-card-head > h2,
+.linguator-mcp-section-title {
+	margin: 0 0 2px;
+	padding: 0;
+	font-size: 17px;
+	font-weight: 700;
+}
+
+.linguator-mcp-hint {
+	margin: 0;
+	color: var(--linguator-mcp-muted);
+}
+
+/* Status tiles */
+.linguator-mcp-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 14px;
+	margin: 0 0 24px;
+}
+
+.linguator-mcp-stat {
+	padding: 16px 18px;
+	border: 1px solid var(--linguator-mcp-border);
+	border-radius: var(--linguator-mcp-radius);
+	background: var(--linguator-mcp-surface);
+	box-shadow: var(--linguator-mcp-shadow);
+	transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.linguator-mcp-stat:hover {
+	border-color: #c7cbd1;
+	box-shadow: 0 2px 6px rgba(16, 24, 40, 0.07);
+}
+
+.linguator-mcp-stat-top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+.linguator-mcp-stat-label {
+	color: var(--linguator-mcp-muted);
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.linguator-mcp-stat-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 8px;
+	background: var(--linguator-mcp-subtle);
+	color: var(--linguator-mcp-muted);
+}
+
+.linguator-mcp-stat.is-ok .linguator-mcp-stat-icon {
+	background: var(--linguator-mcp-ok-bg);
+	color: var(--linguator-mcp-ok);
+}
+
+.linguator-mcp-stat.is-warn .linguator-mcp-stat-icon {
+	background: var(--linguator-mcp-warn-bg);
+	color: var(--linguator-mcp-warn);
+}
+
+.linguator-mcp-stat.is-bad .linguator-mcp-stat-icon {
+	background: var(--linguator-mcp-bad-bg);
+	color: var(--linguator-mcp-bad);
+}
+
+.linguator-mcp-stat-icon .linguator-mcp-icon {
+	width: 16px;
+	height: 16px;
+}
+
+.linguator-mcp-stat-value {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.linguator-mcp-stat-note {
+	display: block;
+	margin-top: 4px;
+	color: var(--linguator-mcp-muted);
+	font-size: 12px;
+	line-height: 1.45;
+}
+
+.linguator-mcp-dot {
+	flex: none;
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	background: var(--linguator-mcp-muted);
+}
+
+.linguator-mcp-dot.is-ok {
+	background: var(--linguator-mcp-ok);
+	box-shadow: 0 0 0 3px var(--linguator-mcp-ok-bg);
+}
+
+.linguator-mcp-dot.is-warn {
+	background: #d97706;
+	box-shadow: 0 0 0 3px var(--linguator-mcp-warn-bg);
+}
+
+.linguator-mcp-dot.is-bad {
+	background: var(--linguator-mcp-bad);
+	box-shadow: 0 0 0 3px var(--linguator-mcp-bad-bg);
+}
+
+/* Steps */
+.linguator-mcp-steps {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: linguator-mcp-step;
+}
+
+.linguator-mcp-steps > li {
+	position: relative;
+	margin: 0;
+	padding: 0 0 26px 48px;
+	counter-increment: linguator-mcp-step;
+}
+
+.linguator-mcp-steps > li:last-child {
+	padding-bottom: 0;
+}
+
+.linguator-mcp-steps > li::before {
+	content: counter(linguator-mcp-step);
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 30px;
+	height: 30px;
+	border-radius: 50%;
+	background: var(--linguator-mcp-accent);
+	box-shadow: 0 0 0 4px var(--linguator-mcp-accent-soft);
+	color: #fff;
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 30px;
+	text-align: center;
+}
+
+.linguator-mcp-steps > li.is-done::before {
+	content: "\2713";
+	background: var(--linguator-mcp-ok);
+}
+
+.linguator-mcp-steps > li:not(:last-child)::after {
+	content: "";
+	position: absolute;
+	top: 38px;
+	bottom: 6px;
+	left: 14px;
+	width: 2px;
+	background: var(--linguator-mcp-border);
+}
+
+.linguator-mcp-step-title {
+	margin: 4px 0 4px;
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.linguator-mcp-step-text {
+	margin: 0;
+	color: var(--linguator-mcp-muted);
+}
+
+.linguator-mcp-steps .button {
+	min-height: 34px;
+	padding: 0 16px;
+	border-radius: 8px;
+}
+
+/* Endpoints and code */
+.linguator-mcp-field {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 10px 0 0;
+}
+
+.linguator-mcp-field-label {
+	flex: none;
+	min-width: 88px;
+	color: var(--linguator-mcp-muted);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.linguator-mcp-code-inline {
+	flex: 1;
+	min-width: 0;
+	padding: 7px 12px;
+	overflow-x: auto;
+	border: 1px solid var(--linguator-mcp-border);
+	border-radius: 8px;
+	background: var(--linguator-mcp-subtle);
+	font-family: var(--linguator-mcp-mono);
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+.linguator-mcp-tabs {
+	display: flex;
+	gap: 4px;
+	margin: 16px 0 0;
+	border-bottom: 1px solid var(--linguator-mcp-border);
+}
+
+.linguator-mcp-tab {
+	margin: 0 0 -1px;
+	padding: 9px 14px;
+	border: 1px solid transparent;
+	border-radius: 8px 8px 0 0;
+	background: none;
+	color: var(--linguator-mcp-muted);
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.linguator-mcp-tab:hover {
+	color: var(--linguator-mcp-text);
+}
+
+.linguator-mcp-tab[aria-selected="true"] {
+	border-color: var(--linguator-mcp-border);
+	border-bottom-color: var(--linguator-mcp-surface);
+	background: var(--linguator-mcp-surface);
+	color: var(--linguator-mcp-accent);
+	font-weight: 600;
+}
+
+.linguator-mcp-panel[hidden] {
+	display: none;
+}
+
+.linguator-mcp-panel > p {
+	margin: 12px 0 8px;
+	color: var(--linguator-mcp-muted);
+}
+
+.linguator-mcp-code {
+	position: relative;
+}
+
+.linguator-mcp-code pre {
+	margin: 0;
+	padding: 16px 18px;
+	overflow-x: auto;
+	border: 1px solid #1e293b;
+	border-radius: 10px;
+	background: var(--linguator-mcp-term);
+	color: #e2e8f0;
+	font-family: var(--linguator-mcp-mono);
+	font-size: 12px;
+	line-height: 1.65;
+}
+
+.linguator-mcp-code .linguator-mcp-copy {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+}
+
+.linguator-mcp-code pre::-webkit-scrollbar,
+.linguator-mcp-prompt::-webkit-scrollbar {
+	width: 8px;
+	height: 8px;
+}
+
+.linguator-mcp-code pre::-webkit-scrollbar-thumb,
+.linguator-mcp-prompt::-webkit-scrollbar-thumb {
+	border-radius: 4px;
+	background: #475569;
+}
+
+/* Notices */
+.linguator-mcp-notice {
+	margin: 16px 0 0;
+	padding: 12px 16px;
+	border: 1px solid var(--linguator-mcp-warn-line);
+	border-left: 4px solid #d97706;
+	border-radius: 8px;
+	background: var(--linguator-mcp-warn-bg);
+	color: #5b3a07;
+	font-size: 13px;
+	line-height: 1.55;
+}
+
+.linguator-mcp-notice.is-icon {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	margin-top: 24px;
+}
+
+.linguator-mcp-notice.is-icon .linguator-mcp-icon {
+	margin-top: 2px;
+	color: #d97706;
+}
+
+.linguator-mcp-notice.is-info {
+	border-color: color-mix(in srgb, var(--linguator-mcp-accent) 28%, #fff);
+	border-left-color: var(--linguator-mcp-accent);
+	background: var(--linguator-mcp-accent-soft);
+	color: var(--linguator-mcp-text);
+}
+
+.linguator-mcp-notice.is-error {
+	border-color: var(--linguator-mcp-bad-line);
+	border-left-color: var(--linguator-mcp-bad);
+	background: var(--linguator-mcp-bad-bg);
+	color: #7f1230;
+}
+
+.linguator-mcp-notice > p {
+	margin: 10px 0 0;
+}
+
+/* Tool sets */
+.linguator-mcp-tools-bar {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 12px 16px;
+	margin: 0 0 14px;
+	scroll-margin-top: 48px;
+}
+
+.linguator-mcp-tools-bar .linguator-mcp-section-title {
+	margin: 0;
+}
+
+.linguator-mcp-filters {
+	display: flex;
+	flex: 1 1 100%;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.linguator-mcp-search-wrap {
+	position: relative;
+	display: block;
+}
+
+.linguator-mcp-search-wrap .linguator-mcp-icon {
+	position: absolute;
+	top: 50%;
+	left: 10px;
+	width: 15px;
+	height: 15px;
+	color: #8c8f94;
+	transform: translateY(-50%);
+	pointer-events: none;
+}
+
+.linguator-mcp .linguator-mcp-search {
+	width: 240px;
+	max-width: 100%;
+	min-height: 34px;
+	padding-left: 32px;
+	border-color: #c9ccd1;
+	border-radius: 8px;
+}
+
+.linguator-mcp-segment {
+	display: inline-flex;
+	max-width: 100%;
+	padding: 3px;
+	border: 1px solid #c9ccd1;
+	border-radius: 8px;
+	background: #fff;
+}
+
+.linguator-mcp .linguator-mcp-segment-btn {
+	min-height: 28px;
+	padding: 0 14px;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--linguator-mcp-text);
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background 0.12s, color 0.12s;
+}
+
+.linguator-mcp .linguator-mcp-segment-btn:hover {
+	background: var(--linguator-mcp-subtle);
+}
+
+.linguator-mcp .linguator-mcp-segment-btn[aria-pressed="true"] {
+	background: #111827;
+	color: #fff;
+	font-weight: 600;
+}
+
+.linguator-mcp .linguator-mcp-segment-btn:focus-visible {
+	outline: 2px solid var(--linguator-mcp-accent);
+	outline-offset: 1px;
+}
+
+.linguator-mcp-banner {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0 0 16px;
+	padding: 12px 16px;
+	border: 1px solid var(--linguator-mcp-ok-line);
+	border-radius: 10px;
+	background: var(--linguator-mcp-ok-bg);
+	color: #14532d;
+	font-size: 13px;
+}
+
+.linguator-mcp-banner[hidden] {
+	display: none;
+}
+
+.linguator-mcp-banner.is-read .linguator-mcp-icon {
+	color: var(--linguator-mcp-ok);
+}
+
+.linguator-mcp-banner.is-change {
+	border-color: var(--linguator-mcp-warn-line);
+	background: var(--linguator-mcp-warn-bg);
+	color: #5b3a07;
+}
+
+.linguator-mcp-banner.is-change .linguator-mcp-icon {
+	color: #d97706;
+}
+
+.linguator-mcp-pack-tabs {
+	display: flex;
+	gap: 4px;
+	margin: 0 0 16px;
+	border-bottom: 1px solid var(--linguator-mcp-border);
+	overflow-x: auto;
+	overflow-y: hidden;
+}
+
+.linguator-mcp .linguator-mcp-pack-tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: -1px;
+	padding: 10px 16px;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	background: transparent;
+	color: var(--linguator-mcp-muted);
+	font-size: 14px;
+	font-weight: 500;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.linguator-mcp .linguator-mcp-pack-tab:hover {
+	color: var(--linguator-mcp-text);
+}
+
+.linguator-mcp .linguator-mcp-pack-tab[aria-selected="true"] {
+	border-bottom-color: var(--linguator-mcp-accent);
+	color: var(--linguator-mcp-text);
+	font-weight: 600;
+}
+
+.linguator-mcp .linguator-mcp-pack-tab:focus-visible {
+	outline: 2px solid var(--linguator-mcp-accent);
+	outline-offset: -2px;
+}
+
+.linguator-mcp-pack-tab-count {
+	min-width: 22px;
+	padding: 1px 7px;
+	border-radius: 999px;
+	background: var(--linguator-mcp-subtle);
+	color: var(--linguator-mcp-muted);
+	font-size: 12px;
+	font-weight: 600;
+	text-align: center;
+}
+
+.linguator-mcp-pack {
+	margin: 0 0 18px;
+	border: 1px solid var(--linguator-mcp-border);
+	border-radius: var(--linguator-mcp-radius);
+	background: var(--linguator-mcp-surface);
+	box-shadow: var(--linguator-mcp-shadow);
+	overflow: hidden;
+}
+
+.linguator-mcp-pack[hidden] {
+	display: none;
+}
+
+.linguator-mcp-pack-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	padding: 16px 22px;
+	border-bottom: 1px solid var(--linguator-mcp-border);
+	background: var(--linguator-mcp-subtle);
+}
+
+.linguator-mcp-pack-name {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.linguator-mcp-pack-desc {
+	margin: 2px 0 0;
+	color: var(--linguator-mcp-muted);
+	font-size: 12px;
+}
+
+.linguator-mcp-pack-count {
+	color: var(--linguator-mcp-muted);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.linguator-mcp-group[hidden] {
+	display: none;
+}
+
+.linguator-mcp-group-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	padding: 9px 22px 8px;
+	border-top: 1px solid var(--linguator-mcp-border);
+	background: var(--linguator-mcp-subtle);
+}
+
+.linguator-mcp-group:first-of-type .linguator-mcp-group-head {
+	border-top: 0;
+}
+
+.linguator-mcp-group-name {
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--linguator-mcp-muted);
+}
+
+.linguator-mcp-group-count {
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--linguator-mcp-muted);
+}
+
+.linguator-mcp-tool {
+	border-top: 1px solid #eef0f2;
+}
+
+.linguator-mcp-tool[hidden] {
+	display: none;
+}
+
+.linguator-mcp-tool > summary {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 22px;
+	cursor: pointer;
+	list-style: none;
+	transition: background 0.12s;
+}
+
+.linguator-mcp-tool > summary::-webkit-details-marker {
+	display: none;
+}
+
+.linguator-mcp-tool > summary::before {
+	content: "";
+	flex: none;
+	width: 7px;
+	height: 7px;
+	border-right: 1.8px solid #8c8f94;
+	border-bottom: 1.8px solid #8c8f94;
+	transform: rotate(-45deg);
+	transition: transform 0.15s;
+}
+
+.linguator-mcp-tool[open] > summary::before {
+	border-color: var(--linguator-mcp-accent);
+	transform: rotate(45deg);
+}
+
+.linguator-mcp-tool > summary:hover,
+.linguator-mcp-tool[open] > summary {
+	background: var(--linguator-mcp-subtle);
+}
+
+.linguator-mcp-tool > summary:focus-visible {
+	outline: 2px solid var(--linguator-mcp-accent);
+	outline-offset: -2px;
+}
+
+.linguator-mcp-tool-main {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 1px;
+	min-width: 0;
+}
+
+.linguator-mcp-tool-title {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.linguator-mcp-tool-desc {
+	color: var(--linguator-mcp-muted);
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.linguator-mcp-tool-name {
+	margin-left: 2px;
+	padding: 0;
+	background: none;
+	color: #5b6169;
+	font-family: var(--linguator-mcp-mono);
+	font-size: 11.5px;
+	overflow-wrap: anywhere;
+}
+
+.linguator-mcp-tool-body {
+	padding: 2px 22px 14px 41px;
+	background: var(--linguator-mcp-subtle);
+}
+
+.linguator-mcp-tool-body p {
+	margin: 0;
+}
+
+.linguator-mcp-examples {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+	gap: 12px;
+	margin: 4px 0 0;
+}
+
+.linguator-mcp-example {
+	padding: 14px 16px;
+	border: 1px solid var(--linguator-mcp-border);
+	border-radius: 10px;
+	background: var(--linguator-mcp-surface);
+}
+
+.linguator-mcp-example-label {
+	display: block;
+	margin: 0 0 10px;
+	color: var(--linguator-mcp-muted);
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.linguator-mcp-example-row {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.linguator-mcp-example ul {
+	margin: 0;
+	padding-left: 18px;
+	font-size: 13px;
+	line-height: 1.6;
+	list-style: disc;
+}
+
+.linguator-mcp-example li {
+	margin: 0 0 2px;
+}
+
+.linguator-mcp-tool-body > .linguator-mcp-step-text {
+	margin-top: 10px;
+}
+
+.linguator-mcp-tool-full {
+	margin: 10px 0 0;
+}
+
+.linguator-mcp-tool-full > summary {
+	color: var(--linguator-mcp-muted);
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.linguator-mcp-tool-full > summary:hover {
+	color: var(--linguator-mcp-accent);
+}
+
+.linguator-mcp-tool-full > p {
+	max-height: 220px;
+	margin: 8px 0 0;
+	padding: 10px 12px;
+	overflow-y: auto;
+	border: 1px solid var(--linguator-mcp-border);
+	border-radius: 8px;
+	background: var(--linguator-mcp-surface);
+	color: var(--linguator-mcp-muted);
+	font-size: 12px;
+	line-height: 1.6;
+}
+
+.linguator-mcp-badge {
+	flex: none;
+	padding: 2px 9px;
+	border: 1px solid transparent;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.2px;
+	white-space: nowrap;
+}
+
+.linguator-mcp-badge.is-read {
+	border-color: var(--linguator-mcp-ok-line);
+	background: var(--linguator-mcp-ok-bg);
+	color: var(--linguator-mcp-ok);
+}
+
+.linguator-mcp-badge.is-write {
+	border-color: var(--linguator-mcp-warn-line);
+	background: var(--linguator-mcp-warn-bg);
+	color: var(--linguator-mcp-warn);
+}
+
+.linguator-mcp-badge.is-destructive {
+	border-color: var(--linguator-mcp-bad-line);
+	background: var(--linguator-mcp-bad-bg);
+	color: var(--linguator-mcp-bad);
+}
+
+.linguator-mcp-badge.is-neutral {
+	border-color: var(--linguator-mcp-border);
+	background: var(--linguator-mcp-surface);
+	color: var(--linguator-mcp-muted);
+}
+
+.linguator-mcp-empty {
+	padding: 32px 24px;
+	text-align: center;
+	color: var(--linguator-mcp-muted);
+}
+
+.linguator-mcp-empty strong {
+	display: block;
+	margin-bottom: 4px;
+	color: var(--linguator-mcp-text);
+	font-size: 15px;
+}
+
+.linguator-mcp-no-results[hidden] {
+	display: none;
+}
+
+.linguator-mcp-foot {
+	margin: 2px 0 0;
+	color: var(--linguator-mcp-muted);
+	font-size: 12px;
+}
+
+@media (max-width: 782px) {
+	.linguator-mcp-header {
+		flex-wrap: wrap;
+	}
+
+	.linguator-mcp-tools-bar {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.linguator-mcp-filters {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.linguator-mcp-ready {
+		flex-wrap: wrap;
+	}
+
+	.linguator-mcp-ready-actions {
+		margin-left: 0;
+	}
+
+	.linguator-mcp .linguator-mcp-search {
+		width: 100%;
+		max-width: 100%;
+	}
+
+	.linguator-mcp-card-head,
+	.linguator-mcp-card-body {
+		padding-right: 18px;
+		padding-left: 18px;
+	}
+
+	.linguator-mcp-field {
+		flex-wrap: wrap;
+	}
+}
+
+/* Notices from other plugins are not shown on this page. The body class is
+   WordPress's own screen class for tools.php?page=linguator-mcp. */
+body.tools_page_linguator-mcp #wpbody-content > .notice,
+body.tools_page_linguator-mcp #wpbody-content > .updated,
+body.tools_page_linguator-mcp #wpbody-content > .error,
+body.tools_page_linguator-mcp #wpbody-content > .update-nag,
+body.tools_page_linguator-mcp .wrap > .notice,
+body.tools_page_linguator-mcp .wrap > .updated,
+body.tools_page_linguator-mcp .wrap > .error,
+body.tools_page_linguator-mcp .wrap > .update-nag {
+	display: none !important;
+}
+
+/* Connect an AI app */
+.linguator-mcp-clients {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 10px 0 0;
+}
+
+.linguator-mcp-client {
+	position: relative;
+	cursor: pointer;
+}
+
+.linguator-mcp-client input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.linguator-mcp-client span {
+	display: block;
+	padding: 7px 16px;
+	border: 1px solid var(--linguator-mcp-border);
+	border-radius: 8px;
+	background: var(--linguator-mcp-surface);
+	box-shadow: var(--linguator-mcp-shadow);
+	font-size: 13px;
+	font-weight: 500;
+	transition: border-color 0.12s, background 0.12s;
+}
+
+.linguator-mcp-client:hover span {
+	border-color: var(--linguator-mcp-accent);
+	background: var(--linguator-mcp-subtle);
+}
+
+.linguator-mcp-client input:checked + span {
+	border-color: var(--linguator-mcp-accent);
+	background: var(--linguator-mcp-accent-soft);
+	color: var(--linguator-mcp-accent);
+	font-weight: 700;
+}
+
+.linguator-mcp-client input:focus-visible + span {
+	outline: 2px solid var(--linguator-mcp-accent);
+	outline-offset: 2px;
+}
+
+/* Setup prompt, styled as a terminal */
+.linguator-mcp-term {
+	margin: 14px 0 12px;
+	border: 1px solid #1e293b;
+	border-radius: 10px;
+	background: var(--linguator-mcp-term);
+	box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+	overflow: hidden;
+}
+
+.linguator-mcp-term-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 6px 12px;
+	padding: 7px 12px 7px 16px;
+	border-bottom: 1px solid #1e293b;
+	background: var(--linguator-mcp-term-bar);
+	color: #94a3b8;
+	font-family: var(--linguator-mcp-mono);
+	font-size: 11px;
+}
+
+.linguator-mcp-term-title {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.linguator-mcp-term-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #22c55e;
+}
+
+.linguator-mcp-term-actions {
+	display: inline-flex;
+	gap: 6px;
+}
+
+.linguator-mcp .linguator-mcp-term-btn {
+	padding: 3px 10px;
+	border: 1px solid #334155;
+	border-radius: 6px;
+	background: transparent;
+	color: #cbd5e1;
+	font-family: inherit;
+	font-size: 11px;
+	cursor: pointer;
+	transition: background 0.12s, color 0.12s;
+}
+
+.linguator-mcp .linguator-mcp-term-btn:hover {
+	background: #1e293b;
+	color: #fff;
+}
+
+.linguator-mcp .linguator-mcp-term-btn.is-danger:hover {
+	border-color: #be123c;
+	background: #be123c;
+}
+
+/* Specific enough to beat WordPress's textarea[readonly] background. */
+.linguator-mcp .linguator-mcp-term textarea.linguator-mcp-prompt,
+.linguator-mcp .linguator-mcp-term textarea.linguator-mcp-prompt:focus {
+	display: block;
+	width: 100%;
+	margin: 0;
+	padding: 14px 16px;
+	border: 0;
+	border-radius: 0;
+	background: var(--linguator-mcp-term);
+	box-shadow: none;
+	color: #e2e8f0;
+	font-family: var(--linguator-mcp-mono);
+	font-size: 12px;
+	line-height: 1.6;
+	outline: 0;
+	resize: vertical;
+}
+
+.linguator-mcp .linguator-mcp-term textarea.linguator-mcp-prompt::selection {
+	background: #2563eb;
+	color: #fff;
+}
+
+.linguator-mcp-status {
+	display: inline-flex;
+	align-items: center;
+	margin: 12px 0 0;
+	padding: 8px 16px;
+	border: 1px solid var(--linguator-mcp-border);
+	border-radius: 999px;
+	background: var(--linguator-mcp-subtle);
+	font-size: 13px;
+}
+
+.linguator-mcp-status[hidden],
+.linguator-mcp-notice[hidden] {
+	display: none;
+}
+
+.linguator-mcp-status.is-waiting::before {
+	content: "";
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	margin-right: 8px;
+	border: 2px solid var(--linguator-mcp-border);
+	border-top-color: var(--linguator-mcp-accent);
+	border-radius: 50%;
+	animation: linguator-mcp-spin 0.8s linear infinite;
+}
+
+.linguator-mcp-status.is-ok {
+	border-color: var(--linguator-mcp-ok-line);
+	background: var(--linguator-mcp-ok-bg);
+	color: var(--linguator-mcp-ok);
+	font-weight: 600;
+}
+
+.linguator-mcp-status.is-ok::before {
+	content: "";
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-right: 8px;
+	border-radius: 50%;
+	background: var(--linguator-mcp-ok);
+	box-shadow: 0 0 0 3px var(--linguator-mcp-ok-line);
+}
+
+.linguator-mcp-status.is-warn {
+	border-color: var(--linguator-mcp-warn-line);
+	background: var(--linguator-mcp-warn-bg);
+	color: var(--linguator-mcp-warn);
+}
+
+.linguator-mcp-connections-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 16px;
+}
+
+.linguator-mcp-connections-heading h3 {
+	margin: 0;
+	font-size: 14px;
+}
+
+.linguator-mcp .button.linguator-mcp-connections-refresh {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 34px;
+	padding: 5px 16px;
+	border: 1px solid var(--linguator-mcp-accent);
+	border-radius: 7px;
+	background: var(--linguator-mcp-accent-soft);
+	color: var(--linguator-mcp-accent);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.5;
+	box-shadow: none;
+	transition: background-color 0.15s, color 0.15s, opacity 0.15s;
+}
+
+.linguator-mcp .button.linguator-mcp-connections-refresh:hover:not(:disabled) {
+	background: var(--linguator-mcp-accent);
+	color: #fff;
+}
+
+.linguator-mcp .button.linguator-mcp-connections-refresh:focus-visible {
+	outline: 2px solid var(--linguator-mcp-accent);
+	outline-offset: 3px;
+}
+
+.linguator-mcp .button.linguator-mcp-connections-refresh:disabled {
+	opacity: 0.6;
+	cursor: progress;
+}
+
+.linguator-mcp-connections {
+	overflow-x: auto;
+	margin-top: 16px;
+	border: 1px solid var(--linguator-mcp-border);
+	border-radius: 10px;
+	background: var(--linguator-mcp-surface);
+}
+
+.linguator-mcp-connections:empty {
+	display: none;
+}
+
+.linguator-mcp-connections .linguator-mcp-connections-table {
+	min-width: 650px;
+	border: 0;
+	border-spacing: 0;
+	box-shadow: none;
+}
+
+.linguator-mcp-connections-table th,
+.linguator-mcp-connections-table td {
+	padding: 15px 18px;
+	vertical-align: middle;
+}
+
+.linguator-mcp-connections-table thead th {
+	border-bottom: 1px solid var(--linguator-mcp-border);
+	background: var(--linguator-mcp-subtle);
+	color: var(--linguator-mcp-muted);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.linguator-mcp-connections-table tbody td {
+	border-bottom: 1px solid var(--linguator-mcp-border);
+	color: var(--linguator-mcp-text);
+	font-size: 13px;
+	transition: background-color 0.15s;
+}
+
+.linguator-mcp-connections-table tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.linguator-mcp-connections-table tbody tr:hover td {
+	background: var(--linguator-mcp-subtle);
+}
+
+.linguator-mcp-connection-app {
+	display: inline-block;
+	white-space: nowrap;
+}
+
+
+
+.linguator-mcp-connection-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 9px;
+	border: 1px solid var(--linguator-mcp-border);
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.linguator-mcp-connection-badge::before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.linguator-mcp-connection-badge.is-used {
+	border-color: var(--linguator-mcp-ok-line);
+	background: var(--linguator-mcp-ok-bg);
+	color: var(--linguator-mcp-ok);
+}
+
+.linguator-mcp-connection-badge.is-pending {
+	border-color: var(--linguator-mcp-warn-line);
+	background: var(--linguator-mcp-warn-bg);
+	color: var(--linguator-mcp-warn);
+}
+
+.linguator-mcp-connection-badge.is-expired {
+	border-color: var(--linguator-mcp-bad-line);
+	background: var(--linguator-mcp-bad-bg);
+	color: var(--linguator-mcp-bad);
+}
+
+.linguator-mcp-connections-table time {
+	white-space: nowrap;
+}
+
+.linguator-mcp-connections-table time small {
+	display: block;
+	margin-top: 3px;
+	color: var(--linguator-mcp-muted);
+	font-size: 11px;
+}
+
+.linguator-mcp-connections-table th:last-child,
+.linguator-mcp-connections-table td:last-child {
+	text-align: right;
+}
+
+.linguator-mcp .linguator-mcp-connections .linguator-mcp-connection-disconnect {
+	border-color: var(--linguator-mcp-bad-line);
+	border-radius: 6px;
+	background: var(--linguator-mcp-surface);
+	color: var(--linguator-mcp-bad);
+	white-space: nowrap;
+}
+
+.linguator-mcp .linguator-mcp-connections .linguator-mcp-connection-disconnect:hover {
+	border-color: var(--linguator-mcp-bad);
+	background: var(--linguator-mcp-bad-bg);
+}
+
+.linguator-mcp .linguator-mcp-connections .linguator-mcp-connection-disconnect:focus-visible {
+	outline: 2px solid var(--linguator-mcp-bad);
+	outline-offset: 2px;
+}
+
+.linguator-mcp-manual {
+	margin: 26px 0 0;
+	padding: 14px 0 0;
+	border-top: 1px solid var(--linguator-mcp-border);
+}
+
+.linguator-mcp-manual > summary {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 10px;
+	cursor: pointer;
+	list-style: none;
+}
+
+.linguator-mcp-manual > summary::-webkit-details-marker {
+	display: none;
+}
+
+.linguator-mcp-manual > summary::before {
+	content: "";
+	align-self: center;
+	width: 7px;
+	height: 7px;
+	border-right: 1.8px solid var(--linguator-mcp-accent);
+	border-bottom: 1.8px solid var(--linguator-mcp-accent);
+	transform: rotate(-45deg);
+	transition: transform 0.15s;
+}
+
+.linguator-mcp-manual[open] > summary::before {
+	transform: rotate(45deg);
+}
+
+.linguator-mcp-manual-title {
+	color: var(--linguator-mcp-accent);
+	font-weight: 600;
+}
+
+.linguator-mcp-manual-note {
+	color: var(--linguator-mcp-muted);
+	font-size: 12px;
+}
+
+@keyframes linguator-mcp-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.linguator-mcp-status.is-waiting::before {
+		animation: none;
+	}
+
+	.linguator-mcp-stat,
+	.linguator-mcp-manual > summary::before,
+	.linguator-mcp-tool > summary,
+	.linguator-mcp-tool > summary::before,
+	.linguator-mcp-client span {
+		transition: none;
+	}
+}
+
+.linguator-mcp [data-linguator-mcp-regenerate][hidden],
+.linguator-mcp #linguator-mcp-saved-note[hidden] {
+	display: none;
+}
+
+.linguator-mcp-adapter-message {
+	margin: 8px 0 0;
+	color: var(--linguator-mcp-bad);
+}
+
+.linguator-mcp-adapter-message[hidden] {
+	display: none;
+}
+
+/* Setup prompt: ready box, privacy line, terminal command */
+.linguator-mcp-ready {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 12px 0 0;
+	padding: 12px 16px;
+	border: 1px solid var(--linguator-mcp-ok-line);
+	border-radius: 10px;
+	background: var(--linguator-mcp-ok-bg);
+}
+
+.linguator-mcp-ready-icon {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	background: #fff;
+	color: var(--linguator-mcp-ok);
+}
+
+.linguator-mcp-ready-text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+	font-size: 12px;
+}
+
+.linguator-mcp-ready-text strong {
+	font-size: 13px;
+}
+
+.linguator-mcp-ready-actions {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 14px;
+	margin-left: auto;
+}
+
+.linguator-mcp .linguator-mcp-btn-outline {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+	padding: 0 14px;
+	border: 1px solid var(--linguator-mcp-accent);
+	border-radius: 6px;
+	background: #fff;
+	color: var(--linguator-mcp-accent);
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.linguator-mcp .linguator-mcp-btn-outline:hover {
+	background: var(--linguator-mcp-accent-soft);
+}
+
+.linguator-mcp .linguator-mcp-btn-outline .linguator-mcp-icon {
+	width: 14px;
+	height: 14px;
+}
+
+.linguator-mcp .linguator-mcp-link-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--linguator-mcp-muted);
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.linguator-mcp .linguator-mcp-link-btn:hover {
+	color: var(--linguator-mcp-accent);
+}
+
+.linguator-mcp .linguator-mcp-link-btn .linguator-mcp-icon {
+	width: 14px;
+	height: 14px;
+	transition: transform 0.15s;
+}
+
+.linguator-mcp .linguator-mcp-link-btn[aria-expanded="true"] .linguator-mcp-icon {
+	transform: rotate(180deg);
+}
+
+.linguator-mcp-privacy {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px 16px;
+	margin: 10px 0 0;
+}
+
+.linguator-mcp-privacy-text {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--linguator-mcp-muted);
+	font-size: 11.5px;
+}
+
+.linguator-mcp-privacy-text .linguator-mcp-icon {
+	width: 12px;
+	height: 12px;
+}
+
+.linguator-mcp .linguator-mcp-privacy .linguator-mcp-link-btn {
+	color: var(--linguator-mcp-accent);
+	text-decoration: underline;
+}
+
+.linguator-mcp-term[hidden],
+.linguator-mcp-cli[hidden],
+.linguator-mcp-try[hidden] {
+	display: none;
+}
+
+.linguator-mcp-cli {
+	margin: 18px 0 0;
+}
+
+.linguator-mcp-cli-label {
+	display: block;
+	margin: 0 0 8px;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.linguator-mcp-cli .linguator-mcp-code pre {
+	padding-right: 80px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+/* Copy buttons on dark code blocks and inline fields */
+.linguator-mcp .linguator-mcp-code .linguator-mcp-copy,
+.linguator-mcp .linguator-mcp-field .linguator-mcp-copy {
+	min-height: 30px;
+	padding: 0 14px;
+	border-radius: 6px;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.linguator-mcp .linguator-mcp-field .linguator-mcp-copy {
+	border-color: var(--linguator-mcp-accent);
+	background: #fff;
+	color: var(--linguator-mcp-accent);
+}
+
+.linguator-mcp .linguator-mcp-code .linguator-mcp-copy {
+	border: 1px solid #334155;
+	background: #1e293b;
+	color: #e2e8f0;
+}
+
+.linguator-mcp .linguator-mcp-code .linguator-mcp-copy:hover {
+	background: #334155;
+	color: #fff;
+}
+
+/* Connected state and suggested prompts */
+.linguator-mcp-status {
+	gap: 8px;
+	border-radius: 10px;
+}
+
+.linguator-mcp-status.is-ok {
+	display: flex;
+	align-items: center;
+	padding: 10px 14px;
+	color: #14532d;
+	font-weight: 400;
+}
+
+.linguator-mcp-status.is-ok strong {
+	color: var(--linguator-mcp-ok);
+}
+
+.linguator-mcp-try {
+	margin: 14px 0 0;
+}
+
+.linguator-mcp-try-label {
+	display: block;
+	margin: 0 0 8px;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.linguator-mcp-try-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 10px;
+}
+
+.linguator-mcp-try-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 8px 8px 8px 12px;
+	border: 1px solid var(--linguator-mcp-border);
+	border-radius: 8px;
+	background: var(--linguator-mcp-subtle);
+	font-size: 12px;
+}
+
+.linguator-mcp-try-text::before {
+	content: "\201C";
+}
+
+.linguator-mcp-try-text::after {
+	content: "\201D";
+}
+
+.linguator-mcp .linguator-mcp-icon-btn {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	border: 1px solid var(--linguator-mcp-border);
+	border-radius: 6px;
+	background: #fff;
+	color: var(--linguator-mcp-muted);
+	cursor: pointer;
+}
+
+.linguator-mcp .linguator-mcp-icon-btn {
+	position: relative;
+}
+
+.linguator-mcp .linguator-mcp-icon-btn:hover {
+	border-color: var(--linguator-mcp-accent);
+	color: var(--linguator-mcp-accent);
+}
+
+.linguator-mcp .linguator-mcp-icon-btn.is-copied {
+	border-color: var(--linguator-mcp-ok);
+	background: var(--linguator-mcp-ok-bg);
+	color: var(--linguator-mcp-ok);
+}
+
+/* "Copied" bubble above the button while the copy is confirmed. */
+.linguator-mcp .linguator-mcp-copied-tip {
+	position: absolute;
+	bottom: calc(100% + 6px);
+	left: 50%;
+	padding: 3px 8px;
+	border-radius: 6px;
+	background: #111827;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.3;
+	white-space: nowrap;
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
+.linguator-mcp .linguator-mcp-icon-btn .linguator-mcp-icon {
+	width: 14px;
+	height: 14px;
+}
+
+/* Manual setup */
+.linguator-mcp-mini-steps {
+	margin: 16px 0 6px;
+	padding: 0;
+	list-style: none;
+	counter-reset: linguator-mcp-mini;
+}
+
+.linguator-mcp-mini-steps > li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0 0 8px;
+	font-size: 13px;
+	counter-increment: linguator-mcp-mini;
+}
+
+.linguator-mcp-mini-steps > li::before {
+	content: counter(linguator-mcp-mini);
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: var(--linguator-mcp-accent-soft);
+	color: var(--linguator-mcp-accent);
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.linguator-mcp-mini-note {
+	color: var(--linguator-mcp-muted);
+	font-size: 12px;
+}
+
+.linguator-mcp-advanced {
+	margin: 8px 0 0 96px;
+}
+
+.linguator-mcp-advanced > summary {
+	color: var(--linguator-mcp-muted);
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.linguator-mcp-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 0 12px;
+}
+
+.linguator-mcp-chips .linguator-mcp-chip {
+	padding: 3px 10px;
+	border-radius: 6px;
+	font-weight: 400;
+}
+
+@media (max-width: 782px) {
+	.linguator-mcp-advanced {
+		margin-left: 0;
+	}
+}

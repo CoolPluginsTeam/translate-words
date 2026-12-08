@@ -31,6 +31,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// Free translation MCP and endpoint-bound authentication.
+require_once __DIR__ . '/includes/mcp/load.php';
+
 use Linguator\Includes\Core\Linguator;
 use Linguator\Install\Linguator_Activate;
 use Linguator\Install\Linguator_Deactivate;
@@ -214,22 +217,3 @@ if ( Linguator_Deactivate::is_deactivation() ) {
 Linguator_Activate::add_hooks();
 
 new Linguator();
-
-// Shared AI framework (Cool Plugins): exposes Linguator's translation tools to AI apps over MCP.
-// Every Cool Plugins translation plugin ships the same framework; the copy with the highest version boots.
-// Linguator Pro adds its own tools (glossary, Site Scan, WooCommerce) to the same server while licensed.
-require_once __DIR__ . '/includes/cp-ai-framework/load-cpaf.php';
-cpaf_register(
-	array(
-		'dir'         => __DIR__ . '/includes/cp-ai-framework',
-		'text_domain' => 'translate-words',
-		'domain_path' => __DIR__ . '/languages',
-	)
-);
-
-if ( is_admin() ) {
-	// Adds an "AI Tools" tab to the Linguator settings that opens the framework's MCP page.
-	require_once __DIR__ . '/admin/ai-tools/class-ai-tools-tab.php';
-	\Linguator\Admin\AI_Tools\AI_Tools_Tab::init();
-}
-
