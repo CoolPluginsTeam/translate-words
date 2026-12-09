@@ -65,6 +65,12 @@ https://youtu.be/20MbjUb6AnM?si=-1qipV1fFH89KtgT
 
 * **ChatGPT Translation Provider:** Connect your ChatGPT account to translate website content using AI without configuring a separate OpenAI API key.
 
+* **OpenAI Translation Provider:** Add your own API key and access the latest OpenAI models for more natural and context-aware translations.
+
+* **Translation Glossary:** Ensure consistent and accurate translations of specific words or phrases across your entire website or project during single-page and bulk translation.
+
+* **AI Context Prompt:** Add custom instructions for AI translation providers like your preferred tone, writing style, terminology, or other translation requirements, to get better results.
+
 * **AI Tools & MCP Integration:** Connect Linguator with compatible AI tools through MCP integration to simplify translation workflows.
 
 * **Multilingual URL Management:** Keep the same URL slug across languages or translate base URLs for better control over your multilingual website structure.
@@ -203,7 +209,7 @@ There is no limit. You can add as many languages as you want to your website usi
 
 = What is the difference between Linguator Free and Pro? =
 Linguator Free lets you create multilingual WordPress websites with advanced AI translators, bulk translation, language switchers, and multilingual SEO features.
-Linguator Pro adds advanced Multilingual Site Scan, Frontend Untranslated Inspector, WooCommerce translation support, ChatGPT translation without a separate API key, MCP integration, and additional multilingual URL management options. These features help you translate, manage, and maintain your multilingual website more efficiently.
+Linguator Pro adds advanced Multilingual Site Scan, Frontend Untranslated Inspector, WooCommerce translation support, ChatGPT and OpenAI translation providers, Glossary feature, AI context prompt, MCP integration, and additional multilingual URL management options. These features help you translate, manage, and maintain your multilingual website more efficiently.
 
 = Can Linguator Pro find missing translations on my website? =
 Yes. Linguator Pro scans your website to identify posts, pages, and other supported content that haven't been translated into your selected languages, helping you find translation gaps without manually checking every page.
@@ -218,7 +224,16 @@ WooCommerce translation is supported in Linguator Pro. It allows you to translat
 The Frontend Untranslated Inspector in Linguator Pro helps you identify content that has not been translated directly from your website's frontend. This makes it easier to locate missing translations while browsing your pages.
 
 = Can I translate my WordPress website using ChatGPT without an API key? =
-Yes. Linguator Pro supports ChatGPT account sign-in, allowing you to connect a supported ChatGPT account and use it for AI-powered translation without configuring a separate OpenAI API key.
+Yes. Linguator Pro supports ChatGPT account sign-in, allowing you to connect a supported ChatGPT account and use it for AI-powered translation without configuring a separate API key.
+
+= Can I translate my website with OpenAI using my own API key? =
+Yes. Linguator Pro includes an OpenAI translation provider. Just add your OpenAI API key in the AI Translation settings, choose a model, and start translating your website.
+
+= Can I control how specific words are translated? =
+Yes. The Glossary in Linguator Pro lets you add and define terms such as brand names, product names, technical words and set their translation for each language. Additionally, you can also import or export these glossary terms as a CSV file.
+
+= Can I provide custom prompt to AI translation providers for translation? =
+Yes. Linguator Pro adds a context prompt setting that allows you to describe your website, audience, preferred tone, and more to produce translations that match your website style and brand voice.
 
 = What is MCP integration in Linguator Pro? =
 Linguator Pro includes an AI Tools tab with Model Context Protocol (MCP) integration. It allows compatible AI assistants and development tools to connect with supported Linguator functionality for multilingual website management.
