@@ -105,7 +105,7 @@ if ( ! class_exists( 'LMAT_MCP_Adapter_Installer' ) ) {
 
 			if ( ! current_user_can( 'update_plugins' ) ) {
 				wp_send_json_error(
-					array( 'message' => LMAT_MCP_Module::t( 'You do not have permission to update plugins.' ) ),
+					array( 'message' => __( 'You do not have permission to update plugins.', 'translate-words' ) ),
 					403
 				);
 			}
@@ -118,7 +118,7 @@ if ( ! class_exists( 'LMAT_MCP_Adapter_Installer' ) ) {
 
 			if ( self::PLUGIN_FILE !== $plugin || self::SLUG !== $slug ) {
 				wp_send_json_error(
-					array( 'message' => LMAT_MCP_Module::t( 'This page can only update the MCP Adapter plugin.' ) ),
+					array( 'message' => __( 'This page can only update the MCP Adapter plugin.', 'translate-words' ) ),
 					400
 				);
 			}
@@ -179,7 +179,7 @@ if ( ! class_exists( 'LMAT_MCP_Adapter_Installer' ) ) {
 
 			if ( ! current_user_can( 'install_plugins' ) ) {
 				wp_send_json_error(
-					array( 'message' => LMAT_MCP_Module::t( 'You do not have permission to install plugins.' ) ),
+					array( 'message' => __( 'You do not have permission to install plugins.', 'translate-words' ) ),
 					403
 				);
 			}
@@ -190,7 +190,7 @@ if ( ! class_exists( 'LMAT_MCP_Adapter_Installer' ) ) {
 
 			if ( self::SLUG !== $slug ) {
 				wp_send_json_error(
-					array( 'message' => LMAT_MCP_Module::t( 'This page can only install the MCP Adapter plugin.' ) ),
+					array( 'message' => __( 'This page can only install the MCP Adapter plugin.', 'translate-words' ) ),
 					400
 				);
 			}
@@ -207,7 +207,7 @@ if ( ! class_exists( 'LMAT_MCP_Adapter_Installer' ) ) {
 
 			if ( ! current_user_can( 'activate_plugins' ) ) {
 				wp_send_json_error(
-					array( 'message' => LMAT_MCP_Module::t( 'You do not have permission to activate plugins.' ) ),
+					array( 'message' => __( 'You do not have permission to activate plugins.', 'translate-words' ) ),
 					403
 				);
 			}
@@ -218,7 +218,7 @@ if ( ! class_exists( 'LMAT_MCP_Adapter_Installer' ) ) {
 
 			if ( self::PLUGIN_FILE !== $init ) {
 				wp_send_json_error(
-					array( 'message' => LMAT_MCP_Module::t( 'This page can only activate the MCP Adapter plugin.' ) ),
+					array( 'message' => __( 'This page can only activate the MCP Adapter plugin.', 'translate-words' ) ),
 					400
 				);
 			}
@@ -229,7 +229,7 @@ if ( ! class_exists( 'LMAT_MCP_Adapter_Installer' ) ) {
 
 			if ( ! self::is_installed() ) {
 				wp_send_json_error(
-					array( 'message' => LMAT_MCP_Module::t( 'The MCP Adapter plugin is not installed yet.' ) ),
+					array( 'message' => __( 'The MCP Adapter plugin is not installed yet.', 'translate-words' ) ),
 					404
 				);
 			}
@@ -242,7 +242,7 @@ if ( ! class_exists( 'LMAT_MCP_Adapter_Installer' ) ) {
 				wp_send_json_error( array( 'message' => $result->get_error_message() ), 500 );
 			}
 
-			wp_send_json_success( array( 'message' => LMAT_MCP_Module::t( 'MCP Adapter activated.' ) ) );
+			wp_send_json_success( array( 'message' => __( 'MCP Adapter activated.', 'translate-words' ) ) );
 		}
 	}
 }

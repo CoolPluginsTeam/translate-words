@@ -5,6 +5,7 @@ final class LMAT_MCP_Credential_Store {
  /** Read authoritative credentials, bypassing potentially stale user-meta caches. */
  public static function read( $user_id ) {
   global $wpdb;
+  // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Must read the row itself, not a possibly stale meta cache.
   $rows = $wpdb->get_results( $wpdb->prepare(
    "SELECT umeta_id, meta_value FROM {$wpdb->usermeta} WHERE user_id = %d AND meta_key = %s LIMIT 2",
    $user_id, LMAT_MCP_Connect::meta_key()
@@ -22,6 +23,7 @@ final class LMAT_MCP_Credential_Store {
  /** Update an existing row only; a stale snapshot can never recreate a deleted row. */
  private static function replace( $user_id, array $snapshot, array $items ) {
   global $wpdb;
+  // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic compare-and-swap; update_user_meta() cannot do this.
   $updated = $wpdb->query( $wpdb->prepare(
    "UPDATE {$wpdb->usermeta} SET meta_value = %s WHERE umeta_id = %d AND user_id = %d AND meta_key = %s AND BINARY meta_value = %s",
    maybe_serialize( $items ), $snapshot['id'], $user_id, LMAT_MCP_Connect::meta_key(), $snapshot['raw']

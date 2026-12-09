@@ -91,7 +91,7 @@ class AI_Tools_Tab {
 		}
 
 		$tabs[ \LMAT_MCP_Tools_Page::TAB ] = array(
-			'title'        => __( 'MCP', 'linguator' ),
+			'title'        => __( 'MCP', 'translate-words' ),
 			'redirect'     => true,
 			'redirect_url' => \LMAT_MCP_Tools_Page::HOST_PAGE . '&tab=' . \LMAT_MCP_Tools_Page::TAB,
 		);

@@ -13,6 +13,10 @@ declare( strict_types=1 );
 
 namespace Linguator\Mcp\Packs\Linguator;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use Linguator\Mcp\Packs\Linguator\Abilities\Content\Get_Content;
 use Linguator\Mcp\Packs\Linguator\Abilities\Content\Get_Post_Translations;
 use Linguator\Mcp\Packs\Linguator\Abilities\Content\Get_Term;
@@ -51,10 +55,6 @@ use Linguator\Mcp\Packs\Linguator\Abilities\Translation\Manage_Translation_Links
 use Linguator\Mcp\Packs\Linguator\Abilities\Translation\Translate_Post;
 use Linguator\Mcp\Packs\Linguator\Abilities\Translation\Translate_String;
 use Linguator\Mcp\Packs\Linguator\Abilities\Translation\Translate_Term;
-
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
 
 /**
  * Describes the pack to the module and says when it may be offered.

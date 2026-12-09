@@ -126,7 +126,7 @@ final class Diagnostics_Service {
 	 */
 	private static function collect_tests() {
 		$tests = apply_filters(
-			'site_status_tests',
+			'site_status_tests', // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core hook.
 			array(
 				'direct' => array(),
 				'async'  => array(),

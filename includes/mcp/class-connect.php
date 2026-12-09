@@ -8,7 +8,7 @@ final class LMAT_MCP_Connect {
  public static function meta_key() { return 'lmat_mcp_credentials_' . get_current_blog_id(); }
  public static function token_hash( $token ) { return hash_hmac( 'sha256', $token, wp_salt( 'auth' ) ); }
  public static function clients() {
-  return array( 'claude-code' => 'Claude Code', 'claude-desktop' => 'Claude Desktop', 'codex' => 'Codex', 'cursor' => 'Cursor', 'other' => LMAT_MCP_Module::t( 'Other' ) );
+  return array( 'claude-code' => 'Claude Code', 'claude-desktop' => 'Claude Desktop', 'codex' => 'Codex', 'cursor' => 'Cursor', 'other' => __( 'Other', 'translate-words' ) );
  }
  public static function init() { add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) ); }
  public static function register_routes() {
@@ -90,6 +90,7 @@ final class LMAT_MCP_Connect {
   return self::reply( array( 'connections' => $connections ) );
  }
  public static function revoke_all() {
+  // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Runs only when all connections are revoked.
   foreach ( get_users( array( 'blog_id' => 0, 'fields' => 'ID', 'meta_key' => self::meta_key() ) ) as $user_id ) {
    delete_user_meta( $user_id, self::meta_key() );
   }

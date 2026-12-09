@@ -20,10 +20,13 @@ final class LMAT_MCP_Security {
   return '/' . LMAT_MCP_Module::MCP_REST_NAMESPACE . '/' . LMAT_MCP_Module::MCP_REST_ROUTE;
  }
  private static function credentials() {
+  // Credentials are compared with stored hashes as they are; sanitizing would change valid passwords.
+  // phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
   if ( isset( $_SERVER['PHP_AUTH_USER'] ) ) {
-   return array( (string) $_SERVER['PHP_AUTH_USER'], isset( $_SERVER['PHP_AUTH_PW'] ) ? (string) $_SERVER['PHP_AUTH_PW'] : '' );
+   return array( (string) wp_unslash( $_SERVER['PHP_AUTH_USER'] ), isset( $_SERVER['PHP_AUTH_PW'] ) ? (string) wp_unslash( $_SERVER['PHP_AUTH_PW'] ) : '' );
   }
-  $header = isset( $_SERVER['HTTP_AUTHORIZATION'] ) ? (string) $_SERVER['HTTP_AUTHORIZATION'] : ( isset( $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ) ? (string) $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] : '' );
+  $header = isset( $_SERVER['HTTP_AUTHORIZATION'] ) ? (string) wp_unslash( $_SERVER['HTTP_AUTHORIZATION'] ) : ( isset( $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ) ? (string) wp_unslash( $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ) : '' );
+  // phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
   if ( ! preg_match( '/^Basic\s+(.+)$/i', $header, $match ) ) { return array( '', '' ); }
   $decoded = base64_decode( $match[1], true );
   return false !== $decoded && false !== strpos( $decoded, ':' ) ? explode( ':', $decoded, 2 ) : array( '', '' );
@@ -96,8 +99,10 @@ final class LMAT_MCP_Security {
  public static function revoke_legacy_passwords() {
   if ( ! current_user_can( 'manage_options' ) || ! class_exists( 'WP_Application_Passwords' ) ) { return; }
   // This query finds only users who received credentials from the old setup.
+  // phpcs:disable WordPress.DB.SlowDBQuery -- One-time cleanup of old credentials, run only by an admin.
   $ids = get_users( array( 'blog_id' => 0, 'fields' => 'ID', 'meta_key' => 'cpaf_mcp_credentials' ) );
   $named = get_users( array( 'blog_id' => 0, 'fields' => 'ID', 'meta_key' => '_application_passwords', 'meta_value' => 'AI Translation Tools - ', 'meta_compare' => 'LIKE' ) );
+  // phpcs:enable WordPress.DB.SlowDBQuery
   $ids = array_unique( array_merge( $ids, $named ) );
   foreach ( $ids as $user_id ) {
    $legacy = get_user_meta( $user_id, 'cpaf_mcp_credentials', true );

@@ -292,8 +292,10 @@ final class Structure_Service {
 		}
 
 		/** This filter is documented in Linguator's includes/models/translated/translated-post.php. */
+		// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- $filter is lmat_get_post_types or lmat_get_taxonomies.
 		$candidates = array_unique( (array) apply_filters( $filter, $public, true ) );
 		$forced     = array_unique( (array) apply_filters( $filter, array(), false ) );
+		// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound
 		$stored     = Settings_Service::option_values( array( $kind ) )[ $kind ];
 		$stored     = is_array( $stored ) ? array_values( $stored ) : array();
 		$labels     = array();
@@ -497,7 +499,7 @@ final class Structure_Service {
 
 			foreach ( $known as $key => $field ) {
 				$list[] = array(
-					'meta_key' => $key,
+					'meta_key' => $key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Output field name, not a query.
 					'type'     => $field['type'],
 					'enabled'  => $field['enabled'],
 				);
@@ -552,7 +554,7 @@ final class Structure_Service {
 		foreach ( $clean as $key ) {
 			$was = isset( $saved[ $key ]['status'] ) && true === $saved[ $key ]['status'];
 			$row = array(
-				'meta_key' => $key,
+				'meta_key' => $key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Output field name, not a query.
 				'was'      => $was,
 				'will_be'  => $enable,
 				'type'     => $known[ $key ]['type'],

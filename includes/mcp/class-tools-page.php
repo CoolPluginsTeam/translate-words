@@ -163,30 +163,30 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 						'nonce'        => wp_create_nonce( LMAT_MCP_Adapter_Installer::NONCE_ACTION ),
 					),
 					'i18n'    => array(
-						'confirmNew'    => LMAT_MCP_Module::t( 'Create a new token? The current one stops working, so an AI app that already uses it will need the new prompt.' ),
-						'requestFailed' => LMAT_MCP_Module::t( 'The request failed. Please try again.' ),
-						'profileLink'   => LMAT_MCP_Module::t( 'Generate a plugin-scoped token on this page' ),
-						'installing'    => LMAT_MCP_Module::t( 'Installing and activating...' ),
-						'activating'    => LMAT_MCP_Module::t( 'Activating...' ),
-						'updating'      => LMAT_MCP_Module::t( 'Updating...' ),
-						'waiting'       => LMAT_MCP_Module::t( 'Waiting for your AI app to connect...' ),
-						'readyTitle'    => LMAT_MCP_Module::t( 'Setup prompt copied' ),
-						'readyNote'     => LMAT_MCP_Module::t( 'Now paste it into %s and press Enter.' ),
-						'readyTitleNoCopy' => LMAT_MCP_Module::t( 'Setup prompt ready' ),
-						'readyNoteNoCopy'  => LMAT_MCP_Module::t( 'Use Copy again, then paste it into %s and press Enter.' ),
-						'connected'     => LMAT_MCP_Module::t( 'Connected to %s.' ),
-						'connectedTools' => LMAT_MCP_Module::t( '%d translation tools are ready to use.' ),
-						'timeout'       => LMAT_MCP_Module::t( 'No connection was detected within three minutes. Check that you sent the prompt and restarted the app, or generate the prompt again.' ),
-						'app'          => LMAT_MCP_Module::t( 'App' ),
-						'status'       => LMAT_MCP_Module::t( 'Status' ),
-						'lastUsed'     => LMAT_MCP_Module::t( 'Last used' ),
-						'action'       => LMAT_MCP_Module::t( 'Action' ),
-						'used'         => LMAT_MCP_Module::t( 'Used' ),
-						'pending'      => LMAT_MCP_Module::t( 'Not used yet' ),
-						'never'        => LMAT_MCP_Module::t( 'Never' ),
-						'disconnect'   => LMAT_MCP_Module::t( 'Disconnect' ),
-						'loadingApps'  => LMAT_MCP_Module::t( 'Loading app connections...' ),
-						'noApps'       => LMAT_MCP_Module::t( 'No saved app connections yet.' ),
+						'confirmNew'    => __( 'Create a new token? The current one stops working, so an AI app that already uses it will need the new prompt.', 'translate-words' ),
+						'requestFailed' => __( 'The request failed. Please try again.', 'translate-words' ),
+						'profileLink'   => __( 'Generate a plugin-scoped token on this page', 'translate-words' ),
+						'installing'    => __( 'Installing and activating...', 'translate-words' ),
+						'activating'    => __( 'Activating...', 'translate-words' ),
+						'updating'      => __( 'Updating...', 'translate-words' ),
+						'waiting'       => __( 'Waiting for your AI app to connect...', 'translate-words' ),
+						'readyTitle'    => __( 'Setup prompt copied', 'translate-words' ),
+						'readyNote'     => /* translators: %s: AI client name. */ __( 'Now paste it into %s and press Enter.', 'translate-words' ),
+						'readyTitleNoCopy' => __( 'Setup prompt ready', 'translate-words' ),
+						'readyNoteNoCopy'  => /* translators: %s: AI client name. */ __( 'Use Copy again, then paste it into %s and press Enter.', 'translate-words' ),
+						'connected'     => /* translators: %s: AI client name. */ __( 'Connected to %s.', 'translate-words' ),
+						'connectedTools' => /* translators: %d: number of tools. */ __( '%d translation tools are ready to use.', 'translate-words' ),
+						'timeout'       => __( 'No connection was detected within three minutes. Check that you sent the prompt and restarted the app, or generate the prompt again.', 'translate-words' ),
+						'app'          => __( 'App', 'translate-words' ),
+						'status'       => __( 'Status', 'translate-words' ),
+						'lastUsed'     => __( 'Last used', 'translate-words' ),
+						'action'       => __( 'Action', 'translate-words' ),
+						'used'         => __( 'Used', 'translate-words' ),
+						'pending'      => __( 'Not used yet', 'translate-words' ),
+						'never'        => __( 'Never', 'translate-words' ),
+						'disconnect'   => __( 'Disconnect', 'translate-words' ),
+						'loadingApps'  => __( 'Loading app connections...', 'translate-words' ),
+						'noApps'       => __( 'No saved app connections yet.', 'translate-words' ),
 					),
 				)
 			);
@@ -302,7 +302,7 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 
 			if ( ! empty( $by_slug ) ) {
 				$sections[] = array(
-					'label' => LMAT_MCP_Module::t( 'Other tools' ),
+					'label' => __( 'Other tools', 'translate-words' ),
 					'tools' => array_values( $by_slug ),
 				);
 			}
@@ -382,24 +382,24 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 		private static function kind_info( $kind ) {
 			if ( 'destructive' === $kind ) {
 				return array(
-					LMAT_MCP_Module::t( 'Destructive' ),
+					__( 'Destructive', 'translate-words' ),
 					'is-destructive',
-					LMAT_MCP_Module::t( 'Changes your site and can remove data. Use it deliberately.' ),
+					__( 'Changes your site and can remove data. Use it deliberately.', 'translate-words' ),
 				);
 			}
 
 			if ( 'read' === $kind ) {
 				return array(
-					LMAT_MCP_Module::t( 'Read only' ),
+					__( 'Read only', 'translate-words' ),
 					'is-read',
-					LMAT_MCP_Module::t( 'Only reads information. It never changes anything on your site.' ),
+					__( 'Only reads information. It never changes anything on your site.', 'translate-words' ),
 				);
 			}
 
 			return array(
-				LMAT_MCP_Module::t( 'Writes data' ),
+				__( 'Writes data', 'translate-words' ),
 				'is-write',
-				LMAT_MCP_Module::t( 'Creates or changes data on your site.' ),
+				__( 'Creates or changes data on your site.', 'translate-words' ),
 			);
 		}
 
@@ -483,7 +483,7 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 			<div class="linguator-mcp-field">
 				<span class="linguator-mcp-field-label"><?php echo esc_html( $label ); ?></span>
 				<code class="linguator-mcp-code-inline" id="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $value ); ?></code>
-				<button type="button" class="button button-small linguator-mcp-copy" data-linguator-mcp-copy="<?php echo esc_attr( $id ); ?>" data-linguator-mcp-done="<?php echo esc_attr( LMAT_MCP_Module::t( 'Copied' ) ); ?>"><?php echo esc_html( LMAT_MCP_Module::t( 'Copy' ) ); ?></button>
+				<button type="button" class="button button-small linguator-mcp-copy" data-linguator-mcp-copy="<?php echo esc_attr( $id ); ?>" data-linguator-mcp-done="<?php echo esc_attr( __( 'Copied', 'translate-words' ) ); ?>"><?php echo esc_html( __( 'Copy', 'translate-words' ) ); ?></button>
 			</div>
 			<?php
 		}
@@ -499,7 +499,7 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 		private static function code_block( $id, $code ) {
 			?>
 			<div class="linguator-mcp-code">
-				<button type="button" class="button button-small linguator-mcp-copy" data-linguator-mcp-copy="<?php echo esc_attr( $id ); ?>" data-linguator-mcp-done="<?php echo esc_attr( LMAT_MCP_Module::t( 'Copied' ) ); ?>"><?php echo esc_html( LMAT_MCP_Module::t( 'Copy' ) ); ?></button>
+				<button type="button" class="button button-small linguator-mcp-copy" data-linguator-mcp-copy="<?php echo esc_attr( $id ); ?>" data-linguator-mcp-done="<?php echo esc_attr( __( 'Copied', 'translate-words' ) ); ?>"><?php echo esc_html( __( 'Copy', 'translate-words' ) ); ?></button>
 				<pre id="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $code ); ?></pre>
 			</div>
 			<?php
@@ -529,17 +529,17 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 						<?php $example_id = 'linguator-mcp-ex-' . sanitize_html_class( str_replace( '/', '-', $tool['name'] ) ); ?>
 						<div class="linguator-mcp-examples">
 							<div class="linguator-mcp-example">
-								<span class="linguator-mcp-example-label"><?php echo esc_html( LMAT_MCP_Module::t( 'Try asking' ) ); ?></span>
+								<span class="linguator-mcp-example-label"><?php echo esc_html( __( 'Try asking', 'translate-words' ) ); ?></span>
 								<div class="linguator-mcp-example-row">
-									<span class="linguator-mcp-try-text" id="<?php echo esc_attr( $example_id ); ?>"><?php echo esc_html( LMAT_MCP_Module::t( $example['try'] ) ); ?></span>
-									<button type="button" class="linguator-mcp-icon-btn linguator-mcp-copy" data-linguator-mcp-copy="<?php echo esc_attr( $example_id ); ?>" data-linguator-mcp-done="<?php echo esc_attr( LMAT_MCP_Module::t( 'Copied' ) ); ?>" data-linguator-mcp-icon aria-label="<?php echo esc_attr( LMAT_MCP_Module::t( 'Copy' ) ); ?>"><?php echo self::icon( 'copy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG from icon(). ?></button>
+									<span class="linguator-mcp-try-text" id="<?php echo esc_attr( $example_id ); ?>"><?php echo esc_html( $example['try'] ); ?></span>
+									<button type="button" class="linguator-mcp-icon-btn linguator-mcp-copy" data-linguator-mcp-copy="<?php echo esc_attr( $example_id ); ?>" data-linguator-mcp-done="<?php echo esc_attr( __( 'Copied', 'translate-words' ) ); ?>" data-linguator-mcp-icon aria-label="<?php echo esc_attr( __( 'Copy', 'translate-words' ) ); ?>"><?php echo self::icon( 'copy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG from icon(). ?></button>
 								</div>
 							</div>
 							<div class="linguator-mcp-example">
-								<span class="linguator-mcp-example-label"><?php echo esc_html( LMAT_MCP_Module::t( 'What it returns' ) ); ?></span>
+								<span class="linguator-mcp-example-label"><?php echo esc_html( __( 'What it returns', 'translate-words' ) ); ?></span>
 								<ul>
 									<?php foreach ( $example['returns'] as $returns_line ) : ?>
-										<li><?php echo esc_html( LMAT_MCP_Module::t( $returns_line ) ); ?></li>
+										<li><?php echo esc_html( $returns_line ); ?></li>
 									<?php endforeach; ?>
 								</ul>
 							</div>
@@ -549,7 +549,7 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 						<p class="linguator-mcp-step-text"><?php echo esc_html( $info[2] ); ?></p>
 					<?php endif; ?>
 					<details class="linguator-mcp-tool-full">
-						<summary><?php echo esc_html( LMAT_MCP_Module::t( 'Full instructions sent to AI' ) ); ?></summary>
+						<summary><?php echo esc_html( __( 'Full instructions sent to AI', 'translate-words' ) ); ?></summary>
 						<p><?php echo esc_html( $tool['description'] ); ?></p>
 					</details>
 				</div>
@@ -632,9 +632,9 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 
 					<header class="linguator-mcp-header">
 							<div class="linguator-mcp-header-text">
-								<h1><?php echo esc_html( LMAT_MCP_Module::t( 'Connect AI to your translations' ) ); ?></h1>
-								<p class="linguator-mcp-lead"><?php echo esc_html( LMAT_MCP_Module::t( 'Translate pages, find missing translations, and manage languages just by chatting with Claude, Codex, or Cursor.' ) ); ?></p>
-								<p class="linguator-mcp-assure"><?php echo self::icon( 'shield' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG from icon(). ?><span><?php echo esc_html( LMAT_MCP_Module::t( 'This connection can only run Linguator translation tools, within your account permissions.' ) ); ?></span></p>
+								<h1><?php echo esc_html( __( 'Connect AI to your translations', 'translate-words' ) ); ?></h1>
+								<p class="linguator-mcp-lead"><?php echo esc_html( __( 'Translate pages, find missing translations, and manage languages just by chatting with Claude, Codex, or Cursor.', 'translate-words' ) ); ?></p>
+								<p class="linguator-mcp-assure"><?php echo self::icon( 'shield' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG from icon(). ?><span><?php echo esc_html( __( 'This connection can only run Linguator translation tools, within your account permissions.', 'translate-words' ) ); ?></span></p>
 							</div>
 							<?php if ( $tool_total > 0 ) : ?>
 								<a class="linguator-mcp-header-link" data-linguator-mcp-view="tools" href="<?php echo esc_url( self::url() . '#linguator-mcp-tools' ); ?>">
@@ -642,7 +642,7 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 									echo esc_html(
 										sprintf(
 											/* translators: %d: number of tools. */
-											LMAT_MCP_Module::t( 'Browse %d tools' ),
+											__( 'Browse %d tools', 'translate-words' ),
 											$tool_total
 										)
 									);
@@ -656,57 +656,57 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 					<div class="linguator-mcp-stats">
 							<?php
 							self::stat(
-								LMAT_MCP_Module::t( 'WordPress support' ),
+								__( 'WordPress support', 'translate-words' ),
 								$abilities_available ? 'ok' : 'bad',
-								$abilities_available ? LMAT_MCP_Module::t( 'Available' ) : LMAT_MCP_Module::t( 'Not available' ),
+								$abilities_available ? __( 'Available', 'translate-words' ) : __( 'Not available', 'translate-words' ),
 								$abilities_available
 									? sprintf(
 										/* translators: %s: WordPress version. */
-										LMAT_MCP_Module::t( 'WordPress %s · Abilities API' ),
+										__( 'WordPress %s · Abilities API', 'translate-words' ),
 										get_bloginfo( 'version' )
 									)
-									: LMAT_MCP_Module::t( 'Requires WordPress 6.9 or later.' ),
+									: __( 'Requires WordPress 6.9 or later.', 'translate-words' ),
 								'bolt'
 							);
 							self::stat(
-								LMAT_MCP_Module::t( 'Connected plugins' ),
+								__( 'Connected plugins', 'translate-words' ),
 								empty( $packs ) ? 'warn' : 'ok',
 								empty( $packs )
-									? LMAT_MCP_Module::t( 'None active' )
+									? __( 'None active', 'translate-words' )
 									: sprintf(
 										/* translators: %d: number of active translation plugins. */
-										LMAT_MCP_Module::t( '%d active' ),
+										__( '%d active', 'translate-words' ),
 										count( $packs )
 									),
 								empty( $packs )
-									? LMAT_MCP_Module::t( 'No supported translation plugin is ready.' )
+									? __( 'No supported translation plugin is ready.', 'translate-words' )
 									: implode( ', ', wp_list_pluck( $packs, 'label' ) ),
 								'layers'
 							);
 							self::stat(
-								LMAT_MCP_Module::t( 'AI tools' ),
+								__( 'AI tools', 'translate-words' ),
 								$tool_total > 0 ? 'ok' : 'warn',
 								(string) $tool_total,
-								LMAT_MCP_Module::t( 'Available to AI assistants' ),
+								__( 'Available to AI assistants', 'translate-words' ),
 								'wrench'
 							);
 							self::stat(
-								LMAT_MCP_Module::t( 'MCP connection' ),
+								__( 'MCP connection', 'translate-words' ),
 								! $adapter_present ? 'warn' : ( $adapter_compatible ? 'ok' : 'bad' ),
-								! $adapter_present ? LMAT_MCP_Module::t( 'Not installed' ) : ( $adapter_compatible ? LMAT_MCP_Module::t( 'Detected' ) : LMAT_MCP_Module::t( 'Outdated' ) ),
+								! $adapter_present ? __( 'Not installed', 'translate-words' ) : ( $adapter_compatible ? __( 'Detected', 'translate-words' ) : __( 'Outdated', 'translate-words' ) ),
 								! $adapter_present
-									? LMAT_MCP_Module::t( 'Install the MCP Adapter to connect AI apps.' )
+									? __( 'Install the MCP Adapter to connect AI apps.', 'translate-words' )
 									: ( $adapter_compatible
 										? sprintf(
 											/* translators: %s: MCP Adapter version. */
-											LMAT_MCP_Module::t( 'Version %s · Ready to connect' ),
-											$adapter_version ? $adapter_version : LMAT_MCP_Module::t( 'unknown' )
+											__( 'Version %s · Ready to connect', 'translate-words' ),
+											$adapter_version ? $adapter_version : __( 'unknown', 'translate-words' )
 										)
 										: sprintf(
 											/* translators: 1: MCP Adapter version, 2: plugin that bundles it. */
-											LMAT_MCP_Module::t( 'Version %1$s from %2$s is too old. Update or disable that copy.' ),
-											$adapter_version ? $adapter_version : LMAT_MCP_Module::t( 'unknown' ),
-											$adapter_source ? $adapter_source : LMAT_MCP_Module::t( 'another plugin' )
+											__( 'Version %1$s from %2$s is too old. Update or disable that copy.', 'translate-words' ),
+											$adapter_version ? $adapter_version : __( 'unknown', 'translate-words' ),
+											$adapter_source ? $adapter_source : __( 'another plugin', 'translate-words' )
 										)
 									),
 								'plug'
@@ -716,22 +716,22 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 
 						<section class="linguator-mcp-card linguator-mcp-connect" id="linguator-mcp-connect">
 						<div class="linguator-mcp-card-head">
-							<h2><?php echo esc_html( LMAT_MCP_Module::t( 'Connect an AI app' ) ); ?></h2>
-							<p class="linguator-mcp-hint"><?php echo esc_html( LMAT_MCP_Module::t( 'Pick your AI app, copy the setup prompt, and paste it into the app. Takes about a minute.' ) ); ?></p>
+							<h2><?php echo esc_html( __( 'Connect an AI app', 'translate-words' ) ); ?></h2>
+							<p class="linguator-mcp-hint"><?php echo esc_html( __( 'Pick your AI app, copy the setup prompt, and paste it into the app. Takes about a minute.', 'translate-words' ) ); ?></p>
 						</div>
 						<div class="linguator-mcp-card-body">
 
 						<?php if ( $adapter_present && ! $adapter_compatible ) : ?>
 							<div class="linguator-mcp-notice is-error">
-								<strong><?php echo esc_html( LMAT_MCP_Module::t( 'An outdated MCP Adapter is loaded.' ) ); ?></strong>
-								<?php echo esc_html( sprintf( LMAT_MCP_Module::t( 'Version %s from %s is active. This module requires MCP Adapter 0.7.0 or newer. The loaded copy may be bundled by another plugin, such as Elementor.' ), $adapter_version ? $adapter_version : LMAT_MCP_Module::t( 'unknown' ), $adapter_source ? $adapter_source : LMAT_MCP_Module::t( 'an unknown plugin' ) ) ); ?>
+								<strong><?php echo esc_html( __( 'An outdated MCP Adapter is loaded.', 'translate-words' ) ); ?></strong>
+								<?php echo esc_html( sprintf( /* translators: 1: MCP Adapter version, 2: plugin that bundles it. */ __( 'Version %1$s from %2$s is active. This module requires MCP Adapter 0.7.0 or newer. The loaded copy may be bundled by another plugin, such as Elementor.', 'translate-words' ), $adapter_version ? $adapter_version : __( 'unknown', 'translate-words' ), $adapter_source ? $adapter_source : __( 'an unknown plugin', 'translate-words' ) ) ); ?>
 								<?php
 								$outdated_action = LMAT_MCP_Adapter_Installer::can_manage() ? LMAT_MCP_Adapter_Installer::outdated_action() : '';
 								if ( '' !== $outdated_action ) :
 									$outdated_labels = array(
-										'install'  => LMAT_MCP_Module::t( 'Install latest version' ),
-										'activate' => LMAT_MCP_Module::t( 'Activate latest version' ),
-										'update'   => LMAT_MCP_Module::t( 'Update to latest version' ),
+										'install'  => __( 'Install latest version', 'translate-words' ),
+										'activate' => __( 'Activate latest version', 'translate-words' ),
+										'update'   => __( 'Update to latest version', 'translate-words' ),
 									);
 									?>
 									<p>
@@ -746,17 +746,17 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 							$can_manage    = LMAT_MCP_Adapter_Installer::can_manage();
 							?>
 							<div class="linguator-mcp-notice is-info">
-								<strong><?php echo esc_html( LMAT_MCP_Module::t( 'The MCP Adapter plugin is needed first.' ) ); ?></strong>
+								<strong><?php echo esc_html( __( 'The MCP Adapter plugin is needed first.', 'translate-words' ) ); ?></strong>
 								<?php if ( 'inactive' === $adapter_state ) : ?>
-									<?php echo esc_html( LMAT_MCP_Module::t( 'It is installed but not active. Activate it and the server is published automatically.' ) ); ?>
+									<?php echo esc_html( __( 'It is installed but not active. Activate it and the server is published automatically.', 'translate-words' ) ); ?>
 								<?php else : ?>
-									<?php echo esc_html( LMAT_MCP_Module::t( 'It is the transport AI apps use to reach these tools. Install it from here. The server is published automatically. The tools already work over the WordPress REST API without it.' ) ); ?>
+									<?php echo esc_html( __( 'It is the transport AI apps use to reach these tools. Install it from here. The server is published automatically. The tools already work over the WordPress REST API without it.', 'translate-words' ) ); ?>
 								<?php endif; ?>
 								<p>
 									<?php if ( $can_manage && 'inactive' === $adapter_state ) : ?>
-										<button type="button" class="button button-primary" data-linguator-mcp-adapter="activate"><?php echo esc_html( LMAT_MCP_Module::t( 'Activate MCP Adapter' ) ); ?></button>
+										<button type="button" class="button button-primary" data-linguator-mcp-adapter="activate"><?php echo esc_html( __( 'Activate MCP Adapter', 'translate-words' ) ); ?></button>
 									<?php elseif ( $can_manage ) : ?>
-										<button type="button" class="button button-primary" data-linguator-mcp-adapter="install"><?php echo esc_html( LMAT_MCP_Module::t( 'Install and activate MCP Adapter' ) ); ?></button>
+										<button type="button" class="button button-primary" data-linguator-mcp-adapter="install"><?php echo esc_html( __( 'Install and activate MCP Adapter', 'translate-words' ) ); ?></button>
 									<?php endif; ?>
 								</p>
 								<p class="linguator-mcp-adapter-message" data-linguator-mcp-adapter-message role="alert" hidden></p>
@@ -765,8 +765,8 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 
 						<ol class="linguator-mcp-steps">
 							<li class="is-done" data-linguator-mcp-step="app">
-								<h3 class="linguator-mcp-step-title"><?php echo esc_html( LMAT_MCP_Module::t( 'Choose AI app' ) ); ?></h3>
-								<div class="linguator-mcp-clients" role="radiogroup" aria-label="<?php echo esc_attr( LMAT_MCP_Module::t( 'AI app' ) ); ?>">
+								<h3 class="linguator-mcp-step-title"><?php echo esc_html( __( 'Choose AI app', 'translate-words' ) ); ?></h3>
+								<div class="linguator-mcp-clients" role="radiogroup" aria-label="<?php echo esc_attr( __( 'AI app', 'translate-words' ) ); ?>">
 									<?php foreach ( LMAT_MCP_Connect::clients() as $client_id => $client_label ) : ?>
 										<label class="linguator-mcp-client">
 											<input type="radio" name="linguator-mcp-client" value="<?php echo esc_attr( $client_id ); ?>" <?php checked( 'claude-code', $client_id ); ?>>
@@ -776,10 +776,10 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 								</div>
 							</li>
 							<li data-linguator-mcp-step="prompt">
-								<h3 class="linguator-mcp-step-title"><?php echo esc_html( LMAT_MCP_Module::t( 'Generate setup details' ) ); ?></h3>
-								<p class="linguator-mcp-step-text" data-linguator-mcp-generate-intro><?php echo esc_html( LMAT_MCP_Module::t( 'Each app receives a token restricted to this plugin. Tokens are shown once and keep working until you disconnect the app. Generating a new token replaces the previous token for that app. Disconnect an app under Manage connection.' ) ); ?></p>
+								<h3 class="linguator-mcp-step-title"><?php echo esc_html( __( 'Generate setup details', 'translate-words' ) ); ?></h3>
+								<p class="linguator-mcp-step-text" data-linguator-mcp-generate-intro><?php echo esc_html( __( 'Each app receives a token restricted to this plugin. Tokens are shown once and keep working until you disconnect the app. Generating a new token replaces the previous token for that app. Disconnect an app under Manage connection.', 'translate-words' ) ); ?></p>
 								<p>
-									<button type="button" class="button button-primary" data-linguator-mcp-generate <?php disabled( ! $adapter_compatible ); ?>><?php echo esc_html( LMAT_MCP_Module::t( 'Generate & copy prompt' ) ); ?></button>
+									<button type="button" class="button button-primary" data-linguator-mcp-generate <?php disabled( ! $adapter_compatible ); ?>><?php echo esc_html( __( 'Generate & copy prompt', 'translate-words' ) ); ?></button>
 								</p>
 								<div class="linguator-mcp-notice" id="linguator-mcp-error" role="alert" hidden></div>
 								<div id="linguator-mcp-prompt-wrap" hidden>
@@ -790,46 +790,46 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 											<span id="linguator-mcp-ready-note"></span>
 										</div>
 										<div class="linguator-mcp-ready-actions">
-											<button type="button" class="linguator-mcp-btn-outline linguator-mcp-copy" data-linguator-mcp-copy="linguator-mcp-prompt" data-linguator-mcp-done="<?php echo esc_attr( LMAT_MCP_Module::t( 'Copied' ) ); ?>"><?php echo self::icon( 'copy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG from icon(). ?><span><?php echo esc_html( LMAT_MCP_Module::t( 'Copy again' ) ); ?></span></button>
-											<button type="button" class="linguator-mcp-link-btn" data-linguator-mcp-toggle="linguator-mcp-term" data-linguator-mcp-show="<?php echo esc_attr( LMAT_MCP_Module::t( 'Show prompt' ) ); ?>" data-linguator-mcp-hide="<?php echo esc_attr( LMAT_MCP_Module::t( 'Hide prompt' ) ); ?>" aria-expanded="false" aria-controls="linguator-mcp-term"><span><?php echo esc_html( LMAT_MCP_Module::t( 'Show prompt' ) ); ?></span><?php echo self::icon( 'chevron' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG from icon(). ?></button>
+											<button type="button" class="linguator-mcp-btn-outline linguator-mcp-copy" data-linguator-mcp-copy="linguator-mcp-prompt" data-linguator-mcp-done="<?php echo esc_attr( __( 'Copied', 'translate-words' ) ); ?>"><?php echo self::icon( 'copy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG from icon(). ?><span><?php echo esc_html( __( 'Copy again', 'translate-words' ) ); ?></span></button>
+											<button type="button" class="linguator-mcp-link-btn" data-linguator-mcp-toggle="linguator-mcp-term" data-linguator-mcp-show="<?php echo esc_attr( __( 'Show prompt', 'translate-words' ) ); ?>" data-linguator-mcp-hide="<?php echo esc_attr( __( 'Hide prompt', 'translate-words' ) ); ?>" aria-expanded="false" aria-controls="linguator-mcp-term"><span><?php echo esc_html( __( 'Show prompt', 'translate-words' ) ); ?></span><?php echo self::icon( 'chevron' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG from icon(). ?></button>
 										</div>
 									</div>
 									<div class="linguator-mcp-privacy">
-										<span class="linguator-mcp-privacy-text"><?php echo self::icon( 'lock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG from icon(). ?><?php echo esc_html( LMAT_MCP_Module::t( 'This prompt contains your plugin token. Don\'t share it or paste it in public chats.' ) ); ?></span>
-										<button type="button" class="linguator-mcp-link-btn" data-linguator-mcp-regenerate><?php echo esc_html( LMAT_MCP_Module::t( 'Create a new token (revokes the old one)' ) ); ?></button>
+										<span class="linguator-mcp-privacy-text"><?php echo self::icon( 'lock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG from icon(). ?><?php echo esc_html( __( 'This prompt contains your plugin token. Don\'t share it or paste it in public chats.', 'translate-words' ) ); ?></span>
+										<button type="button" class="linguator-mcp-link-btn" data-linguator-mcp-regenerate><?php echo esc_html( __( 'Create a new token (revokes the old one)', 'translate-words' ) ); ?></button>
 									</div>
-									<p class="linguator-mcp-step-text" id="linguator-mcp-saved-note" hidden><?php echo esc_html( LMAT_MCP_Module::t( 'Tokens are shown only when created. Generating a new token revokes the previous token for this app.' ) ); ?></p>
+									<p class="linguator-mcp-step-text" id="linguator-mcp-saved-note" hidden><?php echo esc_html( __( 'Tokens are shown only when created. Generating a new token revokes the previous token for this app.', 'translate-words' ) ); ?></p>
 									<div class="linguator-mcp-term" id="linguator-mcp-term" hidden>
 										<div class="linguator-mcp-term-bar">
-											<span class="linguator-mcp-term-title"><span class="linguator-mcp-term-dot" aria-hidden="true"></span><?php echo esc_html( LMAT_MCP_Module::t( 'Setup prompt' ) ); ?></span>
+											<span class="linguator-mcp-term-title"><span class="linguator-mcp-term-dot" aria-hidden="true"></span><?php echo esc_html( __( 'Setup prompt', 'translate-words' ) ); ?></span>
 										</div>
-										<textarea id="linguator-mcp-prompt" class="linguator-mcp-prompt" rows="9" readonly aria-label="<?php echo esc_attr( LMAT_MCP_Module::t( 'Setup prompt' ) ); ?>"></textarea>
+										<textarea id="linguator-mcp-prompt" class="linguator-mcp-prompt" rows="9" readonly aria-label="<?php echo esc_attr( __( 'Setup prompt', 'translate-words' ) ); ?>"></textarea>
 									</div>
 									<div class="linguator-mcp-cli" id="linguator-mcp-cli" hidden>
-										<span class="linguator-mcp-cli-label"><?php echo esc_html( LMAT_MCP_Module::t( 'Prefer the terminal? Run this instead' ) ); ?></span>
+										<span class="linguator-mcp-cli-label"><?php echo esc_html( __( 'Prefer the terminal? Run this instead', 'translate-words' ) ); ?></span>
 										<?php self::code_block( 'linguator-mcp-cli-cmd', '' ); ?>
 									</div>
 								</div>
 							</li>
 							<li data-linguator-mcp-step="connect">
-								<h3 class="linguator-mcp-step-title"><?php echo esc_html( LMAT_MCP_Module::t( 'Paste it into your AI app' ) ); ?></h3>
-								<p class="linguator-mcp-step-text" data-linguator-mcp-paste-intro><?php echo esc_html( LMAT_MCP_Module::t( 'Paste the setup prompt into your AI app. The connection will be saved automatically, and this page will confirm when it is ready.' ) ); ?></p>
+								<h3 class="linguator-mcp-step-title"><?php echo esc_html( __( 'Paste it into your AI app', 'translate-words' ) ); ?></h3>
+								<p class="linguator-mcp-step-text" data-linguator-mcp-paste-intro><?php echo esc_html( __( 'Paste the setup prompt into your AI app. The connection will be saved automatically, and this page will confirm when it is ready.', 'translate-words' ) ); ?></p>
 								<div class="linguator-mcp-status" id="linguator-mcp-status" role="status" aria-live="polite" hidden></div>
 								<div class="linguator-mcp-try" id="linguator-mcp-try" hidden>
-									<span class="linguator-mcp-try-label"><?php echo esc_html( LMAT_MCP_Module::t( 'Try asking' ) ); ?> <span id="linguator-mcp-try-client"></span></span>
+									<span class="linguator-mcp-try-label"><?php echo esc_html( __( 'Try asking', 'translate-words' ) ); ?> <span id="linguator-mcp-try-client"></span></span>
 									<div class="linguator-mcp-try-list">
 										<?php
 										$try_prompts = array(
-											LMAT_MCP_Module::t( 'Show posts missing a French translation' ),
-											LMAT_MCP_Module::t( 'Translate all draft pages to Spanish' ),
-											LMAT_MCP_Module::t( 'Which languages are active on this site?' ),
+											__( 'Show posts missing a French translation', 'translate-words' ),
+											__( 'Translate all draft pages to Spanish', 'translate-words' ),
+											__( 'Which languages are active on this site?', 'translate-words' ),
 										);
 										foreach ( $try_prompts as $try_index => $try_prompt ) :
 											$try_id = 'linguator-mcp-try-' . ( $try_index + 1 );
 											?>
 											<div class="linguator-mcp-try-item">
 												<span class="linguator-mcp-try-text" id="<?php echo esc_attr( $try_id ); ?>"><?php echo esc_html( $try_prompt ); ?></span>
-												<button type="button" class="linguator-mcp-icon-btn linguator-mcp-copy" data-linguator-mcp-copy="<?php echo esc_attr( $try_id ); ?>" data-linguator-mcp-done="<?php echo esc_attr( LMAT_MCP_Module::t( 'Copied' ) ); ?>" data-linguator-mcp-icon aria-label="<?php echo esc_attr( LMAT_MCP_Module::t( 'Copy' ) ); ?>"><?php echo self::icon( 'copy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG from icon(). ?></button>
+												<button type="button" class="linguator-mcp-icon-btn linguator-mcp-copy" data-linguator-mcp-copy="<?php echo esc_attr( $try_id ); ?>" data-linguator-mcp-done="<?php echo esc_attr( __( 'Copied', 'translate-words' ) ); ?>" data-linguator-mcp-icon aria-label="<?php echo esc_attr( __( 'Copy', 'translate-words' ) ); ?>"><?php echo self::icon( 'copy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG from icon(). ?></button>
 											</div>
 										<?php endforeach; ?>
 									</div>
@@ -838,55 +838,55 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 						</ol>
 
 						<details class="linguator-mcp-manual linguator-mcp-management">
-							<summary><span class="linguator-mcp-manual-title"><?php echo esc_html( LMAT_MCP_Module::t( 'Manage connection' ) ); ?></span></summary>
+							<summary><span class="linguator-mcp-manual-title"><?php echo esc_html( __( 'Manage connection', 'translate-words' ) ); ?></span></summary>
 							<div class="linguator-mcp-connections-heading">
-								<h3><?php echo esc_html( LMAT_MCP_Module::t( 'Your saved app connections' ) ); ?></h3>
-								<button type="button" class="button linguator-mcp-connections-refresh" data-linguator-mcp-refresh-connections><?php echo esc_html( LMAT_MCP_Module::t( 'Refresh' ) ); ?></button>
+								<h3><?php echo esc_html( __( 'Your saved app connections', 'translate-words' ) ); ?></h3>
+								<button type="button" class="button linguator-mcp-connections-refresh" data-linguator-mcp-refresh-connections><?php echo esc_html( __( 'Refresh', 'translate-words' ) ); ?></button>
 							</div>
-							<p class="linguator-mcp-foot"><?php echo esc_html( LMAT_MCP_Module::t( 'Connections created by your account for this plugin. Last used updates periodically and does not show live online status. Disconnect an app to cancel its token.' ) ); ?></p>
+							<p class="linguator-mcp-foot"><?php echo esc_html( __( 'Connections created by your account for this plugin. Last used updates periodically and does not show live online status. Disconnect an app to cancel its token.', 'translate-words' ) ); ?></p>
 							<p class="linguator-mcp-foot" data-linguator-mcp-connections-message role="status" hidden></p>
 							<div class="linguator-mcp-connections" data-linguator-mcp-connections></div>
 						</details>
 <details class="linguator-mcp-manual">
 							<summary>
-								<span class="linguator-mcp-manual-title"><?php echo esc_html( LMAT_MCP_Module::t( 'Set up manually instead' ) ); ?></span>
-								<span class="linguator-mcp-manual-note"><?php echo esc_html( LMAT_MCP_Module::t( 'Collapsed by default · for advanced users and other apps' ) ); ?></span>
+								<span class="linguator-mcp-manual-title"><?php echo esc_html( __( 'Set up manually instead', 'translate-words' ) ); ?></span>
+								<span class="linguator-mcp-manual-note"><?php echo esc_html( __( 'Collapsed by default · for advanced users and other apps', 'translate-words' ) ); ?></span>
 							</summary>
 							<ol class="linguator-mcp-mini-steps">
 								<li>Generate a plugin-scoped token above. Use its MCP username and token below.</li>
-								<li><?php echo esc_html( LMAT_MCP_Module::t( 'Copy the config below into your app\'s MCP settings and replace the password placeholder' ) ); ?></li>
-								<li><?php echo esc_html( LMAT_MCP_Module::t( 'Restart the app' ) ); ?></li>
+								<li><?php echo esc_html( __( 'Copy the config below into your app\'s MCP settings and replace the password placeholder', 'translate-words' ) ); ?></li>
+								<li><?php echo esc_html( __( 'Restart the app', 'translate-words' ) ); ?></li>
 							</ol>
-							<?php self::copy_field( 'linguator-mcp-mcp-url', LMAT_MCP_Module::t( 'MCP address' ), $mcp_endpoint ); ?>
+							<?php self::copy_field( 'linguator-mcp-mcp-url', __( 'MCP address', 'translate-words' ), $mcp_endpoint ); ?>
 
-							<div class="linguator-mcp-tabs" role="tablist" aria-label="<?php echo esc_attr( LMAT_MCP_Module::t( 'Connection type' ) ); ?>">
-								<button type="button" class="linguator-mcp-tab" role="tab" id="linguator-mcp-tab-stdio" aria-controls="linguator-mcp-panel-stdio" aria-selected="true"><?php echo esc_html( LMAT_MCP_Module::t( 'Local app (npx)' ) ); ?></button>
-								<button type="button" class="linguator-mcp-tab" role="tab" id="linguator-mcp-tab-http" aria-controls="linguator-mcp-panel-http" aria-selected="false"><?php echo esc_html( LMAT_MCP_Module::t( 'Remote (HTTP)' ) ); ?></button>
+							<div class="linguator-mcp-tabs" role="tablist" aria-label="<?php echo esc_attr( __( 'Connection type', 'translate-words' ) ); ?>">
+								<button type="button" class="linguator-mcp-tab" role="tab" id="linguator-mcp-tab-stdio" aria-controls="linguator-mcp-panel-stdio" aria-selected="true"><?php echo esc_html( __( 'Local app (npx)', 'translate-words' ) ); ?></button>
+								<button type="button" class="linguator-mcp-tab" role="tab" id="linguator-mcp-tab-http" aria-controls="linguator-mcp-panel-http" aria-selected="false"><?php echo esc_html( __( 'Remote (HTTP)', 'translate-words' ) ); ?></button>
 							</div>
 							<div class="linguator-mcp-panel" role="tabpanel" id="linguator-mcp-panel-stdio" aria-labelledby="linguator-mcp-tab-stdio">
-								<p><?php echo esc_html( LMAT_MCP_Module::t( 'Works with Claude Desktop, Cursor and similar apps. Needs Node.js installed.' ) ); ?></p>
+								<p><?php echo esc_html( __( 'Works with Claude Desktop, Cursor and similar apps. Needs Node.js installed.', 'translate-words' ) ); ?></p>
 								<div class="linguator-mcp-chips">
-									<span class="linguator-mcp-chip"><strong><?php echo esc_html( LMAT_MCP_Module::t( 'Claude Desktop:' ) ); ?></strong> <?php echo esc_html( LMAT_MCP_Module::t( 'Settings › Developer › Edit Config' ) ); ?></span>
-									<span class="linguator-mcp-chip"><strong><?php echo esc_html( LMAT_MCP_Module::t( 'Cursor:' ) ); ?></strong> ~/.cursor/mcp.json</span>
+									<span class="linguator-mcp-chip"><strong><?php echo esc_html( __( 'Claude Desktop:', 'translate-words' ) ); ?></strong> <?php echo esc_html( __( 'Settings › Developer › Edit Config', 'translate-words' ) ); ?></span>
+									<span class="linguator-mcp-chip"><strong><?php echo esc_html( __( 'Cursor:', 'translate-words' ) ); ?></strong> ~/.cursor/mcp.json</span>
 								</div>
 								<?php self::code_block( 'linguator-mcp-json-stdio', $stdio_json ); ?>
 							</div>
 							<div class="linguator-mcp-panel" role="tabpanel" id="linguator-mcp-panel-http" aria-labelledby="linguator-mcp-tab-http" hidden>
-								<p><?php echo esc_html( LMAT_MCP_Module::t( 'No proxy needed. The Authorization value is the MCP username and plugin-scoped token joined by a colon, then Base64 encoded. Pasting the placeholder unchanged returns HTTP 401.' ) ); ?></p>
+								<p><?php echo esc_html( __( 'No proxy needed. The Authorization value is the MCP username and plugin-scoped token joined by a colon, then Base64 encoded. Pasting the placeholder unchanged returns HTTP 401.', 'translate-words' ) ); ?></p>
 								<?php self::code_block( 'linguator-mcp-json-http', $http_json ); ?>
 							</div>
 						</details>
 
 <?php if ( ! is_ssl() ) : ?>
-							<div class="linguator-mcp-notice is-icon"><?php echo self::icon( 'warning' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG from icon(). ?><span><?php echo esc_html( LMAT_MCP_Module::t( 'HTTPS is required for MCP tokens, except in a WordPress local or development environment.' ) ); ?></span></div>
+							<div class="linguator-mcp-notice is-icon"><?php echo self::icon( 'warning' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG from icon(). ?><span><?php echo esc_html( __( 'HTTPS is required for MCP tokens, except in a WordPress local or development environment.', 'translate-words' ) ); ?></span></div>
 						<?php endif; ?>
 						</div>
 					</section>
 
 					<?php if ( current_user_can( 'manage_options' ) ) : ?>
-						<nav class="nav-tab-wrapper linguator-mcp-page-tabs" id="linguator-mcp-tabs" aria-label="<?php echo esc_attr( LMAT_MCP_Module::t( 'MCP settings' ) ); ?>">
-							<a class="nav-tab <?php echo ! $access_tab ? 'nav-tab-active' : ''; ?>" <?php if ( ! $access_tab ) { echo 'aria-current="page"'; } ?> data-linguator-mcp-view="tools" href="<?php echo esc_url( self::url() . '#linguator-mcp-tabs' ); ?>"><?php echo esc_html( LMAT_MCP_Module::t( 'Connection & Tools' ) ); ?></a>
-							<a class="nav-tab <?php echo $access_tab ? 'nav-tab-active' : ''; ?>" <?php if ( $access_tab ) { echo 'aria-current="page"'; } ?> data-linguator-mcp-view="access" href="<?php echo esc_url( self::url( array( 'section' => 'access' ) ) . '#linguator-mcp-tabs' ); ?>"><?php echo esc_html( LMAT_MCP_Module::t( 'Ability Access' ) ); ?></a>
+						<nav class="nav-tab-wrapper linguator-mcp-page-tabs" id="linguator-mcp-tabs" aria-label="<?php echo esc_attr( __( 'MCP settings', 'translate-words' ) ); ?>">
+							<a class="nav-tab <?php echo ! $access_tab ? 'nav-tab-active' : ''; ?>" <?php if ( ! $access_tab ) { echo 'aria-current="page"'; } ?> data-linguator-mcp-view="tools" href="<?php echo esc_url( self::url() . '#linguator-mcp-tabs' ); ?>"><?php echo esc_html( __( 'Connection & Tools', 'translate-words' ) ); ?></a>
+							<a class="nav-tab <?php echo $access_tab ? 'nav-tab-active' : ''; ?>" <?php if ( $access_tab ) { echo 'aria-current="page"'; } ?> data-linguator-mcp-view="access" href="<?php echo esc_url( self::url( array( 'section' => 'access' ) ) . '#linguator-mcp-tabs' ); ?>"><?php echo esc_html( __( 'Ability Access', 'translate-words' ) ); ?></a>
 						</nav>
 						<div data-linguator-mcp-view-panel="access" <?php echo $access_tab ? '' : 'hidden'; ?>>
 							<?php LMAT_MCP_Ability_Access::render(); ?>
@@ -896,19 +896,19 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 					<div data-linguator-mcp-view-panel="tools" <?php echo $access_tab ? 'hidden' : ''; ?>>
 					<div class="linguator-mcp-tools-bar" id="linguator-mcp-tools">
 						<div>
-							<h2 class="linguator-mcp-section-title"><?php echo esc_html( LMAT_MCP_Module::t( 'Available tools' ) ); ?></h2>
-							<p class="linguator-mcp-foot"><?php echo esc_html( LMAT_MCP_Module::t( 'Only Linguator tools are available through this connection. User and plugin administration are excluded.' ) ); ?></p>
+							<h2 class="linguator-mcp-section-title"><?php echo esc_html( __( 'Available tools', 'translate-words' ) ); ?></h2>
+							<p class="linguator-mcp-foot"><?php echo esc_html( __( 'Only Linguator tools are available through this connection. User and plugin administration are excluded.', 'translate-words' ) ); ?></p>
 						</div>
 						<?php if ( $tool_total > 0 ) : ?>
 							<div class="linguator-mcp-filters">
 								<span class="linguator-mcp-search-wrap">
 									<?php echo self::icon( 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hardcoded SVG from icon(). ?>
-									<input type="search" class="linguator-mcp-search" placeholder="<?php echo esc_attr( LMAT_MCP_Module::t( 'Search tools or tasks...' ) ); ?>" aria-label="<?php echo esc_attr( LMAT_MCP_Module::t( 'Search tools' ) ); ?>">
+									<input type="search" class="linguator-mcp-search" placeholder="<?php echo esc_attr( __( 'Search tools or tasks...', 'translate-words' ) ); ?>" aria-label="<?php echo esc_attr( __( 'Search tools', 'translate-words' ) ); ?>">
 								</span>
-								<div class="linguator-mcp-segment" role="group" aria-label="<?php echo esc_attr( LMAT_MCP_Module::t( 'Filter by permission' ) ); ?>">
-									<button type="button" class="linguator-mcp-segment-btn" data-linguator-mcp-kind-filter="" aria-pressed="true"><?php echo esc_html( LMAT_MCP_Module::t( 'All' ) . ' ' . $tool_total ); ?></button>
-									<button type="button" class="linguator-mcp-segment-btn" data-linguator-mcp-kind-filter="read" aria-pressed="false"><?php echo esc_html( LMAT_MCP_Module::t( 'Read only' ) . ' ' . $kind_totals['read'] ); ?></button>
-									<button type="button" class="linguator-mcp-segment-btn" data-linguator-mcp-kind-filter="change" aria-pressed="false"><?php echo esc_html( LMAT_MCP_Module::t( 'Changes site' ) . ' ' . ( $kind_totals['write'] + $kind_totals['destructive'] ) ); ?></button>
+								<div class="linguator-mcp-segment" role="group" aria-label="<?php echo esc_attr( __( 'Filter by permission', 'translate-words' ) ); ?>">
+									<button type="button" class="linguator-mcp-segment-btn" data-linguator-mcp-kind-filter="" aria-pressed="true"><?php echo esc_html( __( 'All', 'translate-words' ) . ' ' . $tool_total ); ?></button>
+									<button type="button" class="linguator-mcp-segment-btn" data-linguator-mcp-kind-filter="read" aria-pressed="false"><?php echo esc_html( __( 'Read only', 'translate-words' ) . ' ' . $kind_totals['read'] ); ?></button>
+									<button type="button" class="linguator-mcp-segment-btn" data-linguator-mcp-kind-filter="change" aria-pressed="false"><?php echo esc_html( __( 'Changes site', 'translate-words' ) . ' ' . ( $kind_totals['write'] + $kind_totals['destructive'] ) ); ?></button>
 								</div>
 							</div>
 						<?php endif; ?>
@@ -923,13 +923,13 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 									echo esc_html(
 										sprintf(
 											/* translators: %d: number of read-only tools. */
-											LMAT_MCP_Module::t( 'These %d tools only read information.' ),
+											__( 'These %d tools only read information.', 'translate-words' ),
 											$kind_totals['read']
 										)
 									);
 									?>
 								</strong>
-								<?php echo esc_html( LMAT_MCP_Module::t( 'They never change anything on your site.' ) ); ?>
+								<?php echo esc_html( __( 'They never change anything on your site.', 'translate-words' ) ); ?>
 							</span>
 						</div>
 						<div class="linguator-mcp-banner is-change" data-linguator-mcp-banner="change" hidden>
@@ -940,26 +940,26 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 									echo esc_html(
 										sprintf(
 											/* translators: %d: number of tools that change the site. */
-											LMAT_MCP_Module::t( 'These %d tools create or update content on your site.' ),
+											__( 'These %d tools create or update content on your site.', 'translate-words' ),
 											$kind_totals['write'] + $kind_totals['destructive']
 										)
 									);
 									?>
 								</strong>
-								<?php echo esc_html( LMAT_MCP_Module::t( 'They only run for users whose role allows the change.' ) ); ?>
+								<?php echo esc_html( __( 'They only run for users whose role allows the change.', 'translate-words' ) ); ?>
 							</span>
 						</div>
 					<?php endif; ?>
 
 					<?php if ( empty( $packs ) ) : ?>
 						<div class="linguator-mcp-card linguator-mcp-empty">
-							<strong><?php echo esc_html( LMAT_MCP_Module::t( 'No tools yet' ) ); ?></strong>
-							<?php echo esc_html( LMAT_MCP_Module::t( 'Tools appear here when a supported translation plugin is active and ready.' ) ); ?>
+							<strong><?php echo esc_html( __( 'No tools yet', 'translate-words' ) ); ?></strong>
+							<?php echo esc_html( __( 'Tools appear here when a supported translation plugin is active and ready.', 'translate-words' ) ); ?>
 						</div>
 					<?php endif; ?>
 
 					<?php if ( count( $packs ) > 1 ) : ?>
-						<div class="linguator-mcp-pack-tabs" role="tablist" aria-label="<?php echo esc_attr( LMAT_MCP_Module::t( 'Translation plugins' ) ); ?>">
+						<div class="linguator-mcp-pack-tabs" role="tablist" aria-label="<?php echo esc_attr( __( 'Translation plugins', 'translate-words' ) ); ?>">
 							<?php foreach ( $packs as $pack_index => $pack ) : ?>
 								<button type="button" class="linguator-mcp-pack-tab" role="tab" data-linguator-mcp-pack-tab="<?php echo esc_attr( $pack['id'] ); ?>" aria-selected="<?php echo 0 === $pack_index ? 'true' : 'false'; ?>">
 									<span><?php echo esc_html( $pack['label'] ); ?></span>
@@ -979,12 +979,12 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 										<p class="linguator-mcp-pack-desc"><?php echo esc_html( $pack['description'] ); ?></p>
 									<?php endif; ?>
 								</div>
-								<span class="linguator-mcp-pack-count" data-linguator-mcp-showing="<?php echo esc_attr( LMAT_MCP_Module::t( 'Showing %1$s of %2$s tools' ) ); ?>" data-linguator-mcp-grand="<?php echo esc_attr( (string) count( $pack_tools ) ); ?>">
+								<span class="linguator-mcp-pack-count" data-linguator-mcp-showing="<?php echo esc_attr( /* translators: 1: tools shown, 2: total tools. */ __( 'Showing %1$s of %2$s tools', 'translate-words' ) ); ?>" data-linguator-mcp-grand="<?php echo esc_attr( (string) count( $pack_tools ) ); ?>">
 									<?php
 									echo esc_html(
 										sprintf(
 											/* translators: 1: tools shown in this tool set, 2: total tools. */
-											LMAT_MCP_Module::t( 'Showing %1$s of %2$s tools' ),
+											__( 'Showing %1$s of %2$s tools', 'translate-words' ),
 											count( $pack_tools ),
 											count( $pack_tools )
 										)
@@ -996,12 +996,12 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 								<div class="linguator-mcp-group" data-linguator-mcp-group>
 									<div class="linguator-mcp-group-head">
 										<span class="linguator-mcp-group-name"><?php echo esc_html( $group['label'] ); ?></span>
-										<span class="linguator-mcp-group-count" data-linguator-mcp-group-count data-linguator-mcp-count-label="<?php echo esc_attr( LMAT_MCP_Module::t( '%d tools' ) ); ?>">
+										<span class="linguator-mcp-group-count" data-linguator-mcp-group-count data-linguator-mcp-count-label="<?php echo esc_attr( /* translators: %d: number of tools in this group. */ __( '%d tools', 'translate-words' ) ); ?>">
 											<?php
 											echo esc_html(
 												sprintf(
 													/* translators: %d: number of tools in this group. */
-													LMAT_MCP_Module::t( '%d tools' ),
+													__( '%d tools', 'translate-words' ),
 													count( $group['tools'] )
 												)
 											);
@@ -1017,7 +1017,7 @@ if ( ! class_exists( 'LMAT_MCP_Tools_Page' ) ) {
 					<?php endforeach; ?>
 
 <?php if ( $tool_total > 0 ) : ?>
-						<p class="linguator-mcp-no-results linguator-mcp-empty" hidden><?php echo esc_html( LMAT_MCP_Module::t( 'No tools match your search.' ) ); ?></p>
+						<p class="linguator-mcp-no-results linguator-mcp-empty" hidden><?php echo esc_html( __( 'No tools match your search.', 'translate-words' ) ); ?></p>
 					<?php endif; ?>
 					</div>
 				</div>

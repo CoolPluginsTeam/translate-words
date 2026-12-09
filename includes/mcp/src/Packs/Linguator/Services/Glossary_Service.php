@@ -85,7 +85,7 @@ final class Glossary_Service {
 	public static function unavailable_error() {
 		return new WP_Error(
 			'lmat_glossary_unavailable',
-			__( 'The Linguator glossary is not available on this site.', 'linguator' )
+			__( 'The Linguator glossary is not available on this site.', 'translate-words' )
 		);
 	}
 
@@ -424,7 +424,7 @@ final class Glossary_Service {
 				'lmat_glossary_add_failed',
 				sprintf(
 					/* translators: %s: glossary term. */
-					__( 'Term "%s" already has a translation in every language supplied. Use action "update" to change an existing translation.', 'linguator' ),
+					__( 'Term "%s" already has a translation in every language supplied. Use action "update" to change an existing translation.', 'translate-words' ),
 					$validated['term']
 				)
 			);
@@ -436,7 +436,7 @@ final class Glossary_Service {
 			$validated['source_lang'],
 			sprintf(
 				/* translators: %s: glossary term. */
-				__( 'Glossary entry "%s" was saved.', 'linguator' ),
+				__( 'Glossary entry "%s" was saved.', 'translate-words' ),
 				$validated['term']
 			)
 		);
@@ -505,7 +505,7 @@ final class Glossary_Service {
 		if ( array() === $merged ) {
 			return new WP_Error(
 				'lmat_glossary_no_translations',
-				__( 'An entry must keep at least one translation. Use action "delete" to remove the entry entirely.', 'linguator' )
+				__( 'An entry must keep at least one translation. Use action "delete" to remove the entry entirely.', 'translate-words' )
 			);
 		}
 
@@ -527,7 +527,7 @@ final class Glossary_Service {
 				'lmat_glossary_update_failed',
 				sprintf(
 					/* translators: %s: glossary term. */
-					__( 'Glossary entry "%s" could not be updated.', 'linguator' ),
+					__( 'Glossary entry "%s" could not be updated.', 'translate-words' ),
 					$term
 				)
 			);
@@ -539,7 +539,7 @@ final class Glossary_Service {
 			$target_source,
 			sprintf(
 				/* translators: %s: glossary term. */
-				__( 'Glossary entry "%s" was updated.', 'linguator' ),
+				__( 'Glossary entry "%s" was updated.', 'translate-words' ),
 				$target_term
 			)
 		);
@@ -564,7 +564,7 @@ final class Glossary_Service {
 		if ( '' === $term || '' === $source_lang ) {
 			return new WP_Error(
 				'lmat_glossary_invalid_input',
-				__( 'Both "term" and "source_lang" are required to delete an entry.', 'linguator' )
+				__( 'Both "term" and "source_lang" are required to delete an entry.', 'translate-words' )
 			);
 		}
 
@@ -577,7 +577,7 @@ final class Glossary_Service {
 				'lmat_glossary_delete_failed',
 				sprintf(
 					/* translators: %s: glossary term. */
-					__( 'Glossary entry "%s" could not be deleted.', 'linguator' ),
+					__( 'Glossary entry "%s" could not be deleted.', 'translate-words' ),
 					$term
 				)
 			);
@@ -590,7 +590,7 @@ final class Glossary_Service {
 			'source_lang' => $source_lang,
 			'message'     => sprintf(
 				/* translators: %s: glossary term. */
-				__( 'Glossary entry "%s" was deleted.', 'linguator' ),
+				__( 'Glossary entry "%s" was deleted.', 'translate-words' ),
 				$term
 			),
 		);
@@ -612,14 +612,14 @@ final class Glossary_Service {
 		if ( '' === $term ) {
 			return new WP_Error(
 				'lmat_glossary_invalid_input',
-				__( 'The glossary term cannot be empty.', 'linguator' )
+				__( 'The glossary term cannot be empty.', 'translate-words' )
 			);
 		}
 
 		if ( '' === $source_lang ) {
 			return new WP_Error(
 				'lmat_glossary_invalid_input',
-				__( 'A source language slug is required.', 'linguator' )
+				__( 'A source language slug is required.', 'translate-words' )
 			);
 		}
 
@@ -640,7 +640,7 @@ final class Glossary_Service {
 		if ( array() === $cleaned ) {
 			return new WP_Error(
 				'lmat_glossary_no_translations',
-				__( 'At least one translation in a language other than the source language is required.', 'linguator' )
+				__( 'At least one translation in a language other than the source language is required.', 'translate-words' )
 			);
 		}
 
@@ -696,7 +696,7 @@ final class Glossary_Service {
 			'lmat_glossary_not_found',
 			sprintf(
 				/* translators: 1: glossary term, 2: language slug. */
-				__( 'No glossary entry for "%1$s" in language "%2$s".', 'linguator' ),
+				__( 'No glossary entry for "%1$s" in language "%2$s".', 'translate-words' ),
 				$term,
 				$source_lang
 			)

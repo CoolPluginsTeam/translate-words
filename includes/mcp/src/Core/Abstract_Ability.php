@@ -187,7 +187,7 @@ abstract class Abstract_Ability {
 		 * @param array<string, mixed> $input      Validated ability input.
 		 */
 		$capability = (string) apply_filters(
-			static::CAPABILITY_FILTER,
+			static::CAPABILITY_FILTER, // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- Each pack sets a prefixed name, e.g. lmat_ability_required_capability.
 			(string) $capability,
 			static::class,
 			$input

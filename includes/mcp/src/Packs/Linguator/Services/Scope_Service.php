@@ -378,7 +378,7 @@ final class Scope_Service {
 				'fields'           => 'ids',
 				'no_found_rows'    => true,
 				'lang'             => '', // All languages: a template with no language must still be found.
-				'meta_query'       => array(
+				'meta_query'       => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Elementor stores the template type only in this meta.
 					array(
 						'key'     => '_elementor_template_type',
 						'value'   => $types,

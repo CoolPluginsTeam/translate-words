@@ -138,7 +138,7 @@ abstract class Abstract_Layout {
 	protected function wrap( string $content ): string {
 		$format = current_theme_supports( 'html5', 'navigation-widgets' ) ? 'html5' : 'xhtml';
 		/** This filter is documented in wp-includes/widgets/class-wp-nav-menu-widget.php */
-		$format = apply_filters( 'navigation_widgets_format', $format );
+		$format = apply_filters( 'navigation_widgets_format', $format ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core hook.
 
 		$cr         = $this->settings->preserve_spacing ? "\n" : '';
 		$attributes = sprintf(

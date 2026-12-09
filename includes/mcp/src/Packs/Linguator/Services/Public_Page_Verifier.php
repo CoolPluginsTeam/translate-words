@@ -110,7 +110,7 @@ final class Public_Page_Verifier {
 			array(
 				'timeout'     => $timeout > 0 ? (int) $timeout : self::TIMEOUT,
 				'redirection' => 5,
-				'sslverify'   => (bool) apply_filters( 'https_local_ssl_verify', false ),
+				'sslverify'   => (bool) apply_filters( 'https_local_ssl_verify', false ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core hook.
 				'user-agent'  => 'Linguator-Verify/1.0; ' . home_url( '/' ),
 				'headers'     => array(
 					'Cache-Control' => 'no-cache',
