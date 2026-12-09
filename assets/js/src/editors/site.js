@@ -4,7 +4,7 @@
 
 import { registerPlugin } from '@wordpress/plugins';
 import { __ } from '@wordpress/i18n';
-import { PluginSidebar, PluginSidebarMoreMenuItem } from '@wordpress/edit-site';
+import { PluginSidebar, PluginSidebarMoreMenuItem } from '@wordpress/editor';
 
 const SIDEBAR_NAME = 'lmat-site-sidebar';
 

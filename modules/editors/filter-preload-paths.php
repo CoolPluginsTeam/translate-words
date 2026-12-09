@@ -102,8 +102,6 @@ class Filter_Preload_Paths {
 			}
 		}
 
-		$preload_paths[] = '/lmat/v1/languages';
-
 		return $preload_paths;
 	}
 
