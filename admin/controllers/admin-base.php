@@ -159,7 +159,7 @@ abstract class Linguator_Admin_Base extends Linguator_Base {
 				 * Ex: a user with `manage_translations` will still be able to access the Translations page, even if the
 				 * main menu has `manage_options`.
 				 */
-				add_menu_page( $title, __( 'Linguator', 'translate-words' ), $capa, $parent, '__return_null', 'dashicons-translation' );
+				add_menu_page( $title, __( 'Linguator', 'translate-words' ), $capa, $parent, '__return_null', 'none' );
 				$admin_page_hooks[ $parent ] = self::SCREEN_PREFIX; // avoid the localization of the hook name.
 			}
 
