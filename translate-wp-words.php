@@ -34,6 +34,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Free translation MCP and endpoint-bound authentication.
 require_once __DIR__ . '/includes/mcp/load.php';
 
+// "Free vs Pro" tab of the Linguator settings, shown while Linguator Pro is not installed.
+if ( is_admin() ) {
+	require_once __DIR__ . '/admin/settings/controllers/free-vs-pro-tab.php';
+	\Linguator\Settings\Controllers\Free_Vs_Pro_Tab::init();
+}
+
 use Linguator\Includes\Core\Linguator;
 use Linguator\Install\Linguator_Activate;
 use Linguator\Install\Linguator_Deactivate;
