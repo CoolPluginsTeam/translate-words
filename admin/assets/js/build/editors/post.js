@@ -5,8 +5,8 @@
 const external_wp_plugins_namespaceObject = window["wp"]["plugins"];
 ;// external ["wp","i18n"]
 const external_wp_i18n_namespaceObject = window["wp"]["i18n"];
-;// external ["wp","editPost"]
-const external_wp_editPost_namespaceObject = window["wp"]["editPost"];
+;// external ["wp","editor"]
+const external_wp_editor_namespaceObject = window["wp"]["editor"];
 ;// external ["wp","components"]
 const external_wp_components_namespaceObject = window["wp"]["components"];
 ;// external ["wp","apiFetch"]
@@ -858,9 +858,9 @@ var Sidebar = function Sidebar() {
   var settings = getSettings();
   var lang = (settings === null || settings === void 0 ? void 0 : settings.lang) || null;
   var translations = (settings === null || settings === void 0 ? void 0 : settings.translations_table) || {};
-  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(external_wp_editPost_namespaceObject.PluginSidebarMoreMenuItem, {
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(external_wp_editor_namespaceObject.PluginSidebarMoreMenuItem, {
     target: SIDEBAR_NAME
-  }, (0,external_wp_i18n_namespaceObject.__)('Linguator', 'translate-words')), /*#__PURE__*/React.createElement(external_wp_editPost_namespaceObject.PluginSidebar, {
+  }, (0,external_wp_i18n_namespaceObject.__)('Linguator', 'translate-words')), /*#__PURE__*/React.createElement(external_wp_editor_namespaceObject.PluginSidebar, {
     name: SIDEBAR_NAME,
     title: (0,external_wp_i18n_namespaceObject.__)('Linguator', 'translate-words')
   }, /*#__PURE__*/React.createElement(LanguageSection, {

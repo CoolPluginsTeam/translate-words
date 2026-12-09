@@ -1,1 +1,1 @@
-<?php return array('dependencies' => array('wp-edit-site', 'wp-i18n', 'wp-plugins', 'wp-polyfill'), 'version' => 'b5ebdb7a1750dc895d66');
+<?php return array('dependencies' => array('wp-editor', 'wp-i18n', 'wp-plugins', 'wp-polyfill'), 'version' => '22eb76537f06486b8bcb');
