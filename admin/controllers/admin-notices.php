@@ -35,18 +35,41 @@ class Linguator_Admin_Notices {
 	private static $notices = array();
 
 	/**
+	 * Name of the WooCommerce Pro notice, also its key in the dismissed notices option.
+	 *
+	 * @var string
+	 */
+	const WOOCOMMERCE_PRO_NOTICE = 'woocommerce-pro';
+
+	/**
+	 * Linguator Pro pricing page linked from the WooCommerce notice.
+	 *
+	 * @var string
+	 */
+	const WOOCOMMERCE_PRO_URL = 'https://linguator.com/pricing/?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=get_pro&utm_content=woocommerce_products';
+
+	/**
+	 * The Linguator model, used to count the site languages.
+	 *
+	 * @var object|null
+	 */
+	protected $model;
+
+	/**
 	 * Constructor
 	 * Setup actions
 	 *
-	 *  
+	 *
 	 *
 	 * @param object $linguator The Linguator object.
 	 */
 	public function __construct( $linguator ) {
 		$this->options = &$linguator->options;
+		$this->model   = isset( $linguator->model ) ? $linguator->model : null;
 
 		add_action( 'admin_init', array( $this, 'linguator_hide_notice' ) );
 		add_action( 'admin_notices', array( $this, 'linguator_display_notices' ) );
+		add_action( 'admin_notices', array( $this, 'linguator_woocommerce_pro_notice' ) );
 		
 		// Add inline CSS and JS for notice positioning on ?page=lmat
 		add_action( 'admin_enqueue_scripts', array( $this, 'linguator_add_notice_positioning_inline' ) );
@@ -221,6 +244,46 @@ class Linguator_Admin_Notices {
 			// Don't display notices here, they will be captured and displayed later
 			return;
 		}
+	}
+
+	/**
+	 * Shows a dismissible Linguator Pro notice on the WooCommerce products list and product edit screens.
+	 *
+	 * Shown only to admins, while WooCommerce is active, Linguator Pro is not installed, the site has at least two
+	 * languages and the notice has not been dismissed.
+	 *
+	 * @since 2.2.6
+	 *
+	 * @return void
+	 */
+	public function linguator_woocommerce_pro_notice() {
+		if ( ! current_user_can( 'manage_options' ) || defined( 'LINGUATOR_PRO_VERSION' ) || ! class_exists( 'WooCommerce' ) ) {
+			return;
+		}
+
+		if ( ! $this->can_display_notice( self::WOOCOMMERCE_PRO_NOTICE, array( 'edit-product', 'product' ) ) ) {
+			return;
+		}
+
+		if ( static::linguator_is_dismissed( self::WOOCOMMERCE_PRO_NOTICE ) ) {
+			return;
+		}
+
+		if ( ! is_object( $this->model ) || count( (array) $this->model->get_languages_list() ) < 2 ) {
+			return;
+		}
+		?>
+		<div class="lmat-notice notice notice-info">
+			<?php $this->linguator_dismiss_button( self::WOOCOMMERCE_PRO_NOTICE ); ?>
+			<p>
+				<strong><?php esc_html_e( 'Translating your WooCommerce store?', 'translate-words' ); ?></strong>
+				<?php esc_html_e( 'Linguator Pro keeps price, stock, images, attributes and variations in sync across every product translation, and lets you translate attribute labels and terms.', 'translate-words' ); ?>
+			</p>
+			<p>
+				<a href="<?php echo esc_url( self::WOOCOMMERCE_PRO_URL ); ?>" class="button button-primary" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Get Linguator Pro', 'translate-words' ); ?></a>
+			</p>
+		</div>
+		<?php
 	}
 
 	/**
