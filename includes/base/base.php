@@ -114,6 +114,7 @@ abstract class Linguator_Base {
 		$GLOBALS['l10n_unloaded']['lmat_string'] = true; // Short-circuit _load_textdomain_just_in_time() for 'lmat_string' domain in WP 4.6+
 
 		add_action( 'widgets_init', array( $this, 'linguator_widgets_init' ) );
+		add_filter( 'elementor/widgets/black_list', array( $this, 'linguator_hide_classic_widget_in_elementor' ), 10, 1 );
 
 		// User defined strings translations
 		add_action( 'lmat_language_defined', array( $this, 'load_strings_translations' ), 5 );
@@ -162,6 +163,20 @@ abstract class Linguator_Base {
 			unregister_widget( 'WP_Widget_Calendar' );
 			register_widget( Linguator_Widget_Calendar::class );
 		}
+	}
+
+	/**
+	 * Keeps the classic language switcher widget out of the Elementor panel.
+	 * Elementor lists every registered WP_Widget; it has its own switcher widget.
+	 *
+	 * @param array $black_list WP_Widget class names Elementor will not list.
+	 * @return array Filtered class names.
+	 */
+	public function linguator_hide_classic_widget_in_elementor( $black_list ) {
+		$black_list   = (array) $black_list;
+		$black_list[] = Linguator_Widget_Languages::class;
+
+		return $black_list;
 	}
 
 	/**

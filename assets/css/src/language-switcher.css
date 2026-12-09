@@ -95,8 +95,13 @@
 .wp-block-linguator-language-switcher.has-background .lmat-switcher-inner ul {
 	background-color: var(--lmat-dropdown-background-color, inherit); /* Allow to change the color via the UI. */
 }
-.lmat-switcher-inner:hover .lmat-submenu-toggle:not([aria-expanded]) + ul,
-.lmat-switcher-inner .lmat-submenu-toggle[aria-expanded="true"] + ul {
+/* `~` and the hidden <br>/<p>: wpautop (e.g. WooCommerce shop description) can add them between the button and the list. */
+.lmat-switcher-inner > br,
+.lmat-switcher-inner > p:empty {
+	display: none;
+}
+.lmat-switcher-inner:hover .lmat-submenu-toggle:not([aria-expanded]) ~ ul,
+.lmat-switcher-inner .lmat-submenu-toggle[aria-expanded="true"] ~ ul {
 	width: auto;
 	height: auto;
 	min-width: 200px;

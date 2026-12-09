@@ -4,14 +4,35 @@ import { __ } from '@wordpress/i18n';
 const PRO_PRODUCT_URL = 'https://linguator.com/pricing/';
 
 /**
- * Link to the Pro product page for a locked provider.
+ * License tab URL, set by PHP when Linguator Pro is installed but its license is not active.
+ *
+ * @return {string} Empty when Pro is not installed.
+ */
+export const getProLicenseUrl = () =>
+    window?.lmat_settings?.pro_license_url ||
+    window?.lmat_setup?.pro_license_url ||
+    window?.lmatPageTranslationGlobal?.pro_license_url ||
+    window?.lmatBulkTranslationGlobal?.pro_license_url ||
+    '';
+
+/**
+ * Link for a locked provider: the License tab when Pro is installed, otherwise the Pro product page.
  *
  * @param {string} providerKey Provider key.
  * @param {string} screen      Where the link is shown: 'settings' or 'wizard'.
  * @return {string}
  */
 export const getProProviderUrl = (providerKey, screen = 'settings') =>
+    getProLicenseUrl() ||
     `${PRO_PRODUCT_URL}?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=get_pro&utm_content=${screen}_provider_${providerKey}`;
+
+/**
+ * Label of a locked provider's link, matching getProProviderUrl().
+ *
+ * @return {string}
+ */
+export const getProProviderActionLabel = () =>
+    getProLicenseUrl() ? __('Activate License', 'translate-words') : __('Get Pro', 'translate-words');
 
 /**
  * Providers added by Linguator Pro. Without Pro they are listed locked, linking to the Pro page.
@@ -24,6 +45,12 @@ export const getProProviders = () => [
         label: 'ChatGPT',
         description: __('Translate with your ChatGPT account. No API key needed: usage counts against your ChatGPT plan.', 'translate-words'),
         docsUrl: 'https://linguator.com/docs/automatic-translation-via-chatgpt/',
+    },
+    {
+        key: 'openai',
+        label: 'OpenAI',
+        description: __('Translate with OpenAI models using your own OpenAI API key. Usage is billed to your OpenAI account.', 'translate-words'),
+        docsUrl: 'https://linguator.com/docs/automatic-translation-via-open-ai/',
     },
 ];
 

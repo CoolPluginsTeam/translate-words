@@ -14,7 +14,7 @@ import { GeminiIcon } from '../../../../assets/js/src/icons/gemini';
 import { GoogleIcon } from '../../../../assets/js/src/icons/google';
 import { ChromeLocalAINotice } from '../../../../admin/settings/views/src/components/chrome-local-ai-notice.jsx';
 import { getLockedProProviders, getProProviderUrl } from '../../../../admin/settings/views/src/components/pro-providers.js';
-import ExternalProviderPanel from '../../../../admin/settings/views/src/components/external-provider-panel.jsx';
+import ExternalProviderPanel, { saveDirtyPanels } from '../../../../admin/settings/views/src/components/external-provider-panel.jsx';
 
 // Providers added by other plugins (see lmat_external_ai_providers), keyed by provider key.
 const getExternalProviders = () => {
@@ -136,6 +136,9 @@ const AiTranslation = () => {
 				}
 				setGeminiApiKeyDraft('');
 			}
+
+			// Panels of enabled external providers (such as an API key) save their own fields.
+			await saveDirtyPanels(externalKeys.filter((key) => externalEnabled[key]));
 
 			const nextProvider = {
 				chrome_local_ai: chromeLocalAITranslation,
@@ -422,9 +425,6 @@ const AiTranslation = () => {
 							</div>
 							<p className="text-sm/6 text-gray-600 m-0 mt-3">
 								{pro.description}{' '}
-								<a className="underline" href={proUrl} target="_blank" rel="noreferrer noopener">
-									{__('Get Linguator Pro', 'translate-words')}
-								</a>
 							</p>
 						</div>
 					);

@@ -9,6 +9,17 @@ export default class Dropdown {
 	 * @param {HTMLElement} button The button that opens/closes the dropdown.
 	 */
 	constructor( button ) {
+		// Find the list by structure, not as the next sibling: when the switcher HTML
+		// goes through wpautop (e.g. the WooCommerce shop page description) extra
+		// <br> and <p> elements are added between the button and the list.
+		const list = button.parentNode
+			? button.parentNode.querySelector( ':scope > ul' )
+			: null;
+
+		if ( ! list ) {
+			return;
+		}
+
 		this.button = button;
 		this.closeOnClickOutsideBinded = this.closeOnClickOutside.bind( this );
 
@@ -23,18 +34,20 @@ export default class Dropdown {
 			this.close.bind( this )
 		);
 		button.addEventListener( 'click', this.toggle.bind( this ) );
-		button.nextElementSibling.addEventListener(
-			'keydown',
-			this.closeOnListKeydown.bind( this )
-		);
+		list.addEventListener( 'keydown', this.closeOnListKeydown.bind( this ) );
 		// Escape also closes the submenu while focus is on the toggle button.
 		button.addEventListener(
 			'keydown',
 			this.closeOnListKeydown.bind( this )
 		);
-		button.nextElementSibling
-			.querySelector( 'li:last-child > a' )
-			.addEventListener( 'blur', this.closeOnLastLinkBlur.bind( this ) );
+
+		const lastLink = list.querySelector( 'li:last-child > a' );
+		if ( lastLink ) {
+			lastLink.addEventListener(
+				'blur',
+				this.closeOnLastLinkBlur.bind( this )
+			);
+		}
 	}
 
 	/**

@@ -1,5 +1,5 @@
 import { __, sprintf } from '@wordpress/i18n';
-import { getLockedProProviders, getProProviderUrl } from './pro-providers.js';
+import { getLockedProProviders, getProProviderUrl, getProProviderActionLabel } from './pro-providers.js';
 
 const badgeStyle = {
     background: '#eff6ff',
@@ -38,12 +38,15 @@ const ProProviderCards = ({ prefix, localized, screen }) => {
         );
 
         return (
-            <div
+            <a
                 key={`pro-${pro.key}`}
                 className={`${prefix}-provider-card ${prefix}-provider-card-disabled lmat-pro-provider-card`}
                 data-service={pro.key}
                 id={`${prefix}-provider-card-${pro.key}-locked`}
-                aria-disabled="true"
+                href={getProProviderUrl(pro.key, screen)}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: 'inherit', textDecoration: 'none', cursor: 'pointer' }}
                 title={lockedText}
             >
                 <div className={`${prefix}-provider-card-body`}>
@@ -54,10 +57,7 @@ const ProProviderCards = ({ prefix, localized, screen }) => {
                     <span style={badgeStyle}>{__('Pro', 'translate-words')}</span>
                 </div>
                 <div className={`${prefix}-provider-card-actions`}>
-                    <a
-                        href={getProProviderUrl(pro.key, screen)}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                    <span
                         className={`${prefix}-provider-card-docs`}
                         aria-label={sprintf(
                             /* translators: %s: translation provider name */
@@ -65,10 +65,10 @@ const ProProviderCards = ({ prefix, localized, screen }) => {
                             pro.label
                         )}
                     >
-                        {__('Get Pro', 'translate-words')}
-                    </a>
+                        {getProProviderActionLabel()}
+                    </span>
                 </div>
-            </div>
+            </a>
         );
     });
 };

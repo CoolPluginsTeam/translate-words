@@ -3,9 +3,9 @@
 Contributors: narinder-singh,satindersingh,coolplugins
 Tags: automatic translation, google translate,elementor translation, multilingual, ai translator
 Requires at least: 6.8
-Tested up to: 7.1.5
+Tested up to: 7.2
 Requires PHP: 7.2
-Stable tag: 2.2.4
+Stable tag: 2.2.5
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -236,6 +236,13 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 **Legacy Version:** If you need the previous implementation of Translate Words, you can download the legacy code that was removed in version 2.1.10 from our [GitHub repository](https://github.com/CoolPluginsTeam/translate-words/tree/translate-words-legacy).
 
 == Changelog ==
+
+= Version 2.2.5 | 09 December 2026 =
+* **Added:** Compatibility with Linguator Pro: OpenAI provider, Glossary and License settings tabs.
+* **Added:** Save button next to the API key field.
+* **Improved:** Updated the list of AI models.
+* **Improved:** Language Switcher block icon in the block editor.
+* **Improved:** Classic language switcher widget is no longer listed in the Elementor editor (use the Linguator Elementor widget there).
 
 = Version 2.2.4 | 26 November 2026 =
 * **Fixed:** Improved URL handling in the Language Switcher block to prevent unintended shortcode execution.

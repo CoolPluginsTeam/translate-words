@@ -5,8 +5,8 @@
 const external_wp_plugins_namespaceObject = window["wp"]["plugins"];
 ;// external ["wp","i18n"]
 const external_wp_i18n_namespaceObject = window["wp"]["i18n"];
-;// external ["wp","editSite"]
-const external_wp_editSite_namespaceObject = window["wp"]["editSite"];
+;// external ["wp","editor"]
+const external_wp_editor_namespaceObject = window["wp"]["editor"];
 ;// ./assets/js/src/editors/site.js
 /**
  * Site Editor sidebar bootstrap
@@ -17,9 +17,9 @@ const external_wp_editSite_namespaceObject = window["wp"]["editSite"];
 
 var SIDEBAR_NAME = 'lmat-site-sidebar';
 var Sidebar = function Sidebar() {
-  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(external_wp_editSite_namespaceObject.PluginSidebarMoreMenuItem, {
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(external_wp_editor_namespaceObject.PluginSidebarMoreMenuItem, {
     target: SIDEBAR_NAME
-  }, (0,external_wp_i18n_namespaceObject.__)('Languages', 'translate-words')), /*#__PURE__*/React.createElement(external_wp_editSite_namespaceObject.PluginSidebar, {
+  }, (0,external_wp_i18n_namespaceObject.__)('Languages', 'translate-words')), /*#__PURE__*/React.createElement(external_wp_editor_namespaceObject.PluginSidebar, {
     name: SIDEBAR_NAME,
     title: (0,external_wp_i18n_namespaceObject.__)('Languages', 'translate-words')
   }, /*#__PURE__*/React.createElement("div", {
