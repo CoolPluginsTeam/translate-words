@@ -30,6 +30,13 @@ abstract class Linguator_Admin_Base extends Linguator_Base {
 	public const SCREEN_PREFIX = 'languages';
 
 	/**
+	 * Pricing page URL used by the "Get Pro" admin submenu item.
+	 *
+	 * @var string
+	 */
+	public const GET_PRO_MENU_URL = 'https://linguator.com/pricing/?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=get_pro&utm_content=admin_menu';
+
+	/**
 	 * Current language (used to filter the content).
 	 *
 	 * @var Linguator_Language|null
@@ -164,6 +171,11 @@ abstract class Linguator_Admin_Base extends Linguator_Base {
 			}
 
 			add_submenu_page( $parent, $title, $title, $capa, $page, array( $this, 'languages_page' ) );
+		}
+
+		// "Get Pro" button as the last submenu item, only when the Pro add-on is not installed.
+		if ( ! empty( $parent ) && ! defined( 'LINGUATOR_PRO_VERSION' ) ) {
+			add_submenu_page( $parent, __( 'Get Pro', 'translate-words' ), __( 'Get Pro', 'translate-words' ), 'manage_options', self::GET_PRO_MENU_URL );
 		}
 
 		/*
@@ -347,6 +359,24 @@ abstract class Linguator_Admin_Base extends Linguator_Base {
 				content: '\\e900' !important;
 				font-size: 20px;
 			}
+
+			/* Get Pro submenu item shown as a button */
+			#adminmenu .toplevel_page_lmat .wp-submenu a[href^='https://linguator.com/pricing'] {
+				display: block;
+				margin: 6px 10px 4px;
+				padding: 6px 10px;
+				border-radius: 4px;
+				background: #1da867;
+				color: #fff !important;
+				font-weight: 600;
+				text-align: center;
+			}
+			#adminmenu .toplevel_page_lmat .wp-submenu a[href^='https://linguator.com/pricing']:hover,
+			#adminmenu .toplevel_page_lmat .wp-submenu a[href^='https://linguator.com/pricing']:focus {
+				background: #178a54;
+				color: #fff !important;
+				box-shadow: none;
+			}
 			";
 			wp_add_inline_style( 'linguator-font', $icon_css );
 		}
@@ -371,6 +401,9 @@ abstract class Linguator_Admin_Base extends Linguator_Base {
 					window.location.href = '" . admin_url( 'admin.php?page=lmat_settings' ) . "';
 				});
 			}
+
+			// Open the Get Pro submenu item in a new tab.
+			$('#adminmenu .toplevel_page_lmat a[href^=\"https://linguator.com/pricing\"]').attr({ target: '_blank', rel: 'noopener noreferrer' });
 		});
 		";
 		
