@@ -19,16 +19,26 @@ var Dropdown = /*#__PURE__*/function () {
    */
   function Dropdown(button) {
     _classCallCheck(this, Dropdown);
+    // Find the list by structure, not as the next sibling: when the switcher HTML
+    // goes through wpautop (e.g. the WooCommerce shop page description) extra
+    // <br> and <p> elements are added between the button and the list.
+    var list = button.parentNode ? button.parentNode.querySelector(':scope > ul') : null;
+    if (!list) {
+      return;
+    }
     this.button = button;
     this.closeOnClickOutsideBinded = this.closeOnClickOutside.bind(this);
     button.setAttribute('aria-expanded', 'false');
     button.parentNode.addEventListener('mouseenter', this.open.bind(this));
     button.parentNode.addEventListener('mouseleave', this.close.bind(this));
     button.addEventListener('click', this.toggle.bind(this));
-    button.nextElementSibling.addEventListener('keydown', this.closeOnListKeydown.bind(this));
+    list.addEventListener('keydown', this.closeOnListKeydown.bind(this));
     // Escape also closes the submenu while focus is on the toggle button.
     button.addEventListener('keydown', this.closeOnListKeydown.bind(this));
-    button.nextElementSibling.querySelector('li:last-child > a').addEventListener('blur', this.closeOnLastLinkBlur.bind(this));
+    var lastLink = list.querySelector('li:last-child > a');
+    if (lastLink) {
+      lastLink.addEventListener('blur', this.closeOnLastLinkBlur.bind(this));
+    }
   }
 
   /**
