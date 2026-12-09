@@ -35,6 +35,25 @@ export const getProProviderActionLabel = () =>
     getProLicenseUrl() ? __('Activate License', 'translate-words') : __('Get Pro', 'translate-words');
 
 /**
+ * Text link shown under a locked Pro setting: "Get Pro", or "Activate License" while Pro is installed unlicensed.
+ *
+ * @param {Object} props      Component props.
+ * @param {string} props.href Link URL (Pro page or License tab).
+ * @return {JSX.Element}
+ */
+export const ProUpgradeLink = ({ href }) => (
+    <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="lmat-get-pro-link"
+        style={{ color: '#1da867', fontWeight: 600, textDecoration: 'none' }}
+    >
+        {getProProviderActionLabel()} &rarr;
+    </a>
+);
+
+/**
  * Providers added by Linguator Pro. Without Pro they are listed locked, linking to the Pro page.
  *
  * @return {Array<{key: string, label: string, description: string, docsUrl: string}>}

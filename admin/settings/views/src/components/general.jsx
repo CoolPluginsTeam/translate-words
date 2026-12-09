@@ -9,6 +9,7 @@ import { getNonce } from '../utils'
 import { Link, Globe, Focus, Milestone, RefreshCcw, Share2, Settings2, Menu } from 'lucide-react';
 import { __, sprintf } from '@wordpress/i18n';
 import { applyFilters } from '@wordpress/hooks';
+import { ProUpgradeLink } from './pro-providers.js';
 
 // Boolean settings added by Linguator Pro. Each one is shown only when its key is in the settings response.
 // `requiresUrlLanguage`: the setting cannot work when the language is set from the content (force_lang 0).
@@ -1018,7 +1019,15 @@ const General = ({ data, setData }) => {
                                             </a>
                                         )}
                                     </h3>
-                                    <p>{toggle.description}</p>
+                                    <p>
+                                        {toggle.description}
+                                        {locked && (
+                                            <>
+                                                {' '}
+                                                <ProUpgradeLink href={proUrl} />
+                                            </>
+                                        )}
+                                    </p>
                                     {unavailable && (
                                         <p className='text-red-600'>
                                             {__('Not available while the language is set from the content. Choose a URL format that includes the language to use it.', 'translate-words')}

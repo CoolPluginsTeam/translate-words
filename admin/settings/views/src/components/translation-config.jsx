@@ -9,6 +9,7 @@ import { toast } from 'sonner'
 import { applyFilters } from '@wordpress/hooks'
 import ApiKey from './api-key';
 import ProviderList from './provider-list.jsx';
+import { ProUpgradeLink } from './pro-providers.js';
 import { hasDirtyPanels, saveDirtyPanels, subscribePanelChanges } from './external-provider-panel.jsx';
 
 /**
@@ -463,7 +464,10 @@ const TranslationConfig = ({ data, setData }) => {
                                         <Badge label={__('Pro', 'translate-words')} size="xs" variant="blue" />
                                     </a>
                                 </Label>
-                                <Label variant='help'>{locked.description}</Label>
+                                <Label variant='help'>
+                                    {locked.description}{' '}
+                                    <ProUpgradeLink href={proUrl} />
+                                </Label>
                                 <div style={{ marginTop: "20px" }}>
                                     <textarea
                                         aria-label={sprintf(
