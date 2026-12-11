@@ -1,6 +1,7 @@
+import SettingsHeading from './settings-heading';
 import React, { useState, useEffect, useRef } from 'react'
 import { Button, Checkbox, Container, Input, Label, RadioButton, Badge } from '@bsf/force-ui'
-import { Languages, Link } from 'lucide-react';
+import { Bot, Brain, Link } from 'lucide-react';
 import { RiDraftLine } from "react-icons/ri";
 import { __, sprintf } from '@wordpress/i18n'
 import apiFetch from "@wordpress/api-fetch"
@@ -322,9 +323,9 @@ const TranslationConfig = ({ data, setData }) => {
     ]
 
     return (
-        <Container className='bg-white p-10 rounded-lg' cols="1" containerType='grid'>
-            <Container className='flex items-center'>
-                <Container.Item className='flex flex-wrap items-center w-full justify-between px-4 gap-6'>
+        <Container className='lmat-page-panel lmat-translation-config' cols="1" containerType='grid'>
+            <SettingsHeading description={__('Choose AI translation providers, set bulk post defaults, and define your site’s translation context.', 'translate-words')}>
+
                     <h1 className='font-bold'>{__('Translation Settings', 'translate-words')}</h1>
                     <Button
                         disabled={handleButtonDisabled || isSaving}
@@ -338,17 +339,17 @@ const TranslationConfig = ({ data, setData }) => {
                     >
                         {__('Save Settings', 'translate-words')}
                     </Button>
-                </Container.Item>
-            </Container>
+
+            </SettingsHeading>
             <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
-            <Container.Item className='p-6 rounded-lg' style={{ border: "1px solid #e5e7eb" }}>
-                <Label size='md' className='font-bold flex items-center gap-2'>
-                    <Languages className="flex-shrink-0 size-5 text-icon-secondary" />
-                    {__('Service Provider', 'translate-words')}
+            <Container.Item className='lmat-card lmat-provider-card'>
+                <div className="lmat-icon-copy"><Label size='md' className='font-bold flex items-center gap-2'>
+                    <Bot className="flex-shrink-0 size-5 text-icon-secondary" />
+                    {__('Service Providers', 'translate-words')}
                 </Label>
                 <Label variant='help'>
-                    {__('Select at least one translation service provider below. You can enable multiple providers and choose the one that best fits your needs.', 'translate-words')}
-                </Label>
+                    {__('Enable one or more translation engines and pick your default provider for the translation popup.', 'translate-words')}
+                </Label></div>
                 <ProviderList
                     browserType={browserType}
                     defaultProvider={defaultProvider}
@@ -379,14 +380,15 @@ const TranslationConfig = ({ data, setData }) => {
                 />
             </Container.Item>
             <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
+            <div className='lmat-card lmat-translation-defaults'>
             <Container.Item>
-                <Label size='md' className='font-bold flex items-center gap-2'>
+                <div className="lmat-icon-copy"><Label size='md' className='font-bold flex items-center gap-2'>
                     <RiDraftLine className="flex-shrink-0 size-5 text-icon-secondary" />
                     {__('Bulk Translation – Default Post and Page Status', 'translate-words')}
                 </Label>
                 <Label variant='help'>
-                    {__('This is the default post and page status for bulk translation.', 'translate-words')}
-                </Label>
+                    {__('Choose whether newly bulk-translated posts and pages are published immediately or saved as drafts.', 'translate-words')}
+                </Label></div>
                 <div style={{ marginTop: "20px" }}>
                     <RadioButton.Group className="flex flex-col sm:flex-row gap-4 flex-wrap">
                         {postStatusOptions.map((postStatus, index) => (
@@ -394,6 +396,7 @@ const TranslationConfig = ({ data, setData }) => {
                                 badgeItem={<Badge className="mr-2" size="sm" type="rounded" variant="green" />}
                                 label={{
                                     heading: postStatus.heading,
+                                    description: postStatus.value === 'publish' ? __('Go live immediately after translation completes.', 'translate-words') : __('Save as draft for editorial review before publishing.', 'translate-words'),
                                 }}
                                 reversePosition={true}
                                 value={postStatus.value}
@@ -410,11 +413,11 @@ const TranslationConfig = ({ data, setData }) => {
             </Container.Item>
             <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
             <Container.Item>
-                <Label size='md' className='font-bold flex items-center gap-2'>
+                <div className="lmat-icon-copy"><Label size='md' className='font-bold flex items-center gap-2'>
                     <Link className="flex-shrink-0 size-5 text-icon-secondary" />
                     {__('Slug Translation Settings', 'translate-words')}
                 </Label>
-                <Label variant='help'>{__('Choose how post slugs (URLs) are generated when content is translated.', 'translate-words')}</Label>
+                <Label variant='help'>{__('Choose how post slugs (URLs) are generated when content is translated.', 'translate-words')}</Label></div>
                 <div style={{ marginTop: "20px" }}>
                     <RadioButton.Group className="flex flex-col sm:flex-row gap-4 flex-wrap">
                         {slugTranslationOptions.map((slugOption, index) => (
@@ -422,6 +425,7 @@ const TranslationConfig = ({ data, setData }) => {
                                 badgeItem={<Badge className="mr-2" size="sm" type="rounded" variant="green" />}
                                 label={{
                                     heading: slugOption.heading,
+                                    description: slugOption.value === 'title_translate' ? __('Generate slug from the new title.', 'translate-words') : slugOption.value === 'slug_translate' ? __('Translate the source slug directly.', 'translate-words') : __('Preserve the source URL slug.', 'translate-words'),
                                 }}
                                 reversePosition={true}
                                 value={slugOption.value}
@@ -437,9 +441,10 @@ const TranslationConfig = ({ data, setData }) => {
                 </div>
             </Container.Item>
             <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
+            </div>
             {extraFields.map((field) => (
                 <React.Fragment key={field.key}>
-                    <Container.Item>
+                    <Container.Item className='lmat-card'>
                         {field.render({
                             value: extraValues[field.key],
                             onChange: (value) => setExtraValues(prev => ({ ...prev, [field.key]: value })),
@@ -457,8 +462,9 @@ const TranslationConfig = ({ data, setData }) => {
                     const proUrl = window?.lmat_settings?.pro_license_url || getProFieldUrl(locked.key);
                     return (
                         <React.Fragment key={locked.key}>
-                            <Container.Item>
-                                <Label size='md' className='font-bold flex items-center gap-2'>
+                            <Container.Item className='lmat-card lmat-context-card'>
+                                <div className="lmat-icon-copy"><Label size='md' className='font-bold flex items-center gap-2'>
+                                    <Brain className="flex-shrink-0 size-5 text-icon-secondary" />
                                     {locked.title}
                                     <a href={proUrl} target='_blank' rel='noopener noreferrer' className='no-underline'>
                                         <Badge label={__('Pro', 'translate-words')} size="xs" variant="blue" />
@@ -467,7 +473,7 @@ const TranslationConfig = ({ data, setData }) => {
                                 <Label variant='help'>
                                     {locked.description}{' '}
                                     <ProUpgradeLink href={proUrl} />
-                                </Label>
+                                </Label></div>
                                 <div style={{ marginTop: "20px" }}>
                                     <textarea
                                         aria-label={sprintf(
@@ -486,7 +492,7 @@ const TranslationConfig = ({ data, setData }) => {
                         </React.Fragment>
                     );
                 })}
-            <Container className='flex items-center justify-end'>
+            <Container className='lmat-secondary-save flex items-center justify-end'>
                 <Container.Item className='flex gap-6'>
                     <Button
                         disabled={handleButtonDisabled || isSaving}

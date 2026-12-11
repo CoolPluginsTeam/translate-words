@@ -96,10 +96,10 @@ if ( ! class_exists( 'Linguator\Settings\Header\Header' ) ) {
 			}
 
 		$tabs = array(
-			'general'     => array( 'title' => __( 'General Settings', 'translate-words' ) ),
-			'lang'   => array( 'title' => __( 'Manage Languages', 'translate-words' ), 'redirect' => true, 'redirect_url' => 'lmat' ),
+			'general'     => array( 'title' => __( 'General', 'translate-words' ) ),
+			'lang'   => array( 'title' => __( 'Languages', 'translate-words' ), 'redirect' => true, 'redirect_url' => 'lmat' ),
 			'translation' => array( 'title' => __( 'AI Translation', 'translate-words' ) ),
-			'switcher'    => array( 'title' => __( 'Language Switcher', 'translate-words' ) ),
+			'switcher'    => array( 'title' => __( 'Switcher', 'translate-words' ) ),
 			'supported-blocks' => array( 'title' => __( 'Supported Blocks', 'translate-words' ), 'redirect' => true, 'redirect_url' => 'lmat_settings&tab=supported-blocks' ),
 			'custom-fields' => array( 'title' => __( 'Custom Fields', 'translate-words' ), 'redirect' => true, 'redirect_url' => 'lmat_settings&tab=custom-fields' ),
 		);
@@ -107,7 +107,7 @@ if ( ! class_exists( 'Linguator\Settings\Header\Header' ) ) {
 		// Only show Advanced Settings tab if migration hasn't been completed AND Polylang data exists
 		$migration_completed = get_option( 'lmat_migration_completed', false );
 		if ( ! $migration_completed && $this->has_migration_source_data() ) {
-			$tabs['advanced-settings'] = array( 'title' => __( 'Advanced Settings', 'translate-words' ) );
+			$tabs['advanced-settings'] = array( 'title' => __( 'Advanced', 'translate-words' ) );
 		}
 
        
@@ -187,12 +187,16 @@ if ( ! class_exists( 'Linguator\Settings\Header\Header' ) ) {
 					}
 				})();
 			</script>';
+			// Keep WordPress notices outside the settings title and action row.
+			echo '<hr class="wp-header-end lmat-header-end" />';
 		}
 
 		/**
 		 * @return void
 		 */
 		public function header_assets() {
+			wp_enqueue_script( 'lmat-settings-ui', plugins_url( 'admin/assets/js/settings-ui.js', LINGUATOR_ROOT_FILE ), array(), LINGUATOR_VERSION . '.' . md5_file( dirname( LINGUATOR_ROOT_FILE ) . '/admin/assets/js/settings-ui.js' ), true );
+			wp_enqueue_style( 'lmat-settings-ui', plugins_url( 'admin/assets/css/settings-ui.css', LINGUATOR_ROOT_FILE ), array( 'lmat-settings-header' ), LINGUATOR_VERSION . '.' . md5_file( dirname( LINGUATOR_ROOT_FILE ) . '/admin/assets/css/settings-ui.css' ) );
 			wp_enqueue_style( 'lmat-settings-header', plugins_url( 'admin/assets/css/settings-header.css', LINGUATOR_ROOT_FILE ), array(), LINGUATOR_VERSION );
 		}
 	}

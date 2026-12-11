@@ -1,3 +1,4 @@
+import { SettingsHeadingContext } from './settings-heading';
 //This page is the main ruter from where which tab->Components is mapped
 import React from 'react'
 import General from './general'
@@ -21,6 +22,8 @@ const ComponentSelector = ({currentPage,data, setData})=>{
 
 
 const MainComponent = ({ currentPage }) => {
+  const [headingHost, setHeadingHost] = React.useState(null)
+  const refreshed = ['general', 'translation', 'switcher', 'advanced-settings'].includes(currentPage)
   const [data, setData] = React.useState({}) //General Settings data
   const [loading, setLoading] = React.useState(true) //Loading state tracker
   React.useEffect(() => {
@@ -49,8 +52,11 @@ const MainComponent = ({ currentPage }) => {
   return (
     <>
     {isServerTab && <ServerElement id="lmat-settings-server-notices" className='px-8' />}
-    <div className='lg:flex gap-8 px-8 mt-8'>
-      <div className='w-full lg:w-[75%]'>
+    <SettingsHeadingContext.Provider value={refreshed ? headingHost : null}>
+    <div className={refreshed ? 'lmat-ui-refresh' : ''}>
+    {refreshed && <div ref={setHeadingHost} className='lmat-heading-host' />}
+    <div className={refreshed ? 'lmat-settings-layout' : 'lg:flex gap-8 px-8 mt-8'}>
+      <div className={refreshed ? 'lmat-settings-main' : 'w-full lg:w-[75%]'}>
         {
           isServerTab ? <ServerElement id="lmat-settings-server-content" /> :
           loading ?
@@ -69,10 +75,12 @@ const MainComponent = ({ currentPage }) => {
         }
 
       </div>
-      <div className='w-full lg:w-[25%] mt-8 lg:mt-0'>
+      <div className={refreshed ? 'lmat-settings-sidebar' : 'w-full lg:w-[25%] mt-8 lg:mt-0'}>
         <Sidebar />
       </div>
     </div>
+    </div>
+    </SettingsHeadingContext.Provider>
     </>
   )
 }

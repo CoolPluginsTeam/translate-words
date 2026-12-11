@@ -96,6 +96,9 @@ class Linguator_Table_String extends WP_List_Table {
 	 * @return string
 	 */
 	public function column_default( $item, $column_name ) {
+		if ( 'context' === $column_name ) {
+			return '<span class="lmat-string-group">' . esc_html( $item[ $column_name ] ) . '</span>';
+		}
 		return $item[ $column_name ];
 	}
 
@@ -149,8 +152,8 @@ class Linguator_Table_String extends WP_List_Table {
 		if ( isset( $item['translations'] ) && is_array( $item['translations'] ) ) {
 			foreach ( $item['translations'] as $key => $translation ) {
 				$input_type = $item['multiline'] ?
-				'<textarea name="translation[%1$s][%2$s]" id="%1$s-%2$s" %5$s>%4$s</textarea>' :
-				'<input type="text" name="translation[%1$s][%2$s]" id="%1$s-%2$s" value="%4$s" %5$s/>';
+					'<textarea name="translation[%1$s][%2$s]" id="%1$s-%2$s" placeholder="%6$s" %5$s>%4$s</textarea>' :
+					'<input type="text" name="translation[%1$s][%2$s]" id="%1$s-%2$s" value="%4$s" placeholder="%6$s" %5$s/>';
 
 				$out .= sprintf(
 					'<div class="translation"><label for="%1$s-%2$s">%3$s</label>' . $input_type . "</div>\n",
@@ -158,7 +161,9 @@ class Linguator_Table_String extends WP_List_Table {
 					esc_attr( isset( $item['row'] ) ? $item['row'] : '' ),
 					esc_html( $languages[ $key ] ),
 					format_to_edit( $translation ), // Don't interpret special chars.
-					$item['disabled'][ $key ]
+					$item['disabled'][ $key ],
+					/* translators: %s: language name. */
+					esc_attr( sprintf( __( 'Enter %s translation...', 'translate-words' ), $languages[ $key ] ) )
 				);
 			}
 		}

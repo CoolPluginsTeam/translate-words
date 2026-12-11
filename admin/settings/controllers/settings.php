@@ -867,10 +867,10 @@ class Linguator_Settings extends Linguator_Admin_Base {
 	public function linguator_notice_objects_with_no_lang() {
 		if ( ! empty( $this->options['default_lang'] ) && $this->model->get_objects_with_no_lang( 1 ) ) {
 			printf(
-				'<div class="error"><p>%s <a href="%s">%s</a></p></div>',
-				esc_html__( 'There are posts, pages, categories or tags without language.', 'translate-words' ),
+				'<div class="error lmat-unassigned-notice"><p><span class="dashicons dashicons-warning" aria-hidden="true"></span><span>%s</span> <a class="button" href="%s">%s</a></p></div>',
+				esc_html__( 'There are posts, pages, categories or tags without a language assigned.', 'translate-words' ),
 				esc_url( wp_nonce_url( '?page=lmat&lmat_action=content-default-lang&noheader=true', 'content-default-lang' ) ),
-				esc_html__( 'You can set them all to the default language.', 'translate-words' )
+				esc_html__( 'Assign Default Language', 'translate-words' )
 			);
 		}
 	}

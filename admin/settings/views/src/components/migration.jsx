@@ -1,10 +1,11 @@
+import SettingsHeading from './settings-heading';
 import React, { useState, useEffect } from 'react'
 import apiFetch from "@wordpress/api-fetch"
 import { Button, Container, Label, Checkbox } from '@bsf/force-ui'
 import { toast } from 'sonner'
 import { getNonce } from '../utils'
 import { __, sprintf } from '@wordpress/i18n'
-import { LoaderPinwheel } from "lucide-react"
+import { LoaderPinwheel, Languages, Globe } from "lucide-react"
 
 const Migration = ({ data, setData }) => {
     const [migrationCompleted, setMigrationCompleted] = useState(data?.lmat_migration_completed || false)
@@ -106,8 +107,11 @@ const Migration = ({ data, setData }) => {
     // If migration is already completed, show message
     if (migrationCompleted) {
         return (
-            <Container className='bg-white p-10 rounded-lg shadow-sm' cols="1" containerType='grid'>
-                <Container.Item>
+            <Container className='lmat-page-panel lmat-migration' cols="1" containerType='grid'>
+                <SettingsHeading description={__('Migrate your existing multilingual plugin data—languages, translations, settings, and strings—without losing content.', 'translate-words')}>
+                    <h1>{__('Migration to Linguator', 'translate-words')}</h1>
+                </SettingsHeading>
+                <Container.Item className='lmat-card'>
                     <div className="flex flex-col items-center justify-center py-12">
                         <div className="mb-4 text-center">
                             <svg className="mx-auto h-12 w-12 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -125,25 +129,27 @@ const Migration = ({ data, setData }) => {
     }
 
     return (
-        <Container className='bg-white p-10 rounded-lg shadow-sm' cols="1" containerType='grid'>
-            <Container.Item>
+        <Container className='lmat-page-panel lmat-migration' cols="1" containerType='grid'>
+            <SettingsHeading description={__('Migrate your existing multilingual plugin data—languages, translations, settings, and strings—without losing content.', 'translate-words')}>
                 <h1 className='font-bold mb-4'>{__('Migration to Linguator', 'translate-words')}</h1>
-                <p className="mb-6 text-gray-600">
-                    {__('Migrate your multilingual plugin data (languages, translations, settings, and strings) to Linguator. This process will preserve all your existing multilingual content.', 'translate-words')}
-                </p>
-            </Container.Item>
+            </SettingsHeading>
 
-            <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
-
-            <Container.Item>
+            <Container.Item className='lmat-card lmat-migration-detect'>
+            <ol className="lmat-migration-steps" aria-label={__('Migration progress', 'translate-words')}>
+                {[
+                    [__('Select & Detect', 'translate-words'), __('Check plugin data', 'translate-words')],
+                    [__('Review Items', 'translate-words'), __('Confirm scope', 'translate-words')],
+                    [__('Run Migration', 'translate-words'), __('Import safely', 'translate-words')],
+                ].map(([label, caption], index) => <li key={label} className={(isMigrating ? 2 : migrationData ? 1 : 0) === index ? 'is-current' : ''} aria-current={(isMigrating ? 2 : migrationData ? 1 : 0) === index ? 'step' : undefined}><span>{index + 1}</span><div>{label}<small>{caption}</small></div></li>)}
+            </ol>
                 <div className="mb-6">
                     <Label size='md' className='font-bold mb-2 text-green-600'>
                         {__('Step 1: Select Plugin and Detect Data', 'translate-words')}
                     </Label>
                     <p className="text-sm text-gray-600 mb-4">
-                        {__('First, select the plugin you want to migrate from and check if data exists on your site.', 'translate-words')}
+                        {__('Choose the multilingual plugin you want to migrate from to scan your database for existing languages and translations.', 'translate-words')}
                     </p>
-                    <div className="flex gap-3 mb-4">
+                    <div className="lmat-migration-choices">
                         <Button
                             onClick={() => detectMigration('polylang')}
                             disabled={isDetecting || isMigrating || (migrationData !== null && selectedPlugin === 'polylang')}
@@ -151,7 +157,7 @@ const Migration = ({ data, setData }) => {
                             size="md"
                             icon={isDetecting && selectedPlugin === 'polylang' ? <LoaderPinwheel className="animate-spin" /> : null}
                         >
-                            {isDetecting && selectedPlugin === 'polylang' ? __('Detecting...', 'translate-words') : __('Detect Polylang', 'translate-words')}
+                            <span className='lmat-migration-choice-icon' aria-hidden='true'><Languages size={22} /></span><span className='lmat-migration-choice-copy'><strong>{isDetecting && selectedPlugin === 'polylang' ? __('Detecting...', 'translate-words') : __('Detect Polylang', 'translate-words')}</strong><span>{__('Scan for Polylang languages, post links, and string translations.', 'translate-words')}</span></span>
                         </Button>
                         <Button
                             onClick={() => detectMigration('wpml')}
@@ -160,7 +166,7 @@ const Migration = ({ data, setData }) => {
                             size="md"
                             icon={isDetecting && selectedPlugin === 'wpml' ? <LoaderPinwheel className="animate-spin" /> : null}
                         >
-                            {isDetecting && selectedPlugin === 'wpml' ? __('Detecting...', 'translate-words') : __('Detect WPML', 'translate-words')}
+                            <span className='lmat-migration-choice-icon' aria-hidden='true'><Globe size={22} /></span><span className='lmat-migration-choice-copy'><strong>{isDetecting && selectedPlugin === 'wpml' ? __('Detecting...', 'translate-words') : __('Detect WPML', 'translate-words')}</strong><span>{__('Scan for WPML icl_translations tables, locales, and settings.', 'translate-words')}</span></span>
                         </Button>
                     </div>
                 </div>

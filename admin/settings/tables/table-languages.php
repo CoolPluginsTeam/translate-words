@@ -116,12 +116,17 @@ class Linguator_Table_Languages extends WP_List_Table {
 	 * @return string
 	 */
 	public function column_name( $item ) {
-		return sprintf(
+		return '<span class="lmat-language-flag">' . $this->column_default( $item, 'flag' ) . '</span>' . sprintf(
 			'<a title="%s" href="%s">%s</a>',
 			esc_attr__( 'Edit this language', 'translate-words' ),
 			esc_url( wp_nonce_url( admin_url( 'admin.php?page=lmat&amp;lmat_action=edit&amp;lang=' . $item->term_id ), 'edit-lang' ) ),
 			esc_html( $item->name )
-		);
+		) . ( $item->is_default ? '<span class="lmat-language-default">&#9733; ' . esc_html__( 'Default', 'translate-words' ) . '</span>' : '' );
+	}
+
+	/** Keeps the existing nonce-protected actions together in the mockup's Actions column. */
+	public function column_actions( $item ) {
+		return '<div class="lmat-language-actions">' . ( $item->is_default ? '' : $this->column_default_lang( $item ) ) . $this->handle_row_actions( $item, 'name', 'name' ) . '</div>';
 	}
 
 	/**
@@ -177,10 +182,9 @@ class Linguator_Table_Languages extends WP_List_Table {
 			'name'         => esc_html__( 'Full name', 'translate-words' ),
 			'locale'       => esc_html__( 'Locale', 'translate-words' ),
 			'slug'         => esc_html__( 'Code', 'translate-words' ),
-			'default_lang' => sprintf( '<span title="%1$s" class="icon-default-lang"><span class="screen-reader-text">%2$s</span></span>', esc_attr__( 'Default language', 'translate-words' ), esc_html__( 'Default language', 'translate-words' ) ),
 			'term_group'   => esc_html__( 'Order', 'translate-words' ),
-			'flag'         => esc_html__( 'Flag', 'translate-words' ),
 			'count'        => esc_html__( 'Posts', 'translate-words' ),
+			'actions'      => esc_html__( 'Actions', 'translate-words' ),
 		);
 	}
 

@@ -116,6 +116,7 @@ export const ChromeAiSetupCard = ({ browserType, chromeEnabled, edgeEnabled }) =
 const ProviderRow = ({
     icon,
     name,
+    description,
     docsUrl,
     enabled,
     onToggle,
@@ -160,8 +161,13 @@ const ProviderRow = ({
         <li className={rowClasses.join(' ')}>
             <div className="lmat-engine-meta">
                 <span className="lmat-engine-logo" aria-hidden="true">{icon}</span>
-                <span className="lmat-engine-name">{name}</span>
-                <span className={`lmat-engine-status ${statusClass}`.trim()}>{statusLabel}</span>
+                <div className="lmat-engine-copy">
+                    <div className="lmat-engine-title">
+                        <span className="lmat-engine-name">{name}</span>
+                        <span className={`lmat-engine-status ${statusClass}`.trim()}>{statusLabel}</span>
+                    </div>
+                    {description && <span className="lmat-engine-description">{description}</span>}
+                </div>
             </div>
 
             {unsupported && unsupportedMessage && (
@@ -176,19 +182,20 @@ const ProviderRow = ({
                     type="radio"
                     name="lmat-default-provider"
                     className="lmat-engine-default-input"
+                    aria-label={sprintf(__('Set %s as default provider', 'translate-words'), name)}
                     checked={isDefault}
                     disabled={defaultDisabled}
                     onChange={onDefault}
                 />
                 <span className="lmat-engine-default-mark" aria-hidden="true"></span>
-                <span className="lmat-engine-default-text">{__('Set as default', 'translate-words')}</span>
-                <span className="lmat-engine-default-active">{__('Default provider', 'translate-words')}</span>
+                <span className="lmat-engine-default-text">{__('Set default', 'translate-words')}</span>
+                <span className="lmat-engine-default-active">{__('Default', 'translate-words')}</span>
             </label>
 
             <div className="lmat-engine-actions">
                 {onTest ? <button type="button" className="lmat-engine-btn" onClick={onTest}>{__('Test Connection', 'translate-words')}</button> : null}
                 {docsUrl ? (
-                    <a className="lmat-engine-docs" href={docsUrl} target="_blank" rel="noopener noreferrer">
+                    <a className="lmat-engine-docs" href={docsUrl} target="_blank" rel="noopener noreferrer" aria-label={sprintf(__('%s documentation (opens in a new tab)', 'translate-words'), name)}>
                         {__('Docs', 'translate-words')}
                     </a>
                 ) : null}
@@ -199,7 +206,7 @@ const ProviderRow = ({
                         </a>
                     )}
                     {actionLabel && !actionHref && (
-                        <button type="button" className="lmat-engine-btn primary" onClick={onAction}>
+                        <button type="button" className="lmat-engine-btn primary" onClick={onAction} aria-label={sprintf(__('%1$s: %2$s', 'translate-words'), actionLabel, name)}>
                             {actionLabel}
                         </button>
                     )}
@@ -335,6 +342,7 @@ const ProviderList = ({
                 <ProviderRow
                     icon={<GoogleIcon className="icon-size" />}
                     name={__('Google Translate', 'translate-words')}
+                    description={__('Fast neural machine translation with broad language coverage.', 'translate-words')}
                     docsUrl={`https://linguator.com/docs/automatic-translation-via-google-translate-widget/${DOCS_UTM}_google`}
                     enabled={Boolean(providers.google.enabled)}
                     onToggle={toggle('google')}
@@ -348,6 +356,7 @@ const ProviderList = ({
                     <ProviderRow
                         icon={<ChromeIcon className="icon-size" />}
                         name={__('Chrome Built-in AI', 'translate-words')}
+                        description={__('On-device browser translation with zero external API calls.', 'translate-words')}
                         docsUrl={`https://linguator.com/docs/automatic-translation-via-chrome-ai/${DOCS_UTM}_chrome`}
                         enabled={chromeEnabled}
                         onToggle={toggle('chrome_local_ai')}
@@ -366,6 +375,7 @@ const ProviderList = ({
                     <ProviderRow
                         icon={<EdgeIcon className="icon-size" />}
                         name={__('Edge Built-in AI', 'translate-words')}
+                        description={__('On-device browser translation with zero external API calls.', 'translate-words')}
                         docsUrl="https://microsoftedge.github.io/Demos/built-in-ai/playgrounds/translator-api/"
                         enabled={edgeEnabled}
                         onToggle={toggle('edge_local_ai')}
@@ -385,6 +395,7 @@ const ProviderList = ({
                     <ProviderRow
                         icon={<GeminiIcon className="icon-size" />}
                         name={__('Google Gemini', 'translate-words')}
+                        description={__('Context-aware AI translation using Gemini models.', 'translate-words')}
                         docsUrl={`https://linguator.com/docs/automatic-translation-via-google-gemini/${DOCS_UTM}_gemini`}
                         enabled={Boolean(providers.gemini.enabled)}
                         onToggle={toggle('gemini')}
@@ -462,7 +473,6 @@ const ProviderList = ({
                 {/* Linguator Pro providers, locked while Pro is not active. They need the WordPress AI Client, like Gemini. */}
                 {geminiAvailable && getLockedProProviders(window?.lmat_settings, externalProviders)
                     .map((pro) => {
-                        const iconUrl = pro.iconUrl;
                         const lockedReason = sprintf(
                             /* translators: %s: translation provider name */
                             __('%s is available in Linguator Pro.', 'translate-words'),
@@ -473,8 +483,9 @@ const ProviderList = ({
                             <ProviderRow
                                 key={`pro-${pro.key}`}
                                 locked
-                                icon={iconUrl ? <img src={iconUrl} alt="" className="icon-size" /> : null}
+                                icon={pro.iconUrl ? <img src={pro.iconUrl} alt="" className="icon-size" /> : null}
                                 name={pro.label}
+                                description={pro.description}
                                 docsUrl={pro.docsUrl || ''}
                                 enabled={false}
                                 onToggle={() => {}}
@@ -485,7 +496,6 @@ const ProviderList = ({
                                 defaultDisabledReason={lockedReason}
                                 actionLabel={getProProviderActionLabel()}
                                 actionHref={getProProviderUrl(pro.key, 'settings')}
-                                extra={<p className="lmat-engine-pro-msg">{pro.description}</p>}
                             />
                         );
                     })}
