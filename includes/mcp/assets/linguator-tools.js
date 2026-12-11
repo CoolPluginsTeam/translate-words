@@ -848,8 +848,17 @@
 		resetSteps();
 
 		api( 'credentials?client=' + encodeURIComponent( id ) ).then( function ( body ) {
-			if ( body.exists && body.data && id === selectedClient() ) {
-				show( id, body.data );
+			if ( ! body.exists || id !== selectedClient() ) {
+				return;
+			}
+
+			/* A token was already generated for this app: keep its steps done after reload. */
+			markStep( stepPrompt, true );
+
+			if ( body.connected ) {
+				setConnected( id );
+			} else if ( body.uuid ) {
+				waitForConnection( id, body.uuid );
 			}
 		} ).catch( function () {} );
 	}

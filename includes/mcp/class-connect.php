@@ -52,8 +52,14 @@ final class LMAT_MCP_Connect {
    return self::reply( array( 'revoked' => true ) );
   }
   if ( 'GET' === $request->get_method() ) {
-   // Secrets cannot be recovered. Generate a replacement to reconnect.
-   return self::reply( array( 'exists' => isset( $saved[ $client ] ) ) );
+   // Secrets cannot be recovered. Return only the saved connection state.
+   $item = isset( $saved[ $client ] ) && is_array( $saved[ $client ] ) ? $saved[ $client ] : null;
+   if ( ! $item || empty( $item['uuid'] ) ) { return self::reply( array( 'exists' => false ) ); }
+   return self::reply( array(
+    'exists' => true,
+    'connected' => ! empty( $item['last_used'] ),
+    'uuid' => (string) $item['uuid'],
+   ) );
   }
   if ( ! LMAT_MCP_Security::secure_transport() || ! LMAT_MCP_Module::packs() ) {
    return new WP_Error( 'mcp_unavailable', 'Enable Linguator translation tools and use HTTPS before creating a connection.', array( 'status' => 403 ) );

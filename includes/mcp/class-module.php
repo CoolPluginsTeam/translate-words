@@ -87,6 +87,10 @@ final class LMAT_MCP_Module {
     // A foreign/legacy registration with the same name must never enter this server.
     if ( function_exists( 'wp_has_ability' ) && wp_has_ability( $name ) ) { continue; }
     $args = $ability->get_args();
+    // Reject unknown top-level input keys instead of silently ignoring them.
+    if ( isset( $args['input_schema']['type'] ) && 'object' === $args['input_schema']['type'] && ! array_key_exists( 'additionalProperties', $args['input_schema'] ) ) {
+     $args['input_schema']['additionalProperties'] = false;
+    }
     $permission = $args['permission_callback'];
     $args['permission_callback'] = static function ( $input = array() ) use ( $name, $permission ) {
      if ( ! LMAT_MCP_Security::can_execute( $name ) ) { return false; }
