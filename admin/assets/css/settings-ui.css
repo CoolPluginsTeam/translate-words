@@ -44,7 +44,7 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(.lmat-ui-legacy) #wpbody { backgrou
 #lmat-settings .lmat-ui-refresh .lmat-content-card { display:flex; flex-direction:column; gap:0; }
 #lmat-settings .lmat-ui-refresh .lmat-content-card > div { gap:12px; }
 #lmat-settings .lmat-ui-refresh .lmat-field-caption { font-size:11px; margin:0 0 8px; }
-#lmat-settings .lmat-ui-refresh .lmat-url-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; padding-top:16px; border-top:1px solid #e5e7eb; }
+#lmat-settings .lmat-ui-refresh .lmat-url-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; border-top:1px solid #e5e7eb; }
 #lmat-settings .lmat-ui-refresh .lmat-url-columns > div { min-width:0; }
 #lmat-settings .lmat-ui-refresh .lmat-url-columns [role=radiogroup] { gap:9px; }
 #lmat-settings .lmat-ui-refresh .lmat-url-columns .break-all { word-break:normal; }
@@ -69,8 +69,7 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(.lmat-ui-legacy) #wpbody { backgrou
 #lmat-settings .lmat-ui-refresh label.inline-flex:has(input[type=radio]) p { margin:0; font-size:11px; line-height:1.5; overflow-wrap:anywhere; }
 #lmat-settings .lmat-ui-refresh label.inline-flex:has(input[type=radio]) p:first-child { color:#20232f; font-weight:600; }
 #lmat-settings .lmat-ui-refresh .lmat-url-columns label.inline-flex p + p { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:10px; margin-top:3px; }
-#lmat-settings .lmat-ui-refresh .lmat-url-columns > div > .inline-flex:has(input[type=checkbox]) { display:flex; border:1px solid var(--lmat-border); border-radius:7px; padding:10px; margin-bottom:9px; }
-#lmat-settings .lmat-ui-refresh .lmat-url-columns > div > .inline-flex:has(input[type=checkbox]) { justify-content:flex-start; }
+#lmat-settings .lmat-ui-refresh .lmat-url-columns > div > .inline-flex:has(input[type=checkbox]) { display:flex; border:1px solid var(--lmat-border); border-radius:7px; padding:10px; margin-bottom:9px; justify-content:flex-start; }
 #lmat-settings .lmat-ui-refresh .lmat-url-columns > div > .inline-flex label { font-size:11px; }
 #lmat-settings .lmat-ui-refresh .lmat-check-grid > .inline-flex { justify-content:flex-start; align-items:center; border:1px solid #e5e7eb; border-radius:7px; padding:8px 10px; background:#f9fafb; min-width:0; }
 #lmat-settings .lmat-ui-refresh .lmat-check-grid label, #lmat-settings .lmat-ui-refresh .lmat-sync-grid label { font-size:11px; font-weight:400; overflow-wrap:anywhere; }
@@ -88,19 +87,19 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(.lmat-ui-legacy) #wpbody { backgrou
 #lmat-settings .lmat-ui-refresh .lmat-widget-option p { margin:4px 0 0; }
 .lmat-active-badge { background:#c9ead3; color:#239d23; border-radius:20px; font-size:11px; padding:2px 8px; font-weight:600; }
 #lmat-settings .lmat-ui-refresh .lmat-sidebar-stack { gap:22px; }
-#lmat-settings .lmat-ui-refresh .lmat-status-card h2 { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:18px; }
+#lmat-settings .lmat-ui-refresh .lmat-status-card h2 { display:flex; justify-content:space-between; align-items:center; gap:8px; }
 #lmat-settings .lmat-ui-refresh .lmat-status-card h2 svg { color:#30b230; }
-#lmat-settings .lmat-ui-refresh .lmat-stat-total { background:#f3f4f6; padding:18px 16px; border-radius:8px; margin-bottom:16px; }
-#lmat-settings .lmat-ui-refresh .lmat-stat-total h1 { font-size:32px; color:#20232f; line-height:1.2; }
+#lmat-settings .lmat-ui-refresh .lmat-stat-total { background:#f3f4f6; border-radius:8px; margin-bottom:16px; }
+#lmat-settings .lmat-ui-refresh .lmat-stat-total h1 { color:#20232f; line-height:1.2; }
 #lmat-settings .lmat-ui-refresh .lmat-stat-total p { margin:6px 0 0; font-size:11px; }
 #lmat-settings .lmat-ui-refresh .lmat-status-card > hr { display:none; }
 #lmat-settings .lmat-ui-refresh .lmat-status-card h4 { font-size:11px; font-weight:400; color:#555b70; }
-#lmat-settings .lmat-ui-refresh .lmat-status-card .flex.justify-between { padding:4px 0; gap:12px; }
+#lmat-settings .lmat-ui-refresh .lmat-status-card .flex.justify-between { gap:12px; }
 #lmat-settings .lmat-ui-refresh .lmat-status-card .flex.justify-between p { margin:0; color:#20232f; }
 #lmat-settings .lmat-ui-refresh .lmat-status-card .rounded-md { background:#f3f4f6; font-size:10px; border-radius:20px; padding:2px 9px; }
 #lmat-settings .lmat-ui-refresh .lmat-addon-card h2 { display:flex; justify-content:space-between; gap:10px; }
 #lmat-settings .lmat-ui-refresh .lmat-addon-card h2 svg { flex-shrink:0; color:#30b230; }
-#lmat-settings .lmat-ui-refresh .lmat-addon-card h4 { white-space:normal !important; font-size:11px; font-weight:400; margin:6px 0 14px; color:#555b70; }
+#lmat-settings .lmat-ui-refresh .lmat-addon-card h4 { white-space:normal !important; font-size:11px; font-weight:400; color:#555b70; }
 #lmat-settings .lmat-ui-refresh .lmat-addon-card hr { display:none; }
 #lmat-settings .lmat-ui-refresh .lmat-addon-card img { display:block; position:absolute; top:24px; inset-inline-end:24px; width:40px !important; height:40px !important; object-fit:contain; }
 #lmat-settings .lmat-ui-refresh .lmat-addon-card button { width:100%; background:#30b230; border-color:#30b230; border-radius:6px; min-height:34px; }
@@ -108,12 +107,11 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(.lmat-ui-legacy) #wpbody { backgrou
 .lmat-review-stars { color:#a43b07; letter-spacing:3px; }
 #lmat-settings .lmat-ui-refresh .lmat-review-card a { color:#30b230; font-size:12px; }
 #lmat-settings .lmat-ui-refresh textarea { max-width:100%; resize:vertical; }
-#lmat-settings .lmat-ui-refresh .lmat-engines { --lmat-engine-primary:#30b230; --lmat-engine-primary-dark:#239d23; --lmat-engine-primary-light:#efffef; --lmat-engine-border:#ddd; margin-top:18px; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-note { background:#f9fafb; border-color:#d7dcff; padding:10px 12px; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-note p { font-size:11px; color:#555b70; margin:0; }
-#lmat-settings .lmat-ui-refresh .lmat-engine-meta { gap:8px; flex-wrap:wrap; }
-#lmat-settings .lmat-ui-refresh .lmat-engine-description { flex-basis:100%; padding-inline-start:40px; margin-top:-7px; color:#555b70; font-size:11px; line-height:1.5; }
-#lmat-settings .lmat-ui-refresh .lmat-engine-name { flex:0 1 auto; font-size:12px; white-space:normal; }
+#lmat-settings .lmat-ui-refresh .lmat-engine-meta { flex-wrap:wrap; }
+#lmat-settings .lmat-ui-refresh .lmat-engine-description { flex-basis:100%; padding-inline-start:40px; margin-top:-7px; color:#555b70; line-height:1.5; }
+#lmat-settings .lmat-ui-refresh .lmat-engine-name { flex:0 1 auto; white-space:normal; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-status { margin-left:0; padding:2px 7px; font-size:10px; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-logo { background:#f9fafb; border:1px solid #e5e7eb; border-radius:7px; width:32px; height:32px; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-logo svg, #lmat-settings .lmat-ui-refresh .lmat-engine-logo img { width:18px; height:18px; }
@@ -122,11 +120,10 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(.lmat-ui-legacy) #wpbody { backgrou
 #lmat-settings .lmat-ui-refresh .lmat-engine-row.is-locked .lmat-engine-default, #lmat-settings .lmat-ui-refresh .lmat-engine-row.is-locked .lmat-provider-switch { display:none; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-actions { gap:10px; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-extra { min-width:0; }
-#lmat-settings .lmat-ui-refresh .lmat-engine-pro-msg { font-size:11px; }
 @container lmat-engines (min-width: 560px) {
  #lmat-settings .lmat-ui-refresh li.lmat-engine-row { grid-template-columns:minmax(0,1fr) auto auto; grid-template-areas:"meta default actions"; }
 }
-#lmat-settings .lmat-ui-refresh .lmat-migration-steps { list-style:none; padding:22px; margin:0; display:flex; gap:24px; border:1px solid var(--lmat-border); border-radius:12px; background:#fff; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-steps { margin:0; display:flex; gap:24px; border:1px solid var(--lmat-border); background:#fff; }
 #lmat-settings .lmat-ui-refresh .lmat-migration-steps li { flex:1; display:flex; align-items:center; gap:10px; margin:0; }
 #lmat-settings .lmat-ui-refresh .lmat-migration-steps li > span { border-radius:50%; background:#eae9f5; width:32px; height:32px; display:grid; place-items:center; flex-shrink:0; }
 #lmat-settings .lmat-ui-refresh .lmat-migration-steps .is-current { color:#30b230; }
@@ -135,7 +132,7 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(.lmat-ui-legacy) #wpbody { backgrou
 #lmat-settings .lmat-ui-refresh .lmat-migration-choices button { min-height:92px; border:1px solid var(--lmat-border); border-radius:10px; background:#fff; color:#20232f; }
 #lmat-settings .lmat-ui-refresh .lmat-migration .lmat-page-heading-row > p { flex-basis:100%; }
 #lmat-settings .lmat-ui-refresh .lmat-migration-steps + .lmat-card { margin-top:-21px; border-top:0; border-radius:0 0 12px 12px; }
-#lmat-settings .lmat-ui-refresh .lmat-migration-steps { border-radius:12px 12px 0 0; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-steps { list-style:none; padding:22px; border-radius:12px 12px 0 0; }
 /* PHP-rendered language and string forms retain their original fields, names and actions. */
 .lmat-ui-legacy { padding:28px; }
 .lmat-ui-legacy #main-col-container { display:grid; grid-template-columns:minmax(280px,1fr) minmax(0,2fr); gap:24px; padding:0; align-items:start; }
@@ -183,8 +180,7 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(.lmat-ui-legacy) #wpbody { backgrou
 .lmat-ui-legacy .lmat-strings-table-card .tablenav.top .tablenav-pages { margin:0; }
 .lmat-ui-legacy .lmat-language-table-card { position:relative; }
 .lmat-ui-legacy .lmat-language-table-card .tablenav.top:not(:has(.pagination-links)) { position:absolute; right:6px; top:6px; }
-.lmat-ui-legacy .lmat-strings-table-card .search-box { margin:12px 16px; display:flex; gap:8px; align-items:center; }
-.lmat-ui-legacy .lmat-strings-table-card .search-box { width:auto; max-width:calc(100% - 32px); }
+.lmat-ui-legacy .lmat-strings-table-card .search-box { margin:12px 16px; display:flex; gap:8px; align-items:center; width:auto; max-width:calc(100% - 32px); }
 .lmat-ui-legacy .lmat-strings-table-card .column-string { width:17%; }
 .lmat-ui-legacy .lmat-strings-table-card .column-name { width:13%; }
 .lmat-ui-legacy .lmat-strings-table-card .column-context { width:12%; }
@@ -194,7 +190,6 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(.lmat-ui-legacy) #wpbody { backgrou
 .lmat-ui-legacy .translation label, .lmat-ui-legacy .translation input, .lmat-ui-legacy .translation textarea { width:100%; float:none; margin:0; }
 .lmat-ui-legacy .translation label { font-size:11px; }
 .lmat-ui-legacy .translation textarea { min-height:36px; height:36px; resize:vertical; }
-.lmat-ui-legacy .lmat-clean-strings { margin-top:20px; }
 .lmat-ui-legacy .lmat-clean-strings label { font-weight:600; }
 .lmat-ui-legacy .lmat-clean-strings p { margin:5px 0 0 24px; color:#555b70; font-size:12px; }
 /* Respond to the available content width, including the WordPress admin sidebar. */
@@ -236,10 +231,8 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(.lmat-ui-legacy) #wpbody { backgrou
  .lmat-ui-legacy #col-left { grid-row:1; }
 }
 @media (max-width:600px) {
- .lmat-ui-legacy .lmat-strings-table-card .search-box { position:static; }
  .lmat-ui-legacy .lmat-strings-table-card .tablenav.top { padding:12px 16px; flex-wrap:wrap; }
  .lmat-ui-legacy .tablenav .actions { display:block; }
- .lmat-ui-legacy .lmat-strings-table-card .search-box input[type=search] { flex:1 1 100%; min-width:0; }
  #lmat-settings .lmat-ui-refresh .lmat-translation-defaults .flex:has(> label.inline-flex), #lmat-settings .lmat-ui-refresh .lmat-translation-defaults > div:nth-of-type(2) .flex:has(> label.inline-flex) { grid-template-columns:1fr; }
  #lmat-settings .lmat-ui-refresh, .lmat-ui-legacy { padding:20px 14px; }
  #lmat-settings .lmat-ui-refresh .lmat-page-heading h1, .lmat-ui-legacy .lmat-page-heading h1 { font-size:24px; }
@@ -249,8 +242,9 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(.lmat-ui-legacy) #wpbody { backgrou
  #lmat-settings .lmat-ui-refresh .lmat-widget-option .switcher { padding:14px; }
  #lmat-settings .lmat-ui-refresh .lmat-migration-steps { gap:12px; padding:16px; flex-direction:column; }
  #lmat-settings .lmat-ui-refresh .lmat-migration-choices { grid-template-columns:1fr; }
- .lmat-ui-legacy .lmat-strings-table-card .search-box { float:none; flex-wrap:wrap; }
- .lmat-ui-legacy .lmat-strings-table-card .search-box input[type=search] { width:100%; }
+ #lmat-settings .lmat-ui-refresh .lmat-migration-options { grid-template-columns:1fr; }
+ .lmat-ui-legacy .lmat-strings-table-card .search-box { position:static; float:none; flex-wrap:wrap; }
+ .lmat-ui-legacy .lmat-strings-table-card .search-box input[type=search] { flex:1 1 100%; min-width:0; width:100%; }
  .lmat-ui-legacy .wp-list-table td { padding:12px 10px; }
  .lmat-ui-legacy .wp-list-table .column-primary { width:auto; }
  .lmat-ui-legacy .wp-list-table .is-expanded td { padding-inline-start:35%; }
@@ -325,12 +319,12 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(.lmat-ui-legacy) #wpbody { backgrou
 #lmat-settings .lmat-ui-refresh .lmat-content-card p, #lmat-settings .lmat-ui-refresh .lmat-toggles-card .switcher p {font-size:11px; }
 #lmat-settings .lmat-ui-refresh .lmat-widget-card > .flex.flex-col { padding-top:20px; border-top:1px solid #e5e7eb; }
 #lmat-settings .lmat-ui-refresh .lmat-widget-copy { position:relative; padding-left:50px; }
-#lmat-settings .lmat-ui-refresh .lmat-widget-icon { position:absolute; left:0; top:0; display:grid; place-items:center; width:36px; height:36px; background:#f3f4f6; border:1px solid #ddd; border-radius:8px; color:#454b61; }
+#lmat-settings .lmat-ui-refresh .lmat-widget-icon { position:absolute; left:0; display:grid; place-items:center; width:36px; height:36px; background:#f3f4f6; border:1px solid #ddd; border-radius:8px; color:#454b61; }
 #lmat-settings .lmat-ui-refresh .is-selected .lmat-widget-icon { background:white; color:#30b230; }
-#lmat-settings .lmat-ui-refresh .lmat-stat-total { padding:18px 16px; margin:0 0 14px; }
+#lmat-settings .lmat-ui-refresh .lmat-stat-total { margin:0 0 14px; }
 #lmat-settings .lmat-ui-refresh .lmat-stat-providers { display:flex; flex-direction:row; justify-content:space-between; align-items:flex-start; border-top:1px solid #e5e7eb; margin-top:5px; padding-top:10px; gap:12px; }
 #lmat-settings .lmat-ui-refresh .lmat-stat-providers > :last-child { justify-content:flex-end; }
-#lmat-settings .lmat-ui-refresh .lmat-addon-card h2 > svg { box-sizing:content-box; padding:9px; background:#e8f2ed; border-radius:8px; }
+#lmat-settings .lmat-ui-refresh .lmat-addon-card h2 > svg { padding:9px; background:#e8f2ed; border-radius:8px; }
 #lmat-settings .lmat-ui-refresh .lmat-engines { display:flex; flex-direction:column; }
 #lmat-settings .lmat-ui-refresh .lmat-chrome-ai-setup, #lmat-settings .lmat-ui-refresh .lmat-external-setup-card { order:3; margin-top:18px; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-note { order:0; }
@@ -339,7 +333,7 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(.lmat-ui-legacy) #wpbody { backgrou
 #wpbody .lmat-admin-notices > .lmat-moved-notice { border-radius:10px; box-shadow:none; border-width:1px; padding:14px 16px; }
 #wpbody .lmat-admin-notices > .lmat-unassigned-notice { background:#ffdad7; border:1px solid #ffc2bd; color:#b00000; }
 #wpbody .lmat-unassigned-notice p { display:flex; align-items:center; gap:12px; margin:0; font-size:12px; }
-#wpbody .lmat-unassigned-notice .button { margin-inline-start:auto; flex-shrink:0; color:#fff; background:#d60000; border:1px solid #d60000; border-radius:7px; font-size:12px; padding:2px 12px; }
+#wpbody .lmat-unassigned-notice .button { margin-inline-start:auto; flex-shrink:0; color:#fff; background:#d60000; border:1px solid #d60000; border-radius:7px; font-size:12px; }
 #wpbody .cpfm-rv.lmat-moved-notice { padding:18px; border:1px solid #ddd; border-radius:12px; background:#fff; margin:0; box-shadow:none; font-family:inherit; }
 #wpbody .cpfm-rv .button { border-radius:6px; background:#30b230; border-color:#30b230; color:#fff; }
 #wpbody .cpfm-rv .cpfm-rv__line { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:12px; }
@@ -350,9 +344,9 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(.lmat-ui-legacy) #wpbody { backgrou
 .lmat-screen-options-slot #screen-options-link-wrap { float:none; border:1px solid #ddd; border-top:0; border-radius:0 0 7px 7px; box-shadow:none; height:auto; }
 .lmat-screen-options-slot #screen-options-link-wrap button { height:34px; padding:0 14px; margin:0; }
 .lmat-languages-page #main-col-container { grid-template-columns:minmax(280px,1fr) minmax(0,2.06fr); gap:22px; }
-.lmat-languages-page .lmat-language-table-card .tablenav.top:has(.one-page) { position:absolute; top:12px; left:205px; right:auto; min-height:0; padding:0; }
+.lmat-languages-page .lmat-language-table-card .tablenav.top:has(.one-page) { position:absolute; min-height:0; padding:0; }
 .lmat-languages-page .lmat-language-table-card .tablenav.bottom:has(.one-page), .lmat-languages-page .lmat-language-table-card .metabox-holder { display:none; }
-.lmat-languages-page .wp-list-table tbody tr > * { border-bottom:1px solid #e5e7eb; padding:18px 16px; background:white; vertical-align:middle; }
+.lmat-languages-page .wp-list-table tbody tr > * { border-bottom:1px solid #e5e7eb; background:white; vertical-align:middle; }
 .lmat-languages-page .wp-list-table tbody tr:last-child > * { border-bottom:0; }
 .lmat-languages-page .wp-list-table th { font-weight:400; }
 .lmat-languages-page .wp-list-table .column-name > a { color:#30b230; font-weight:600; }
@@ -378,7 +372,7 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(.lmat-ui-legacy) #wpbody { backgrou
 .lmat-languages-page .lmat-language-default { display:inline-block; font-size:10px; color:#30b230; background:#e8f2ed; padding:2px 7px; border-radius:12px; margin-left:8px; }
 .lmat-languages-page .lmat-language-actions { display:flex; align-items:center; justify-content:flex-end; gap:10px; }
 .lmat-languages-page .lmat-language-actions .row-actions { display:flex; gap:10px; padding:0; font-size:0; }
-.lmat-languages-page .lmat-language-actions .row-actions a { font-size:0; color:#454b61; display:inline-flex; width:18px; height:20px; align-items:center; justify-content:center; }
+.lmat-languages-page .lmat-language-actions .row-actions a { font-size:0; color:#454b61; display:inline-flex; align-items:center; justify-content:center; }
 .lmat-languages-page .lmat-language-actions .row-actions a::before { font:16px dashicons; }
 .lmat-languages-page .lmat-language-actions .edit a::before { content:'\f464'; }
 .lmat-languages-page .lmat-language-actions .delete a::before { content:'\f182'; }
@@ -391,7 +385,7 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(.lmat-ui-legacy) #wpbody { backgrou
  .lmat-languages-page .lmat-language-actions { justify-content:flex-start; }
 }
 .lmat-languages-page .lmat-language-toolbar { display:flex; align-items:center; justify-content:space-between; padding:16px; gap:12px; border-bottom:1px solid #e5e7eb; }
-.lmat-languages-page .lmat-language-toolbar .lmat-table-title { border:0; padding:0; padding-inline-end:65px; font-size:14px; }
+.lmat-languages-page .lmat-language-toolbar .lmat-table-title { border:0; padding:0; font-size:14px; }
 .lmat-languages-page .lmat-language-search { display:flex; align-items:center; gap:6px; width:220px; max-width:40%; border:1px solid #d1d5db; border-radius:7px; padding:0 10px; background:#f9fafb; }
 .lmat-languages-page .lmat-language-search .dashicons { font-size:15px; width:15px; height:15px; color:#767d94; }
 .lmat-languages-page .lmat-language-search input { width:100%; min-width:0; border:0; background:transparent; min-height:30px; padding:0; }
@@ -403,18 +397,22 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(.lmat-ui-legacy) #wpbody { backgrou
  .lmat-languages-page .lmat-language-search { width:100%; max-width:100%; }
  .lmat-languages-page .lmat-language-table-card .tablenav.top:has(.one-page) { top:15px; }
 }
-#lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid > .lmat-check-grid { margin-left:0; }
 #lmat-settings .lmat-ui-refresh .lmat-content-card .flex.justify-end > label { font-size:11px; }
 #lmat-settings .lmat-ui-refresh .lmat-url-card input[type=checkbox] { border-radius:50%; }
 #lmat-settings .lmat-ui-refresh .lmat-url-card input[type=checkbox]:checked { background:#30b230; border-color:#30b230; }
 #lmat-settings .lmat-ui-refresh .lmat-url-card .inline-flex:has(> input[type=checkbox]:checked) { background:#efffef; border-color:#30b230; }
-#lmat-settings .lmat-ui-refresh .lmat-migration-choices button { display:flex; align-items:flex-start; text-align:left; padding:18px; gap:14px; }
-#lmat-settings .lmat-ui-refresh .lmat-migration-choice-icon { display:grid; place-items:center; flex-shrink:0; width:40px; height:40px; border-radius:8px; color:#30b230; background:#f3f4f6; }
-#lmat-settings .lmat-ui-refresh .lmat-migration-choice-copy { display:flex; flex-direction:column; gap:5px; }
-#lmat-settings .lmat-ui-refresh .lmat-migration-choice-copy > span { font-size:12px; font-weight:400; line-height:1.5; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-choices button.lmat-migration-choice { display:flex; align-items:flex-start; gap:12px; min-height:0; width:100%; margin:0; padding:16px; text-align:left; font:inherit; cursor:pointer; transition:border-color .15s, background-color .15s; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-choices button.lmat-migration-choice:hover:not(:disabled) { border-color:#30b230; background:#f6fbf6; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-choices button.lmat-migration-choice:focus-visible { outline:2px solid #30b230; outline-offset:2px; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-choices button.lmat-migration-choice:disabled { cursor:default; opacity:.6; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-choices button.lmat-migration-choice.is-detecting { opacity:1; border-color:#30b230; background:#f6fbf6; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-choice-icon { display:grid; place-items:center; flex-shrink:0; width:36px; height:36px; border-radius:8px; color:#30b230; background:#f3f4f6; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-choice-copy { display:flex; flex-direction:column; gap:4px; min-width:0; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-choice-copy > strong { font-size:13px; font-weight:600; line-height:1.4; color:#20232f; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-choice-copy > span { font-size:12px; font-weight:400; line-height:1.5; color:#555b70; }
 #wpbody .lmat-unassigned-notice p, #wpbody .lmat-unassigned-notice .dashicons { color:#b00000; }
 #wpbody .lmat-ui-legacy > .cpfm-rv.lmat-moved-notice { margin-top:24px; }
-#lmat-settings .lmat-ui-refresh .lmat-engine-description { grid-column:1 / -1; min-width:0; }
+#lmat-settings .lmat-ui-refresh .lmat-engine-description { min-width:0; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-meta { min-width:0; display:grid; grid-template-areas:none; grid-template-columns:32px minmax(0,1fr); gap:10px; align-items:center; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-meta .lmat-engine-logo { grid-area:auto; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-copy { min-width:0; }
@@ -425,7 +423,6 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(.lmat-ui-legacy) #wpbody { backgrou
 #lmat-settings .lmat-ui-refresh .lmat-engine-copy .lmat-engine-description { display:block; margin:3px 0 0; padding:0; font-size:11px; line-height:1.45; }
 #lmat-settings .lmat-ui-refresh li.lmat-engine-row { padding:14px; gap:10px; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-action-slot:empty { display:none; }
-#lmat-settings .lmat-ui-refresh .lmat-engine-actions { column-gap:8px; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-default { gap:5px; width:auto; justify-self:end; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-default-mark { width:14px; height:14px; }
 #lmat-settings .lmat-ui-refresh .is-default .lmat-engine-default-mark::before { font-size:17px; }
@@ -441,12 +438,10 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(.lmat-ui-legacy) #wpbody { backgrou
 }
 .lmat-languages-page .column-name > .row-actions { display:none; }
 #lmat-settings-header .lmat-settings-header-logo a { display:flex; align-items:center; gap:9px; text-decoration:none; color:#20232f; }
-#lmat-settings-header .lmat-brand-symbol { display:grid; place-items:center; width:30px; height:30px; border-radius:7px; color:#fff; background:#30b230; }
-#lmat-settings-header .lmat-brand-name { font-size:15px; font-weight:650; font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
 /* Keep controls readable and keyboard focus visible within the refreshed UI. */
 #lmat-settings .lmat-ui-refresh .lmat-engine-name { font-size:13px; }
-#lmat-settings .lmat-ui-refresh .lmat-engine-description { font-size:12px; }
-#lmat-settings .lmat-ui-refresh .lmat-engine-actions { flex-wrap:wrap; }
+#lmat-settings .lmat-ui-refresh .lmat-engine-description { grid-column:1 / -1; font-size:12px; }
+#lmat-settings .lmat-ui-refresh .lmat-engine-actions { column-gap:8px; flex-wrap:wrap; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-docs { display:inline-flex; align-items:center; min-height:32px; padding-inline:4px; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-docs:focus-visible,
 #lmat-settings .lmat-ui-refresh .lmat-engine-btn:focus-visible,
@@ -498,7 +493,7 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(.lmat-ui-legacy) #wpbody { backgrou
 #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid,
 #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-sync-grid { margin-inline-start:44px; }
 #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-#lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid > .lmat-check-grid { margin:0; }
+#lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid > .lmat-check-grid { margin-left:0; margin:0; }
 #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid label { width:100%; min-width:0; }
 #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid label:has(> input) { width:20px; flex:0 0 20px; }
 #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid .inline-flex > div { flex:1; min-width:0; }
@@ -530,19 +525,30 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(.lmat-ui-legacy) #wpbody { backgrou
 #lmat-settings .lmat-ui-refresh .lmat-status-card .flex.justify-between { padding:3px 0; }
 #lmat-settings .lmat-ui-refresh .lmat-addon-card { position:relative; }
 #lmat-settings .lmat-ui-refresh .lmat-addon-card h2 { padding-inline-end:40px; min-height:20px; }
-#lmat-settings .lmat-ui-refresh .lmat-addon-card h2 > svg { position:absolute; top:24px; inset-inline-end:24px; }
+#lmat-settings .lmat-ui-refresh .lmat-addon-card h2 > svg { box-sizing:content-box; position:absolute; top:24px; inset-inline-end:24px; }
 #lmat-settings .lmat-ui-refresh .lmat-addon-card h4 { margin:4px 40px 18px 0; }
 #lmat-settings .lmat-ui-refresh .lmat-review-card h2 a { font-size:14px; }
 #lmat-settings .lmat-ui-refresh .lmat-review-card p { margin:12px 0 16px; font-size:11px; }
 #lmat-settings .lmat-ui-refresh .lmat-migration-detect .lmat-migration-steps { padding:0 0 24px; margin:0 0 24px; border:0; border-bottom:1px solid var(--lmat-border); border-radius:0; gap:16px; }
 #lmat-settings .lmat-ui-refresh .lmat-migration-steps small { display:block; font-size:12px; color:#555b70; }
 #lmat-settings .lmat-ui-refresh .lmat-migration-detect > .mb-6 { margin-bottom:0; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-summary { margin:0 0 20px; padding:16px; border:1px solid #dbe7fb; border-radius:10px; background:#f5f9ff; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-summary h3 { margin:0 0 12px; font-size:13px; font-weight:600; color:#20232f; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin:0; padding:0; list-style:none; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-stats li { display:flex; flex-direction:column; gap:2px; margin:0; padding:12px; border-radius:8px; background:#fff; border:1px solid #e3ecfa; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-stats strong { font-size:20px; font-weight:700; line-height:1.2; color:#20232f; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-stats span { font-size:12px; color:#555b70; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-option p { margin:2px 0 0; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-option { padding:14px 16px; border:1px solid var(--lmat-border); border-radius:10px; background:#fff; transition:border-color .15s, background-color .15s; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-option.is-checked { border-color:#30b230; background:#f6fbf6; }
+#lmat-settings .lmat-ui-refresh .lmat-migration-option.is-disabled { opacity:.6; }
 #lmat-settings .lmat-ui-refresh .lmat-migration-steps .is-done > span { color:#30b230; background:#e7f6e7; }
 #lmat-settings .lmat-ui-refresh .lmat-migration-actions { display:flex; justify-content:space-between; gap:12px; margin-top:24px; padding-top:20px; border-top:1px solid var(--lmat-border); }
 #lmat-settings .lmat-ui-refresh .lmat-migration .lmat-migration-step-title { display:block; margin:0 0 6px; color:#20232f; font-size:14px; font-weight:650; line-height:1.4; }
 .lmat-languages-page .lmat-language-toolbar .lmat-table-title { padding-inline-end:0; display:flex; align-items:center; gap:10px; }
 .lmat-languages-page .lmat-language-toolbar .displaying-num { font-size:11px; font-weight:400; white-space:nowrap; border-radius:20px; padding:2px 9px; background:#f3f4f6; }
-.lmat-languages-page .lmat-language-table-card .tablenav.top:has(.one-page) { display:none; }
+.lmat-languages-page .lmat-language-table-card .tablenav.top:has(.one-page) { right:auto; display:none; }
 .lmat-languages-page .wp-list-table thead th { padding:12px 10px; }
 .lmat-languages-page .wp-list-table thead th a { padding:0; color:#454b61; font-weight:400; }
 .lmat-languages-page .wp-list-table thead th.sortable a,
@@ -567,7 +573,6 @@ body:has(.lmat-languages-page) :is(#lang_list-menu, #flag_list-menu) .ui-menu-it
 body:has(.lmat-languages-page) :is(#lang_list-menu, #flag_list-menu) .ui-menu-item-wrapper:not(:has(img)) { padding-inline-start:10px; }
 body:has(.lmat-languages-page) :is(#lang_list-menu, #flag_list-menu) .ui-menu-item-wrapper > img { inset-inline-start:10px; }
 body:has(.lmat-languages-page) :is(#lang_list-menu, #flag_list-menu) .ui-state-active { background:#f3f4f6; color:#30b230; }
-#wpbody .lmat-review-notice-slot { margin-bottom:24px; }
 #wpbody .lmat-review-notice-slot:empty { display:none; }
 #wpbody .lmat-review-notice-slot > .cpfm-rv { margin:0; }
 .lmat-languages-page #add-lang input::placeholder { color:#767d94; opacity:1; }
@@ -611,7 +616,7 @@ body:has(.lmat-languages-page) :is(#lang_list-menu, #flag_list-menu) .ui-state-a
 #lmat-settings .lmat-ui-refresh .lmat-widget-copy h3 + p,
 #lmat-settings .lmat-ui-refresh .lmat-toggles-card .switcher h3 + p,
 #lmat-settings .lmat-ui-refresh .lmat-toggles-card .switcher h3 + div { margin-top:var(--lmat-description-gap); }
-#lmat-settings .lmat-ui-refresh .lmat-engines { margin-top:var(--lmat-section-space); }
+#lmat-settings .lmat-ui-refresh .lmat-engines { --lmat-engine-primary:#30b230; --lmat-engine-primary-dark:#239d23; --lmat-engine-primary-light:#efffef; --lmat-engine-border:#ddd; margin-top:var(--lmat-section-space); }
 #lmat-settings .lmat-ui-refresh .lmat-url-columns { padding-top:var(--lmat-section-space); }
 #lmat-settings .lmat-ui-refresh .lmat-check-grid,
 #lmat-settings .lmat-ui-refresh .lmat-sync-grid,
