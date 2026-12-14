@@ -63,13 +63,13 @@ export const getProProviders = () => [
         key: 'chatgpt',
         label: 'ChatGPT',
         description: __('Translate with your ChatGPT account. No API key needed: usage counts against your ChatGPT plan.', 'translate-words'),
-        docsUrl: 'https://linguator.com/docs/automatic-translation-via-chatgpt/',
+        docsUrl: 'https://linguator.com/docs/automatic-translation-via-chatgpt/?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=docs&utm_content=settings_provider_chatgpt',
     },
     {
         key: 'openai',
         label: 'OpenAI',
         description: __('Translate with OpenAI models using your own OpenAI API key. Usage is billed to your OpenAI account.', 'translate-words'),
-        docsUrl: 'https://linguator.com/docs/automatic-translation-via-open-ai/',
+        docsUrl: 'https://linguator.com/docs/automatic-translation-via-open-ai/?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=docs&utm_content=settings_provider_openai',
     },
 ];
 

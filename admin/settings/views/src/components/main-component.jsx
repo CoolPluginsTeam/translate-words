@@ -48,15 +48,17 @@ const MainComponent = ({ currentPage }) => {
 
   // Tabs rendered by PHP (see linguator_get_settings_server_tabs()): their notices and content are printed hidden.
   const isServerTab = (window.lmat_settings?.server_tabs || []).includes(currentPage)
+  // Server tabs share the refreshed layout so their sidebar matches the other tabs.
+  const refreshedLayout = refreshed || isServerTab
 
   return (
     <>
     {isServerTab && <ServerElement id="lmat-settings-server-notices" className='px-8' />}
     <SettingsHeadingContext.Provider value={refreshed ? headingHost : null}>
-    <div className={refreshed ? 'lmat-ui-refresh' : ''}>
+    <div className={refreshedLayout ? 'lmat-ui-refresh' : ''}>
     {refreshed && <div ref={setHeadingHost} className='lmat-heading-host' />}
-    <div className={refreshed ? 'lmat-settings-layout' : 'lg:flex gap-8 px-8 mt-8'}>
-      <div className={refreshed ? 'lmat-settings-main' : 'w-full lg:w-[75%]'}>
+    <div className={refreshedLayout ? 'lmat-settings-layout' : 'lg:flex gap-8 px-8 mt-8'}>
+      <div className={refreshedLayout ? 'lmat-settings-main' : 'w-full lg:w-[75%]'}>
         {
           isServerTab ? <ServerElement id="lmat-settings-server-content" /> :
           loading ?
@@ -75,7 +77,7 @@ const MainComponent = ({ currentPage }) => {
         }
 
       </div>
-      <div className={refreshed ? 'lmat-settings-sidebar' : 'w-full lg:w-[25%] mt-8 lg:mt-0'}>
+      <div className={refreshedLayout ? 'lmat-settings-sidebar' : 'w-full lg:w-[25%] mt-8 lg:mt-0'}>
         <Sidebar />
       </div>
     </div>

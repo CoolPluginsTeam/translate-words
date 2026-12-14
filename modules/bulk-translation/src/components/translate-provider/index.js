@@ -61,6 +61,26 @@ export const resolveDefaultService = () => {
 };
 
 /**
+ * Tags a docs link with the bulk modal utm_content, keeping its other query args.
+ *
+ * @param {string} url         Docs URL.
+ * @param {string} providerKey Provider key used in the utm_content value.
+ * @return {string} URL with utm_content set, or the original value when it is not a valid URL.
+ */
+const withBulkUtm = (url, providerKey) => {
+    if (!url) {
+        return '';
+    }
+    try {
+        const parsed = new URL(url);
+        parsed.searchParams.set('utm_content', `bulk_translate_${providerKey}`);
+        return parsed.toString();
+    } catch (e) {
+        return url;
+    }
+};
+
+/**
  * Provides translation services (Google Translate, built-in AI and Gemini).
  */
 const TranslateService = (props) => {
@@ -115,7 +135,7 @@ const TranslateService = (props) => {
             SettingBtnText: window.lmatBulkTranslationGlobal.api_keys_status?.gemini ? "Translate" : "Add API Key",
             serviceLabel: "Gemini",
             heading: __("Translate Using Gemini", "translate-words"),
-            Docs: "https://linguator.com/docs/automatic-translation-via-googe-gemini/?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=docs",
+            Docs: "https://linguator.com/docs/automatic-translation-via-googe-gemini/?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=docs&utm_content=bulk_translate_gemini",
             BetaEnabled: false,
             ButtonDisabled: !window.lmatBulkTranslationGlobal.api_keys_status?.gemini,
             ErrorMessage: !window.lmatBulkTranslationGlobal.api_keys_status?.gemini ? <a href={`${window.lmatBulkTranslationGlobal.admin_url}admin.php?page=lmat_settings&tab=translation`} target="_blank" rel="noopener noreferrer" className={`${prefix}-provider-error`}>{__('Add API Key', 'translate-words')}</a> : <></>,
@@ -139,7 +159,7 @@ const TranslateService = (props) => {
             SettingBtnText: external.configured ? "Translate" : __("Set up", "translate-words"),
             serviceLabel: label,
             heading: sprintf(__("Translate Using %s", "translate-words"), label),
-            Docs: external.docs_url || "",
+            Docs: withBulkUtm(external.docs_url, key),
             BetaEnabled: false,
             ButtonDisabled: !external.configured,
             ErrorMessage: !external.configured ? <a href={external.settings_url} target="_blank" rel="noopener noreferrer" className={`${prefix}-provider-error`}>{external.status_label || __('Set up', 'translate-words')}</a> : <></>,

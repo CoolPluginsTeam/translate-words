@@ -60,6 +60,26 @@ export const resolveDefaultService = () => {
 };
 
 /**
+ * Tags a docs link with the single page popup utm_content, keeping its other query args.
+ *
+ * @param {string} url         Docs URL.
+ * @param {string} providerKey Provider key used in the utm_content value.
+ * @return {string} URL with utm_content set, or the original value when it is not a valid URL.
+ */
+const withSinglePageUtm = (url, providerKey) => {
+    if (!url) {
+        return '';
+    }
+    try {
+        const parsed = new URL(url);
+        parsed.searchParams.set('utm_content', `single_page_${providerKey}`);
+        return parsed.toString();
+    } catch (e) {
+        return url;
+    }
+};
+
+/**
  * Provides translation services (Google Translate, built-in AI and Gemini).
  */
 const TranslateService = (props) => {
@@ -73,7 +93,7 @@ const TranslateService = (props) => {
             title: "Google Translate",
             SettingBtnText: "Translate",
             serviceLabel: "Google Translate",
-            Docs: "https://linguator.com/docs/automatic-translation-via-google-translate-widget/?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=docs&utm_content=popup_google_pro",
+            Docs: "https://linguator.com/docs/automatic-translation-via-google-translate-widget/?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=docs&utm_content=single_page_google",
             heading: __("Choose Language", "translate-words"),
             BetaEnabled: false,
             ButtonDisabled: props.googleButtonDisabled,
@@ -86,7 +106,7 @@ const TranslateService = (props) => {
             SettingBtnText: "Translate",
             serviceLabel: "Chrome AI Translator",
             heading: sprintf(__("Translate Using %s", "translate-words"), "Chrome built-in API"),
-            Docs: "https://linguator.com/docs/automatic-translation-via-chrome-ai/?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=docs&utm_content=popup_chrome_pro",
+            Docs: "https://linguator.com/docs/automatic-translation-via-chrome-ai/?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=docs&utm_content=single_page_chrome",
             BetaEnabled: true,
             ButtonDisabled: props.localAiTranslatorButtonDisabled,
             ErrorMessage: props.localAiTranslatorButtonDisabled ? <div className="lmat-page-translation-provider-error" onClick={() => openErrorModalHandler("localAiTranslator")}>{__('View Error', 'translate-words')}</div> : <></>,
@@ -110,7 +130,7 @@ const TranslateService = (props) => {
             SettingBtnText: window.lmatPageTranslationGlobal.api_keys_status?.gemini ? "Translate" : "Add API Key",
             serviceLabel: "Gemini",
             heading: __("Translate Using Gemini", "translate-words"),
-            Docs: "https://linguator.com/docs/automatic-translation-via-googe-gemini/?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=docs",
+            Docs: "https://linguator.com/docs/automatic-translation-via-googe-gemini/?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=docs&utm_content=single_page_gemini",
             BetaEnabled: false,
             ButtonDisabled: !window.lmatPageTranslationGlobal.api_keys_status?.gemini,
             ErrorMessage: !window.lmatPageTranslationGlobal.api_keys_status?.gemini ? <a href={`${window.lmatPageTranslationGlobal.admin_url}admin.php?page=lmat_settings&tab=translation`} target="_blank" rel="noopener noreferrer" className="lmat-page-translation-provider-error">{__('Add API Key', 'translate-words')}</a> : <></>,
@@ -133,7 +153,7 @@ const TranslateService = (props) => {
             SettingBtnText: external.configured ? "Translate" : __("Set up", "translate-words"),
             serviceLabel: label,
             heading: sprintf(__("Translate Using %s", "translate-words"), label),
-            Docs: external.docs_url || "",
+            Docs: withSinglePageUtm(external.docs_url, key),
             BetaEnabled: false,
             ButtonDisabled: !external.configured,
             ErrorMessage: !external.configured ? <a href={external.settings_url} target="_blank" rel="noopener noreferrer" className="lmat-page-translation-provider-error">{external.status_label || __('Set up', 'translate-words')}</a> : <></>,
