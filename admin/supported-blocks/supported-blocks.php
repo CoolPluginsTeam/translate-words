@@ -131,16 +131,15 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 		public function render_supported_blocks_page() {
 			?>
 		<div class="lmat-custom-data-table-wrapper">
-			<h3><?php echo esc_html__('Supported Blocks Translation Settings', 'translate-words'); ?>
-			<br><p>
-			<?php 
-				// translators: %s: Linguator.
-				printf( esc_html__( 'Manage Gutenberg blocks to make them translation-ready with %s.', 'translate-words' ), 'Linguator' ); 
-			?></p>
-			</h3>
-			<div class="lmat-custom-data-table-filters">
+            <header class="lmat-page-heading">
+                <div class="lmat-page-heading-row">
+                    <h1><?php esc_html_e( 'Supported Blocks', 'translate-words' ); ?></h1>
+                </div>
+                <p><?php esc_html_e( 'Check which Gutenberg blocks support translation and add or edit their translation rules.', 'translate-words' ); ?></p>
+            </header>
+            <div class="lmat-custom-data-table-filters">
 				<div class="lmat-filter-tab" data-column="1" data-default="all">
-					<label for="lmat-blocks-category"><?php esc_html_e( 'Block Type Category:', 'translate-words' ); ?></label>
+					<label for="lmat-blocks-category"><?php esc_html_e( 'Block category', 'translate-words' ); ?></label>
 					<select id="lmat-blocks-category" name="lmat_blocks_category">
 						<option value="all"><?php esc_html_e( 'All', 'translate-words' ); ?></option>
 						<option value="core">Core</option>
@@ -148,7 +147,7 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 					</select>
 				</div>
 				<div class="lmat-filter-tab" data-column="3" data-default="all">
-					<label for="lmat-blocks-filter"><?php esc_html_e( 'Show Blocks:', 'translate-words' ); ?></label>
+					<label for="lmat-blocks-filter"><?php esc_html_e( 'Status', 'translate-words' ); ?></label>
 					<select id="lmat-blocks-filter" name="lmat_blocks_filter">
 						<option value="all"><?php esc_html_e( 'All', 'translate-words' ); ?></option>
 						<option value="supported"><?php esc_html_e( 'Supported Blocks', 'translate-words' ); ?></option>
@@ -161,7 +160,7 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 					<table class="lmat-custom-data-table-table" id="lmat-custom-datatable">
 						<thead>
 							<tr>
-								<th><?php esc_html_e( 'Sr.No', 'translate-words' ); ?></th>
+								<th><?php esc_html_e( '#', 'translate-words' ); ?></th>
 								<th><?php esc_html_e( 'Block Name', 'translate-words' ); ?></th>
 								<th><?php esc_html_e( 'Block Title', 'translate-words' ); ?></th>
 								<th><?php esc_html_e( 'Status', 'translate-words' ); ?></th>

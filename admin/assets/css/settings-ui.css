@@ -625,14 +625,6 @@ body:has(.lmat-languages-page) :is(#lang_list-menu, #flag_list-menu) .ui-state-a
 .lmat-ui-legacy .lmat-clean-strings { margin-top:var(--lmat-layout-gap); }
 #wpbody .lmat-review-notice-slot { margin-bottom:var(--lmat-layout-gap); }
 .lmat-screen-options-slot { padding-inline:var(--lmat-page-space); }
-body:has(#lmat-settings-header) .lmat-custom-data-table-wrapper {
- width:calc(100% - 2 * var(--lmat-page-space));
- margin:var(--lmat-page-space);
- padding:var(--lmat-card-space);
-}
-body:has(#lmat-settings-header) .lmat-custom-data-table-wrapper h3 { margin-block:0 var(--lmat-section-space); }
-body:has(#lmat-settings-header) .lmat-custom-data-table-wrapper h3 > br { display:none; }
-body:has(#lmat-settings-header) .lmat-custom-data-table-wrapper h3 p { margin-top:var(--lmat-description-gap); }
 body:has(#lmat-settings-header) .lmat-custom-data-table-filters,
 body:has(#lmat-settings-header) .lmat-custom-data-table-filters .lmat-filter-tab { gap:var(--lmat-field-gap); }
 body:has(#lmat-settings-header) .linguator-mcp,
@@ -649,4 +641,198 @@ body:has(#lmat-settings-header) .lmat-fvp-hero { padding:var(--lmat-card-space);
 body:has(#lmat-settings-header) .linguator-mcp-card-head > h2 { margin-bottom:var(--lmat-description-gap); }
 @media(max-width:600px) {
  body:has(#lmat-settings-header) { --lmat-page-space:14px; --lmat-card-space:18px; --lmat-layout-gap:18px; --lmat-section-space:16px; }
+}
+/* Additional settings tabs use the same page gutters and card hierarchy. */
+@media (min-width:1201px) and (max-width:1380px) {
+ #lmat-settings-header .lmat-settings-header-tab-list { gap:12px; }
+ #lmat-settings-header .lmat-settings-header-actions { gap:12px; padding-inline-start:12px; }
+}
+#wpbody:has(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp) { background:#f3f4f6; }
+#wpbody-content:has(> .lmat-custom-data-table-wrapper, > .lmat-glossary) > .lmat-admin-notices:not(:empty) {
+ margin:var(--lmat-page-space) var(--lmat-page-space) 0;
+}
+#wpbody-content > .lmat-admin-notices > .cpfm-rv { margin:0; }
+#wpbody-content :is(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp, .lmatp-license-wrap) {
+ --lmat-ink:#20232f;
+ --lmat-secondary:#555b70;
+ --lmat-line:#e5e7eb;
+ --lmat-accent:#30b230;
+ --lmat-link:#176f31;
+ --lmat-tint:#efffef;
+ font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ color:var(--lmat-ink);
+ font-size:13px;
+ line-height:1.5;
+}
+#wpbody-content > .lmat-custom-data-table-wrapper, #wpbody-content > .lmat-glossary {
+ margin:0; padding:var(--lmat-page-space); width:100%; box-sizing:border-box;
+ background:none; border:0; box-shadow:none;
+}
+#wpbody-content .lmat-glossary-container { padding:0; background:none; border:0; }
+#wpbody-content :is(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp-header) h1 {
+ padding:0; margin:0; font-size:28px; line-height:1.25; font-weight:750; letter-spacing:-.65px; color:var(--lmat-ink);
+}
+#wpbody-content :is(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp-header) :is(.lmat-page-heading p, .linguator-mcp-lead) {
+ margin:var(--lmat-description-gap) 0 0; font-size:13px; line-height:1.5; color:var(--lmat-secondary);
+}
+#wpbody-content :is(.lmat-custom-table-section, .lmatp-license-card, .lmat-glossary-modal-content-wrapper) {
+ border:1px solid #ddd; border-radius:12px; box-shadow:none; background:white;
+}
+#wpbody-content :is(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp, .lmatp-license-card) :is(.button-primary, .lmatp-btn-primary, .lmat-save-edit-btn) {
+ background:var(--lmat-accent); color:white; border:1px solid var(--lmat-accent); border-radius:7px;
+ min-height:36px; padding:0 16px; line-height:34px; font-size:12px; font-weight:600; box-shadow:none;
+}
+#wpbody-content :is(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp, .lmatp-license-card) :is(.button-primary, .lmatp-btn-primary, .lmat-save-edit-btn):hover { background:#238923; border-color:#238923; }
+#wpbody-content :is(.lmat-custom-data-table-wrapper, .lmat-controls, .linguator-mcp) :is(select, input[type=search], .lmat-search) {
+ border:1px solid #d1d5db; border-radius:6px; background-color:white; color:var(--lmat-ink); margin:0;
+ height:36px; min-height:36px; padding-block:0; padding-inline-start:10px; font-size:12px; box-shadow:none; box-sizing:border-box;
+}
+#wpbody-content :is(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp, .lmatp-license-wrap) :is(input,select,textarea,button,a):focus-visible { outline:2px solid var(--lmat-link); outline-offset:2px; }
+
+/* DataTables moves the filters into its wrapper after initialization. */
+#wpbody-content .lmat-custom-table-section { padding:var(--lmat-card-space); min-width:0; }
+/* Only the table body needs a scroll container. Leave filter focus rings visible. */
+#wpbody-content .lmat-custom-table-lists { margin:0; font:inherit; overflow:visible; min-width:0; }
+#wpbody-content #lmat-custom-datatable_wrapper :is(select,input[type=search]):focus { outline:2px solid var(--lmat-link); outline-offset:2px; }
+#lmat-custom-datatable_wrapper { gap:var(--lmat-section-space) var(--lmat-field-gap); align-items:center; }
+#lmat-custom-datatable_wrapper .dt-layout-row { margin:0; flex-wrap:wrap; }
+#lmat-custom-datatable_wrapper .dt-layout-row:has(.dt-search) { margin-inline-start:auto; gap:16px; }
+#lmat-custom-datatable_wrapper :is(.lmat-filter-tab, .dt-length, .dt-search) { display:flex; gap:8px; align-items:center; }
+#wpbody-content #lmat-custom-datatable_wrapper label { font-size:12px; font-weight:500; text-transform:none; color:var(--lmat-secondary); margin:0; }
+#lmat-custom-datatable_wrapper .dt-search input { width:178px; }
+#lmat-custom-datatable_wrapper .dt-layout-table { overflow-x:auto; min-width:0; }
+#lmat-custom-datatable { width:100% !important; min-width:610px; margin:0; border:0; box-shadow:none; border-collapse:collapse; }
+#lmat-custom-datatable thead { box-shadow:none; background:#f3f4f6; }
+#lmat-custom-datatable thead th, #lmat-custom-datatable tbody tr td {
+ padding:13px 12px; font-size:12px; border-bottom:1px solid var(--lmat-line); vertical-align:middle;
+}
+#lmat-custom-datatable thead th { color:#454b61; font-weight:600; }
+#lmat-custom-datatable tbody tr:nth-child(even) { background:white; }
+#lmat-custom-datatable tbody tr:hover { background:#f8fcf8; }
+#lmat-custom-datatable td:nth-child(2) { font:12px/1.5 ui-monospace,Consolas,monospace; overflow-wrap:anywhere; max-width:320px; }
+#lmat-custom-datatable tbody tr td a { display:inline-block; border:1px solid #d1d5db; color:var(--lmat-link); border-radius:6px; padding:4px 12px; font-weight:600; }
+#lmat-custom-datatable tbody tr td a:hover { background:var(--lmat-tint); border-color:var(--lmat-accent); text-decoration:none; }
+#lmat-custom-datatable tbody tr td:nth-child(4)::before { content:""; display:inline-block; width:7px; height:7px; margin-inline-end:7px; border-radius:50%; background:#9ca3af; }
+#lmat-custom-datatable tbody tr:is([data-block-status="supported"], :has(input:checked)) td:nth-child(4)::before { background:var(--lmat-accent); }
+#lmat-custom-datatable input[type=checkbox] { appearance:none; width:36px; height:20px; border:0; border-radius:20px; box-shadow:none; background:#d1d5db; margin:0; padding:3px !important; }
+#lmat-custom-datatable input[type=checkbox]::before { content:""; display:block; background:white; border-radius:50%; margin:0; width:14px; height:14px; float:none; }
+#lmat-custom-datatable input[type=checkbox]:checked { background:var(--lmat-accent); }
+#lmat-custom-datatable input[type=checkbox]:checked::before { margin-inline-start:16px; }
+#lmat-custom-datatable_wrapper .dt-layout-row:has(.dt-paging) { flex:1; gap:12px; justify-content:space-between; }
+#lmat-custom-datatable_wrapper .dt-paging { margin:0; }
+#lmat-custom-datatable_wrapper .dt-layout-row:has(.dt-paging) .dt-layout-start { font-size:12px; color:var(--lmat-secondary); }
+#lmat-custom-datatable_wrapper .dt-paging .dt-paging-button { border-radius:6px; padding:5px 9px; color:var(--lmat-secondary); }
+#lmat-custom-datatable_wrapper .dt-paging .dt-paging-button.current { background:var(--lmat-tint); color:var(--lmat-link); border-color:var(--lmat-accent); }
+
+/* Glossary */
+#wpbody-content .lmat-glossary { --lmat-primary:var(--lmat-link); --lmat-brand:var(--lmat-link); --lmat-primary-alt:#207733; }
+#wpbody-content .lmat-glossary .lmat-header a { font-size:12px; font-weight:600; }
+#wpbody-content .lmat-glossary .lmat-controls,
+#wpbody-content .lmat-glossary .lmat-alphabet,
+#wpbody-content .lmat-glossary .lmat-glossary-table-wrapper { background:white; border:1px solid #ddd; margin:0; }
+#wpbody-content .lmat-glossary .lmat-controls { border-radius:12px 12px 0 0; padding:var(--lmat-card-space); gap:12px; }
+#wpbody-content .lmat-controls .lmat-search { flex:1 1 180px; min-width:0; }
+#wpbody-content .lmat-controls :is(.lmat-import-btn,.lmat-export-btn) { color:var(--lmat-link); border-color:#cbd5cf; background:white; }
+#wpbody-content .lmat-controls :is(.lmat-import-btn,.lmat-export-btn):hover { background:var(--lmat-tint); color:var(--lmat-link); }
+#wpbody-content .lmat-glossary .lmat-alphabet { gap:6px; padding:16px; border-top:0; border-radius:0 0 12px 12px; }
+#wpbody-content .lmat-alphabet button { min-width:27px; padding:5px; font-size:12px; border-radius:6px; }
+#wpbody-content .lmat-alphabet button:not(:disabled) { color:var(--lmat-link); }
+#wpbody-content .lmat-alphabet button:not(:disabled):is(.active,:hover) { background:var(--lmat-tint); box-shadow:inset 0 0 0 1px var(--lmat-accent); }
+#wpbody-content .lmat-glossary .lmat-glossary-table-wrapper { margin-top:16px; border:1px solid #cbd1da; border-radius:12px; overflow-x:auto; }
+#wpbody-content .lmat-glossary-table tbody td { padding:16px 12px; }
+#wpbody-content .lmat-glossary-table tr > :first-child { padding-inline-start:var(--lmat-card-space); }
+#wpbody-content .lmat-glossary-table .lmat-edit-btn { background:white; color:var(--lmat-link); border:1px solid #d1d5db; border-radius:6px; }
+#wpbody-content .lmat-glossary-table .lmat-delete-btn { background:white; color:#b42318; border:1px solid #f4c7c3; border-radius:6px; }
+#wpbody-content .lmat-glossary-table { margin:0; font-size:12px; border-collapse:separate; border-spacing:0; }
+#wpbody-content .lmat-glossary-table tbody tr > td { border-top:1px solid var(--lmat-line); }
+#wpbody-content .lmat-glossary-table tbody tr:first-child > td { border-top-color:#cbd1da; }
+#wpbody-content .lmat-glossary-table thead th { background:#f3f4f6; color:#454b61; font-size:12px; font-weight:600; padding-block:10px; }
+#wpbody-content .lmat-glossary-table thead th:first-child { text-align:start; padding-inline-start:var(--lmat-card-space); }
+#wpbody-content .lmat-glossary-table .lmat-lang-header img { vertical-align:middle; margin-inline-end:4px; }
+#wpbody-content .lmat-glossary-table .lmat-action-buttons-header { align-items:center; padding:0; gap:6px; }
+#wpbody-content .lmat-glossary-table .lmat-actions-header-btn { width:28px; height:28px; margin:0 !important; }
+#wpbody-content .lmat-glossary-table tbody tr:not(.lmat-glossary-edit-row) td { vertical-align:top !important; }
+#wpbody-content .lmat-glossary-table .lmat-action-buttons { height:auto; padding:0; gap:10px; }
+#wpbody-content .lmat-glossary-table :is(td,th) { border-color:var(--lmat-line); }
+#wpbody-content .lmat-glossary-modal-content-wrapper { box-shadow:0 18px 54px #11182729; }
+#wpbody-content .lmat-glossary-modal :is(textarea,select,input[type=text]) { border-color:#d1d5db; border-radius:6px; }
+#lmat-glossary-modal-add .lmat-glossary-modal-content {
+ border-width:20px 0;
+ padding:0 var(--lmat-card-space);
+}
+#lmat-glossary-modal-add h2 { margin:0 28px 16px 0; }
+#lmat-add-glossary-form > label { margin-top:12px; }
+#lmat-add-glossary-form textarea { display:block; margin:6px 0 0; }
+#wpbody-content #lmat-add-glossary-form :is(input,textarea,select):focus {
+ border-color:var(--lmat-accent);
+ outline:2px solid var(--lmat-link);
+ outline-offset:2px;
+ box-shadow:none;
+}
+#lmat-add-glossary-form .lmat-character-count { margin:4px 0 0; }
+#lmat-add-glossary-form .lmat-add-translations { margin-top:0; gap:16px; }
+#lmat-add-glossary-form .lmat-add-translations.lmat-show { margin-top:16px; }
+#lmat-add-glossary-form .lmat-translation-field { min-width:0; max-width:none; }
+#lmat-add-glossary-form .lmat-translation-field label { margin:0; }
+#lmat-add-glossary-form .lmat-translation-label-row { flex-wrap:wrap; }
+#lmat-add-glossary-form .lmat-glossary-modal-actions { align-items:center; padding:16px 0 0; }
+#lmat-add-glossary-form #add-glossary-term-btn { margin:0; }
+#wpbody-content #lmat-add-glossary-form > select {
+ display:block;
+ box-sizing:border-box;
+ width:100%;
+ max-width:none;
+ margin:6px 0 0;
+ padding-inline-end:34px;
+}
+
+/* MCP and License */
+#wpbody-content .linguator-mcp {
+ --linguator-mcp-accent:var(--lmat-link); --linguator-mcp-accent-soft:var(--lmat-tint);
+ --linguator-mcp-shadow:none; --linguator-mcp-border:#ddd; --linguator-mcp-muted:var(--lmat-secondary);
+ --linguator-mcp-text:var(--lmat-ink); --linguator-mcp-subtle:#f9fafb;
+}
+#wpbody-content .linguator-mcp > :not(.linguator-mcp-topbar) { max-width:none; }
+#wpbody-content .linguator-mcp-search-wrap .linguator-mcp-icon { left:auto; inset-inline-start:10px; }
+#wpbody-content .linguator-mcp-search-wrap input.linguator-mcp-search { padding-inline-start:34px; }
+#wpbody-content .linguator-mcp-header { border:0; padding:0; }
+#wpbody-content .linguator-mcp-header-link { border-radius:7px; background:white; font-size:12px; border-color:#cbd5cf; min-height:36px; }
+#wpbody-content .linguator-mcp-header-link:hover { background:var(--lmat-tint); color:var(--lmat-link); }
+#wpbody-content .linguator-mcp-card-head { background:white; padding-block:var(--lmat-section-space); }
+#wpbody-content .linguator-mcp-card-head h2, #wpbody-content .lmatp-license-header h2 { font-size:15px; font-weight:650; color:var(--lmat-ink); line-height:1.5; margin:0; }
+#wpbody-content .linguator-mcp-hint, #wpbody-content .lmatp-license-header p { margin:4px 0 0; font-size:12px; line-height:1.5; color:var(--lmat-secondary); }
+#wpbody-content .linguator-mcp-stat { padding:var(--lmat-section-space); }
+#wpbody-content .linguator-mcp-stat-icon { background:var(--lmat-tint); color:var(--lmat-link); }
+#wpbody-content .linguator-mcp-steps > li::before { background:var(--lmat-tint); color:var(--lmat-link); }
+#wpbody-content .linguator-mcp-steps > li.is-done::before { background:var(--lmat-accent); color:white; }
+#wpbody-content .lmatp-license-card { padding:var(--lmat-card-space); font:inherit; margin:0; }
+#wpbody-content .lmatp-license-header { gap:12px; align-items:center; flex-wrap:nowrap; margin-bottom:var(--lmat-section-space); }
+#wpbody-content .lmatp-license-header > div:last-child { min-width:0; flex:1; }
+#wpbody-content .lmatp-license-icon { width:36px; height:36px; min-width:36px; border-radius:8px; }
+#wpbody-content .lmatp-license-details { border:1px solid var(--lmat-line); border-radius:8px; overflow:hidden; }
+#wpbody-content .lmatp-detail-row { padding:14px 16px; font-size:12px; gap:12px; }
+#wpbody-content .lmatp-detail-value { overflow-wrap:anywhere; min-width:0; }
+#wpbody-content .lmatp-license-card :is(.lmatp-btn,.lmatp-refresh-btn) { border-radius:7px; font-size:12px; min-height:34px; }
+#wpbody-content .lmatp-license-card :is(.lmatp-btn-secondary,.lmatp-refresh-btn) { color:var(--lmat-link); background:white; border:1px solid #d1d5db; padding:6px 12px; }
+#wpbody-content .lmatp-license-card :is(.lmatp-btn-secondary,.lmatp-refresh-btn):hover { background:var(--lmat-tint); }
+#wpbody-content .lmatp-license-card .lmatp-notice { border-radius:8px; font-size:12px; padding:14px; }
+#wpbody-content .lmatp-support-buttons { gap:10px; flex-wrap:wrap; }
+@media (max-width:1000px) {
+ #lmat-custom-datatable_wrapper .dt-layout-row:has(.dt-search) { margin:0; justify-content:space-between; }
+}
+@media (max-width:600px) {
+ #wpbody-content :is(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp-header) h1 { font-size:24px; }
+ #wpbody-content .lmat-custom-table-section { padding:14px; }
+ #wpbody-content #lmat-custom-datatable_wrapper :is(.lmat-custom-data-table-filters,.dt-layout-row:has(.dt-search)) { display:grid; width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+ #wpbody-content #lmat-custom-datatable_wrapper .dt-layout-row:has(.dt-search) > * { min-width:0; margin:0; padding:0; }
+ #wpbody-content #lmat-custom-datatable_wrapper :is(.lmat-filter-tab,.dt-length,.dt-search) { display:flex; flex-direction:column; align-items:stretch; gap:4px; min-width:0; }
+ #wpbody-content #lmat-custom-datatable_wrapper .dt-length { flex-direction:column-reverse; }
+ #lmat-custom-datatable_wrapper :is(select,.dt-search input) { width:100%; min-width:0; }
+ #lmat-custom-datatable_wrapper .dt-layout-row:has(.dt-paging) { flex-basis:100%; }
+ #lmat-custom-datatable_wrapper .dt-paging nav { display:flex; flex-wrap:wrap; gap:4px; }
+ #wpbody-content .lmat-glossary .lmat-controls > :is(button,input,select) { flex:1 1 120px; min-width:0; }
+ #wpbody-content .lmat-glossary .lmat-controls > .lmat-add-btn { flex-basis:100%; }
+ #wpbody-content .lmatp-detail-row { flex-wrap:wrap; }
+ #wpbody-content .linguator-mcp-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ #wpbody-content .linguator-mcp-stat { padding:12px; overflow-wrap:anywhere; }
 }
