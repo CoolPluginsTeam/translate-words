@@ -31,25 +31,20 @@ const DropdownRenderLangauage = ({ flagUrl }) => {
 }
 
 
-//Rendered the flag + name + locale (flag name-locale) to all  the required places
-export const RenderedLanguage = ({ languageName, languageFlag, flagUrl, languageLocale }) => {
-  //condition accordingly if the url is send or the flag name
+// Saved languages provide flag markup or a URL, while presets use a flag code.
+export const RenderedLanguage = ({ languageName, languageFlag, languageLocale }) => {
+  const flag = languageFlag?.trim() || ''
+  const src = flag.startsWith('<')
+    ? flag.match(/\ssrc\s*=\s*(["'])(.*?)\1/i)?.[2]?.replace(/&(?:amp|#038);/g, '&')
+    : /^[\w.-]+$/.test(flag) ? window.lmat_setup_flag_data.flagsUrl + flag + '.svg' : flag
+
   return (
-    <>
-      {
-        flagUrl && languageFlag?.length > 12 ?
-          <span>
-            <img className="lmat-flag" width={16} height={11} style={setupFlagStyle} src={languageFlag?.split(`"`)[1]} alt="" />
-            {" " + languageName + " - " + languageLocale}
-          </span> :
-          <span>
-            <img className="lmat-flag" width={16} height={11} style={setupFlagStyle} src={`${window.lmat_setup_flag_data.flagsUrl}${languageFlag}.svg`} alt="" />
-            {" " + languageName + " - " + languageLocale}</span>
-      }
-    </>
+    <span>
+      {src && <img className="lmat-flag" width={16} height={11} style={setupFlagStyle} src={src} alt="" />}
+      {" " + languageName + " - " + languageLocale}
+    </span>
   )
 }
-
 
 const Languages = () => {
   const { setupProgress, setSetupProgress, selectedLanguageData, setSelectedLanguageData, setLanguageDialog, selectedLanguage, setSelectedLanguage, lmat_all_languages, currentSelectedLanguage, setCurrentSelectedLanguage, contentSelectedLanguage, setContentSelectedLanguage, showUntranslatedContent, setShowUntranslatedContent, languageDeleteConfirmer, setLanguageDeleteConfirmer, languageToDelete, setLanguageToDelete, languageDialog } = React.useContext(setupContext) //get context
