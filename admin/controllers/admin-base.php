@@ -95,6 +95,9 @@ abstract class Linguator_Admin_Base extends Linguator_Base {
 
 		add_action( 'admin_menu', array( $this, 'linguator_remove_customize_submenu' ) );
 
+		// Highlights tab submenu items (MCP, License...) when their settings tab is open.
+		add_filter( 'submenu_file', array( $this, 'linguator_highlight_tab_submenu' ), 10, 2 );
+
 		// Setup js scripts and css styles
 		add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_scripts' ), 0 ); // High priority in case an ajax request is sent by an immediately invoked function
 
@@ -751,6 +754,58 @@ abstract class Linguator_Admin_Base extends Linguator_Base {
 		}
 
 		return $url;
+	}
+
+	/**
+	 * Highlights the Linguator submenu item that points to the open settings tab.
+	 *
+	 * Items such as "MCP" (`lmat_settings&tab=mcp`) share the `lmat_settings` page with "Settings",
+	 * so WordPress would highlight "Settings". The item whose query args all match the request wins;
+	 * the one with the most args is the most specific.
+	 *
+	 * @since 2.3.0
+	 *
+	 * @param string|null $submenu_file The submenu file.
+	 * @param string      $parent_file  The submenu item's parent file.
+	 * @return string|null
+	 */
+	public function linguator_highlight_tab_submenu( $submenu_file, $parent_file ) {
+		global $submenu, $plugin_page;
+
+		$parent = self::linguator_get_screen_slug( 'lang' );
+
+		if ( $parent !== $parent_file || empty( $plugin_page ) || empty( $submenu[ $parent ] ) ) {
+			return $submenu_file;
+		}
+
+		$best_slug  = '';
+		$best_count = 0;
+		$prefix     = $plugin_page . '&';
+
+		foreach ( $submenu[ $parent ] as $item ) {
+			$slug = isset( $item[2] ) ? (string) $item[2] : '';
+
+			if ( 0 !== strpos( $slug, $prefix ) ) {
+				continue;
+			}
+
+			$args = array();
+			wp_parse_str( substr( $slug, strlen( $prefix ) ), $args );
+
+			foreach ( $args as $key => $value ) {
+				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only menu highlight.
+				if ( ! isset( $_GET[ $key ] ) || sanitize_text_field( wp_unslash( $_GET[ $key ] ) ) !== $value ) {
+					continue 2;
+				}
+			}
+
+			if ( count( $args ) > $best_count ) {
+				$best_slug  = $slug;
+				$best_count = count( $args );
+			}
+		}
+
+		return '' !== $best_slug ? $best_slug : $submenu_file;
 	}
 
 	/**

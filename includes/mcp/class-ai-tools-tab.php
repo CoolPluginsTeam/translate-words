@@ -38,6 +38,7 @@ class AI_Tools_Tab {
 	 */
 	public static function init() {
 		add_filter( 'lmat_settings_header_tabs', array( __CLASS__, 'add_tab' ), 10, 1 );
+		add_filter( 'lmat_settings_tabs', array( __CLASS__, 'add_menu_item' ), 15, 1 );
 		add_filter( 'lmat_render_languages_page', array( __CLASS__, 'render' ), 10, 3 );
 		add_filter( 'lmat_frontend_settings_assets', array( __CLASS__, 'stop_app_assets' ), 10, 3 );
 		add_filter( 'lmat_admin_settings_assets', array( __CLASS__, 'header_assets' ), 10, 3 );
@@ -105,6 +106,24 @@ class AI_Tools_Tab {
 				}
 			}
 		}
+
+		return $tabs;
+	}
+
+	/**
+	 * Adds "MCP" to the Linguator admin submenu, before "License".
+	 *
+	 * @since 2.3.0
+	 *
+	 * @param string[] $tabs Sub-menu items, page slugs as keys and titles as values.
+	 * @return string[]
+	 */
+	public static function add_menu_item( $tabs ) {
+		if ( ! is_array( $tabs ) || ! self::is_available() ) {
+			return $tabs;
+		}
+
+		$tabs[ 'settings&tab=' . \LMAT_MCP_Tools_Page::TAB ] = __( 'MCP', 'translate-words' );
 
 		return $tabs;
 	}
