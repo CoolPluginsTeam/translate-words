@@ -5,18 +5,17 @@
         const page = document.querySelector('.lmat-ui-refresh, :is(.lmat-languages-page, .lmat-strings-page)');
         if (!page) return;
         const heading = page.querySelector('.lmat-heading-host, .lmat-page-heading');
-        const notices = document.querySelector('.lmat-admin-notices');
-        if (heading && notices && heading.nextElementSibling !== notices) heading.after(notices);
-        const reviews = document.querySelectorAll('.lmat-admin-notices .cpfm-rv, .lmat-ui-refresh .cpfm-rv, :is(.lmat-languages-page, .lmat-strings-page) .cpfm-rv');
-        if (heading && reviews.length) {
-            let reviewSlot = page.querySelector('.lmat-review-notice-slot');
-            if (!reviewSlot) {
-                reviewSlot = document.createElement('div');
-                reviewSlot.className = 'lmat-review-notice-slot';
-                heading.before(reviewSlot);
-            }
+        // Keep every notice (setup wizard, review, others) in one box above the page heading, as on the other tabs.
+        let notices = document.querySelector('.lmat-admin-notices');
+        const reviews = page.querySelectorAll('.cpfm-rv');
+        if (heading && !notices && reviews.length) {
+            notices = document.createElement('div');
+            notices.className = 'lmat-admin-notices';
+        }
+        if (heading && notices) {
+            if (heading.previousElementSibling !== notices) heading.before(notices);
             reviews.forEach(function (notice) {
-                if (notice.parentElement !== reviewSlot) reviewSlot.append(notice);
+                if (notice.parentElement !== notices) notices.append(notice);
             });
         }
         const screenOptions = document.getElementById('screen-meta-links');

@@ -433,7 +433,6 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(:is(.lmat-languages-page, .lmat-str
 #lmat-settings .lmat-ui-refresh .lmat-migration-choice-copy > strong { font-size:14px; font-weight:600; line-height:1.4; color:#20232f; }
 #lmat-settings .lmat-ui-refresh .lmat-migration-choice-copy > span { font-size:14px; font-weight:400; line-height:1.5; color:#555b70; }
 #wpbody .lmat-unassigned-notice p, #wpbody .lmat-unassigned-notice .dashicons { color:#b00000; }
-#wpbody :is(.lmat-languages-page, .lmat-strings-page) > .cpfm-rv.lmat-moved-notice { margin-top:24px; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-description { min-width:0; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-meta { min-width:0; display:grid; grid-template-areas:none; grid-template-columns:32px minmax(0,1fr); gap:10px; align-items:center; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-meta .lmat-engine-logo { grid-area:auto; }
@@ -597,8 +596,6 @@ body:has(.lmat-languages-page) :is(#lang_list-menu, #flag_list-menu) .ui-menu-it
 body:has(.lmat-languages-page) :is(#lang_list-menu, #flag_list-menu) .ui-menu-item-wrapper:not(:has(img)) { padding-inline-start:10px; }
 body:has(.lmat-languages-page) :is(#lang_list-menu, #flag_list-menu) .ui-menu-item-wrapper > img { inset-inline-start:10px; }
 body:has(.lmat-languages-page) :is(#lang_list-menu, #flag_list-menu) .ui-state-active { background:#f3f4f6; color:#30b230; }
-#wpbody .lmat-review-notice-slot:empty { display:none; }
-#wpbody .lmat-review-notice-slot > .cpfm-rv { margin:0; }
 .lmat-languages-page #add-lang input::placeholder { color:#767d94; opacity:1; }
 .lmat-languages-page #add-lang .form-field:has(#lang_slug) > p { display:none; }
 .lmat-languages-page #add-lang .form-field:has(#lang_locale) > p { width:calc(200% + 12px); max-width:none; }
@@ -647,7 +644,6 @@ body:has(.lmat-languages-page) :is(#lang_list-menu, #flag_list-menu) .ui-state-a
 #lmat-settings .lmat-ui-refresh .lmat-translation-defaults .flex:has(> label.inline-flex) { gap:var(--lmat-field-gap); }
 :is(.lmat-languages-page, .lmat-strings-page) #add-lang p { margin-top:var(--lmat-description-gap); }
 :is(.lmat-languages-page, .lmat-strings-page) .lmat-clean-strings { margin-top:var(--lmat-layout-gap); }
-#wpbody .lmat-review-notice-slot { margin-bottom:var(--lmat-layout-gap); }
 .lmat-screen-options-slot { padding-inline:var(--lmat-page-gutter); }
 body:has(#lmat-settings-header) .lmat-custom-data-table-filters,
 body:has(#lmat-settings-header) .lmat-custom-data-table-filters .lmat-filter-tab { gap:var(--lmat-field-gap); }
