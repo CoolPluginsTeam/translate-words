@@ -112,11 +112,10 @@ class Linguator_Table_String extends WP_List_Table {
 	 */
 	public function column_cb( $item ) {
 		return sprintf(
-			'<label class="screen-reader-text" for="cb-select-%1$s">%2$s</label><input id="cb-select-%1$s" type="checkbox" name="strings[]" value="%1$s" %3$s />',
+			'<label class="screen-reader-text" for="cb-select-%1$s">%2$s</label><input id="cb-select-%1$s" type="checkbox" name="strings[]" value="%1$s" />',
 			esc_attr( isset( $item['row'] ) ? $item['row'] : '' ),
 			/* translators:  accessibility text, %s is a string potentially in any language */
-			sprintf( __( 'Select %s', 'translate-words' ), format_to_edit( $item['string'] ) ),
-			disabled( empty( $item['icl'] ), true, false ) // Only strings registered with WPML API can be removed.
+			sprintf( __( 'Select %s', 'translate-words' ), format_to_edit( $item['string'] ) )
 		);
 	}
 
@@ -459,6 +458,10 @@ class Linguator_Table_String extends WP_List_Table {
 		// Unregisters strings registered through WPML API
 		if ( $this->current_action() === 'delete' && ! empty( $_POST['strings'] ) && function_exists( 'icl_unregister_string' ) && current_user_can( 'manage_options' ) ) {
 			foreach ( array_map( 'sanitize_key', $_POST['strings'] ) as $key ) {
+				// Selection is available for every row. Only WPML registrations can be removed.
+				if ( empty( $this->strings[ $key ]['icl'] ) ) {
+					continue;
+				}
 				icl_unregister_string( $this->strings[ $key ]['context'], $this->strings[ $key ]['name'] );
 			}
 		}

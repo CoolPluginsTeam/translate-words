@@ -31,8 +31,31 @@ const DropdownRenderLangauage = ({ flagUrl }) => {
 }
 
 
+// The menu remounts on each open. Only decode flags that scroll into view.
+const flagObserver = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
+  for (const { target, isIntersecting } of entries) {
+    if (!isIntersecting) continue
+    target.src = target.dataset.src
+    flagObserver.unobserve(target)
+  }
+})
+
+const LanguageFlag = ({ src, defer }) => {
+  const image = React.useRef(null)
+  const lazy = defer && flagObserver
+  React.useEffect(() => {
+    if (!lazy) return
+    const flag = image.current
+    flagObserver.observe(flag)
+    return () => flagObserver.unobserve(flag)
+  }, [lazy, src])
+
+  return <img ref={image} className="lmat-flag" width={16} height={11} style={setupFlagStyle}
+    src={lazy ? undefined : src} data-src={lazy ? src : undefined} decoding="async" alt="" />
+}
+
 // Saved languages provide flag markup or a URL, while presets use a flag code.
-export const RenderedLanguage = ({ languageName, languageFlag, languageLocale }) => {
+export const RenderedLanguage = ({ languageName, languageFlag, languageLocale, deferFlag = false }) => {
   const flag = languageFlag?.trim() || ''
   const src = flag.startsWith('<')
     ? flag.match(/\ssrc\s*=\s*(["'])(.*?)\1/i)?.[2]?.replace(/&(?:amp|#038);/g, '&')
@@ -40,7 +63,7 @@ export const RenderedLanguage = ({ languageName, languageFlag, languageLocale })
 
   return (
     <span>
-      {src && <img className="lmat-flag" width={16} height={11} style={setupFlagStyle} src={src} alt="" />}
+      {src && <LanguageFlag key={src} src={src} defer={deferFlag} />}
       {" " + languageName + " - " + languageLocale}
     </span>
   )
@@ -191,7 +214,7 @@ const Languages = () => {
             searchFn={(query) => {
               // Always filter from the original full list to avoid getting stuck
               const filtered = lmat_all_languages.filter(lang =>
-                (lang.name.toLowerCase().includes(query.toLowerCase()) || lang.locale.toLowerCase().includes(query.toLowerCase()) || lang.label.toLowerCase().includes(query.toLowerCase())) &&
+                (lang.name.toLowerCase().includes(query.toLowerCase()) || lang.locale.toLowerCase().includes(query.toLowerCase()) || lang.label?.toLowerCase().includes(query.toLowerCase())) &&
                 !languagesArray?.some(sl => sl.locale === lang.locale)
               );
               setValidLanguages(filtered);
@@ -213,14 +236,14 @@ const Languages = () => {
                 <span className="text-gray-500">{sprintf(__('None (%s)', 'translate-words'), __('Clear selection', 'translate-words'))}</span>
               </Select.Option>
               {
-                validLanguages.map((language, index) => (
+                validLanguages.map(language => (
                   <Select.Option
-                    key={index}
+                    key={language.locale}
                     value={language}
                   >
                     {
                       language?.name && language?.flag &&
-                      <RenderedLanguage languageName={language?.name} languageFlag={language?.flag} flagUrl={false} languageLocale={language?.locale} />
+                      <RenderedLanguage languageName={language?.name} languageFlag={language?.flag} deferFlag languageLocale={language?.locale} />
                     }
                   </Select.Option>
                 ))

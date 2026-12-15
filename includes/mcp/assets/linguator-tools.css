@@ -39,8 +39,8 @@
 .linguator-mcp-access .linguator-mcp-access-head { padding: 28px 30px; background: linear-gradient(120deg, var(--linguator-mcp-accent-soft), #fff 75%); }
 .linguator-mcp-access-head h2 { margin: 8px 0; padding: 0; font-size: 26px; font-weight: 650; }
 .linguator-mcp-access-head p { margin: 0; color: var(--linguator-mcp-muted); font-size: 14px; }
-.linguator-mcp-access-head .linguator-mcp-access-capability-note { margin-top: 10px; font-size: 12px; }
-.linguator-mcp-access-eyebrow { color: var(--linguator-mcp-accent); font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.linguator-mcp-access-head .linguator-mcp-access-capability-note { margin-top: 10px; font-size: 14px; }
+.linguator-mcp-access-eyebrow { color: var(--linguator-mcp-accent); font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
 .linguator-mcp-access .linguator-mcp-notice.is-success { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; padding: 12px 16px; border: 1px solid var(--linguator-mcp-ok-line); background: var(--linguator-mcp-ok-bg); color: var(--linguator-mcp-ok); }
 .linguator-mcp-access .linguator-mcp-notice.is-success::before { content: '\2713'; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--linguator-mcp-ok); color: #fff; font-weight: 700; }
 .linguator-mcp-access-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; margin-bottom: 20px; border: 1px solid var(--linguator-mcp-border); border-radius: 8px; background: #fff; flex-wrap: wrap; }
@@ -48,7 +48,7 @@
 .linguator-mcp-access-role > label { font-weight: 600; }
 .linguator-mcp-access select { min-height: 38px; border-radius: 6px; border-color: var(--linguator-mcp-border); }
 .linguator-mcp-access-role select { min-width: 190px; }
-.linguator-mcp-access-summary { padding: 5px 10px; border-radius: 20px; background: var(--linguator-mcp-subtle); color: var(--linguator-mcp-muted); font-size: 12px; white-space: nowrap; }
+.linguator-mcp-access-summary { padding: 5px 10px; border-radius: 20px; background: var(--linguator-mcp-subtle); color: var(--linguator-mcp-muted); font-size: 14px; white-space: nowrap; }
 .linguator-mcp-access-presets { display: flex; gap: 8px; }
 .linguator-mcp-access-filterbar { display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--linguator-mcp-border); border-bottom: 0; border-radius: 8px 8px 0 0; background: var(--linguator-mcp-subtle); }
 .linguator-mcp-access-search { flex: 1; }
@@ -57,16 +57,16 @@
 .linguator-mcp-access-table { min-width: 760px; border-color: var(--linguator-mcp-border); box-shadow: none; }
 .linguator-mcp-access.is-enhanced .linguator-mcp-access-table { min-width: 0; width: 100%; }
 .linguator-mcp-access-table th, .linguator-mcp-access-table td { vertical-align: middle; padding: 18px; }
-.linguator-mcp-access-table thead th { padding-block: 12px; background: var(--linguator-mcp-subtle); font-size: 12px; color: var(--linguator-mcp-muted); font-weight: 600; }
+.linguator-mcp-access-table thead th { padding-block: 12px; background: var(--linguator-mcp-subtle); font-size: 14px; color: var(--linguator-mcp-muted); font-weight: 600; }
 .linguator-mcp-access-table tbody tr:not(:last-child) > * { border-bottom: 1px solid var(--linguator-mcp-border); }
 .linguator-mcp-access-table tbody tr:hover { background: #fafbfc; }
 .linguator-mcp-access-table tbody th { min-width: 220px; font-weight: 400; }
 .linguator-mcp-access-table tbody th strong { display: block; margin-bottom: 4px; color: var(--linguator-mcp-text); font-size: 14px; }
-.linguator-mcp-access-description { display: block; max-width: 650px; color: var(--linguator-mcp-muted); font-size: 12px; line-height: 1.6; }
-.linguator-mcp-access-table code { display: inline-block; margin-top: 6px; background: transparent; padding: 0; font-size: 10px; color: #727b87; overflow-wrap: anywhere; }
+.linguator-mcp-access-description { display: block; max-width: 650px; color: var(--linguator-mcp-muted); font-size: 13px; line-height: 1.6; }
+.linguator-mcp-access-table code { display: inline-block; margin-top: 6px; background: transparent; padding: 0; font-size: 12px; color: #727b87; overflow-wrap: anywhere; }
 .linguator-mcp-access-table td, .linguator-mcp-access-table thead th:not(:first-child) { text-align: center; }
 .linguator-mcp-access-table td { width: 120px; }
-.linguator-mcp-access-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; white-space: nowrap; font-size: 11px; font-weight: 600; }
+.linguator-mcp-access-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; white-space: nowrap; font-size: 12px; font-weight: 600; }
 .linguator-mcp-access-badge.is-read { background: var(--linguator-mcp-ok-bg); color: var(--linguator-mcp-ok); }
 .linguator-mcp-access-badge.is-write { background: #eef2ff; color: #4338ca; }
 .linguator-mcp-access-badge.is-destructive { background: var(--linguator-mcp-bad-bg); color: var(--linguator-mcp-bad); }
@@ -78,11 +78,11 @@
 .linguator-mcp-access-toggle input:checked + .linguator-mcp-access-switch::after { transform: translateX(16px); }
 .linguator-mcp-access-toggle input:focus-visible + .linguator-mcp-access-switch { outline: 2px solid var(--linguator-mcp-accent); outline-offset: 3px; }
 .linguator-mcp-access-empty { text-align: center; padding: 28px; color: var(--linguator-mcp-muted); border: 1px solid var(--linguator-mcp-border); border-top: 0; margin: 0; }
-.linguator-mcp-access-help { margin: 22px 0; color: var(--linguator-mcp-muted); font-size: 12px; }
+.linguator-mcp-access-help { margin: 22px 0; color: var(--linguator-mcp-muted); font-size: 14px; }
 .linguator-mcp-access-help summary { cursor: pointer; font-weight: 600; color: var(--linguator-mcp-text); }
-.linguator-mcp-access-help p { font-size: 12px; }
+.linguator-mcp-access-help p { font-size: 14px; }
 .linguator-mcp-access-footer { display: flex; position: sticky; bottom: 0; z-index: 2; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0 4px; background: white; border-top: 1px solid var(--linguator-mcp-border); }
-.linguator-mcp-access-footer > span { font-size: 12px; color: var(--linguator-mcp-muted); }
+.linguator-mcp-access-footer > span { font-size: 14px; color: var(--linguator-mcp-muted); }
 .linguator-mcp-access-footer > span.is-dirty { color: var(--linguator-mcp-warn); }
 .linguator-mcp-access-footer > div { display: flex; gap: 8px; }
 .linguator-mcp-access-footer .button:disabled { cursor: not-allowed; }
@@ -184,7 +184,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 	background: #fff;
 	box-shadow: inset 1px 1px 2px #00000010;
 	color: var(--linguator-mcp-text);
-	font-size: 13px;
+	font-size: 14px;
 	line-height: 1.25;
 	text-decoration: none;
 	transition: background-color 0.2s, color 0.2s, border-color 0.2s;
@@ -251,7 +251,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 	border-radius: 999px;
 	background: var(--linguator-mcp-subtle);
 	color: var(--linguator-mcp-muted);
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 600;
 	white-space: nowrap;
 }
@@ -267,7 +267,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 	border-radius: 8px;
 	background: #fff;
 	color: var(--linguator-mcp-accent);
-	font-size: 13px;
+	font-size: 14px;
 	font-weight: 600;
 	text-decoration: none;
 	transition: background-color 0.15s, color 0.15s;
@@ -290,7 +290,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 	gap: 6px;
 	margin: 12px 0 0;
 	color: var(--linguator-mcp-muted);
-	font-size: 12px;
+	font-size: 14px;
 }
 
 .linguator-mcp-assure .linguator-mcp-icon {
@@ -365,7 +365,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 
 .linguator-mcp-stat-label {
 	color: var(--linguator-mcp-muted);
-	font-size: 11px;
+	font-size: 13px;
 	font-weight: 700;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
@@ -415,7 +415,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 	display: block;
 	margin-top: 4px;
 	color: var(--linguator-mcp-muted);
-	font-size: 12px;
+	font-size: 14px;
 	line-height: 1.45;
 }
 
@@ -522,7 +522,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 	flex: none;
 	min-width: 88px;
 	color: var(--linguator-mcp-muted);
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 600;
 }
 
@@ -535,7 +535,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 	border-radius: 8px;
 	background: var(--linguator-mcp-subtle);
 	font-family: var(--linguator-mcp-mono);
-	font-size: 12px;
+	font-size: 14px;
 	white-space: nowrap;
 }
 
@@ -553,7 +553,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 	border-radius: 8px 8px 0 0;
 	background: none;
 	color: var(--linguator-mcp-muted);
-	font-size: 13px;
+	font-size: 14px;
 	cursor: pointer;
 }
 
@@ -591,7 +591,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 	background: var(--linguator-mcp-term);
 	color: #e2e8f0;
 	font-family: var(--linguator-mcp-mono);
-	font-size: 12px;
+	font-size: 14px;
 	line-height: 1.65;
 }
 
@@ -622,7 +622,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 	border-radius: 8px;
 	background: var(--linguator-mcp-warn-bg);
 	color: #5b3a07;
-	font-size: 13px;
+	font-size: 14px;
 	line-height: 1.55;
 }
 
@@ -721,7 +721,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 	border-radius: 6px;
 	background: transparent;
 	color: var(--linguator-mcp-text);
-	font-size: 13px;
+	font-size: 14px;
 	font-weight: 500;
 	cursor: pointer;
 	transition: background 0.12s, color 0.12s;
@@ -752,7 +752,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 	border-radius: 10px;
 	background: var(--linguator-mcp-ok-bg);
 	color: #14532d;
-	font-size: 13px;
+	font-size: 14px;
 }
 
 .linguator-mcp-banner[hidden] {
@@ -819,7 +819,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 	border-radius: 999px;
 	background: var(--linguator-mcp-subtle);
 	color: var(--linguator-mcp-muted);
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 600;
 	text-align: center;
 }
@@ -857,12 +857,12 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 .linguator-mcp-pack-desc {
 	margin: 2px 0 0;
 	color: var(--linguator-mcp-muted);
-	font-size: 12px;
+	font-size: 14px;
 }
 
 .linguator-mcp-pack-count {
 	color: var(--linguator-mcp-muted);
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 600;
 }
 
@@ -885,7 +885,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 }
 
 .linguator-mcp-group-name {
-	font-size: 11px;
+	font-size: 13px;
 	font-weight: 700;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
@@ -893,7 +893,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 }
 
 .linguator-mcp-group-count {
-	font-size: 11px;
+	font-size: 13px;
 	font-weight: 600;
 	color: var(--linguator-mcp-muted);
 }
@@ -961,7 +961,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 
 .linguator-mcp-tool-desc {
 	color: var(--linguator-mcp-muted);
-	font-size: 12px;
+	font-size: 14px;
 	line-height: 1.5;
 }
 
@@ -1002,7 +1002,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 	display: block;
 	margin: 0 0 10px;
 	color: var(--linguator-mcp-muted);
-	font-size: 11px;
+	font-size: 13px;
 	font-weight: 700;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
@@ -1013,14 +1013,14 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 	align-items: flex-start;
 	justify-content: space-between;
 	gap: 12px;
-	font-size: 13px;
+	font-size: 14px;
 	line-height: 1.5;
 }
 
 .linguator-mcp-example ul {
 	margin: 0;
 	padding-left: 18px;
-	font-size: 13px;
+	font-size: 14px;
 	line-height: 1.6;
 	list-style: disc;
 }
@@ -1039,7 +1039,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 
 .linguator-mcp-tool-full > summary {
 	color: var(--linguator-mcp-muted);
-	font-size: 12px;
+	font-size: 14px;
 	cursor: pointer;
 }
 
@@ -1056,7 +1056,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 	border-radius: 8px;
 	background: var(--linguator-mcp-surface);
 	color: var(--linguator-mcp-muted);
-	font-size: 12px;
+	font-size: 14px;
 	line-height: 1.6;
 }
 
@@ -1065,7 +1065,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 	padding: 2px 9px;
 	border: 1px solid transparent;
 	border-radius: 999px;
-	font-size: 11px;
+	font-size: 12px;
 	font-weight: 600;
 	letter-spacing: 0.2px;
 	white-space: nowrap;
@@ -1115,7 +1115,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 .linguator-mcp-foot {
 	margin: 2px 0 0;
 	color: var(--linguator-mcp-muted);
-	font-size: 12px;
+	font-size: 14px;
 }
 
 @media (max-width: 782px) {
@@ -1196,7 +1196,7 @@ body.linguator-mcp-screen .wrap > .update-nag {
 	border-radius: 8px;
 	background: var(--linguator-mcp-surface);
 	box-shadow: var(--linguator-mcp-shadow);
-	font-size: 13px;
+	font-size: 14px;
 	font-weight: 500;
 	transition: border-color 0.12s, background 0.12s;
 }
@@ -1239,7 +1239,7 @@ body.linguator-mcp-screen .wrap > .update-nag {
 	background: var(--linguator-mcp-term-bar);
 	color: #94a3b8;
 	font-family: var(--linguator-mcp-mono);
-	font-size: 11px;
+	font-size: 13px;
 }
 
 .linguator-mcp-term-title {
@@ -1267,7 +1267,7 @@ body.linguator-mcp-screen .wrap > .update-nag {
 	background: transparent;
 	color: #cbd5e1;
 	font-family: inherit;
-	font-size: 11px;
+	font-size: 13px;
 	cursor: pointer;
 	transition: background 0.12s, color 0.12s;
 }
@@ -1295,7 +1295,7 @@ body.linguator-mcp-screen .wrap > .update-nag {
 	box-shadow: none;
 	color: #e2e8f0;
 	font-family: var(--linguator-mcp-mono);
-	font-size: 12px;
+	font-size: 14px;
 	line-height: 1.6;
 	outline: 0;
 	resize: vertical;
@@ -1314,7 +1314,7 @@ body.linguator-mcp-screen .wrap > .update-nag {
 	border: 1px solid var(--linguator-mcp-border);
 	border-radius: 999px;
 	background: var(--linguator-mcp-subtle);
-	font-size: 13px;
+	font-size: 14px;
 }
 
 .linguator-mcp-status[hidden],
@@ -1381,7 +1381,7 @@ body.linguator-mcp-screen .wrap > .update-nag {
 	border-radius: 7px;
 	background: var(--linguator-mcp-accent-soft);
 	color: var(--linguator-mcp-accent);
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 600;
 	line-height: 1.5;
 	box-shadow: none;
@@ -1432,14 +1432,14 @@ body.linguator-mcp-screen .wrap > .update-nag {
 	border-bottom: 1px solid var(--linguator-mcp-border);
 	background: var(--linguator-mcp-subtle);
 	color: var(--linguator-mcp-muted);
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 600;
 }
 
 .linguator-mcp-connections-table tbody td {
 	border-bottom: 1px solid var(--linguator-mcp-border);
 	color: var(--linguator-mcp-text);
-	font-size: 13px;
+	font-size: 14px;
 	transition: background-color 0.15s;
 }
 
@@ -1465,7 +1465,7 @@ body.linguator-mcp-screen .wrap > .update-nag {
 	padding: 4px 9px;
 	border: 1px solid var(--linguator-mcp-border);
 	border-radius: 999px;
-	font-size: 11px;
+	font-size: 12px;
 	font-weight: 600;
 	white-space: nowrap;
 }
@@ -1498,7 +1498,7 @@ body.linguator-mcp-screen .wrap > .update-nag {
 	display: block;
 	margin-top: 3px;
 	color: var(--linguator-mcp-muted);
-	font-size: 11px;
+	font-size: 13px;
 }
 
 .linguator-mcp-connections-table th:last-child,
@@ -1565,7 +1565,7 @@ body.linguator-mcp-screen .wrap > .update-nag {
 
 .linguator-mcp-manual-note {
 	color: var(--linguator-mcp-muted);
-	font-size: 12px;
+	font-size: 14px;
 }
 
 @keyframes linguator-mcp-spin {
@@ -1631,11 +1631,11 @@ body.linguator-mcp-screen .wrap > .update-nag {
 	flex: 1;
 	flex-direction: column;
 	min-width: 0;
-	font-size: 12px;
+	font-size: 14px;
 }
 
 .linguator-mcp-ready-text strong {
-	font-size: 13px;
+	font-size: 14px;
 }
 
 .linguator-mcp-ready-actions {
@@ -1656,7 +1656,7 @@ body.linguator-mcp-screen .wrap > .update-nag {
 	border-radius: 6px;
 	background: #fff;
 	color: var(--linguator-mcp-accent);
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 600;
 	cursor: pointer;
 }
@@ -1678,7 +1678,7 @@ body.linguator-mcp-screen .wrap > .update-nag {
 	border: 0;
 	background: none;
 	color: var(--linguator-mcp-muted);
-	font-size: 12px;
+	font-size: 14px;
 	cursor: pointer;
 }
 
@@ -1736,7 +1736,7 @@ body.linguator-mcp-screen .wrap > .update-nag {
 .linguator-mcp-cli-label {
 	display: block;
 	margin: 0 0 8px;
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 600;
 }
 
@@ -1752,7 +1752,7 @@ body.linguator-mcp-screen .wrap > .update-nag {
 	min-height: 30px;
 	padding: 0 14px;
 	border-radius: 6px;
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 600;
 }
 
@@ -1798,7 +1798,7 @@ body.linguator-mcp-screen .wrap > .update-nag {
 .linguator-mcp-try-label {
 	display: block;
 	margin: 0 0 8px;
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 600;
 }
 
@@ -1817,7 +1817,7 @@ body.linguator-mcp-screen .wrap > .update-nag {
 	border: 1px solid var(--linguator-mcp-border);
 	border-radius: 8px;
 	background: var(--linguator-mcp-subtle);
-	font-size: 12px;
+	font-size: 14px;
 }
 
 .linguator-mcp-try-text::before {
@@ -1867,7 +1867,7 @@ body.linguator-mcp-screen .wrap > .update-nag {
 	border-radius: 6px;
 	background: #111827;
 	color: #fff;
-	font-size: 11px;
+	font-size: 13px;
 	font-weight: 600;
 	line-height: 1.3;
 	white-space: nowrap;
@@ -1893,7 +1893,7 @@ body.linguator-mcp-screen .wrap > .update-nag {
 	align-items: center;
 	gap: 10px;
 	margin: 0 0 8px;
-	font-size: 13px;
+	font-size: 14px;
 	counter-increment: linguator-mcp-mini;
 }
 
@@ -1914,7 +1914,7 @@ body.linguator-mcp-screen .wrap > .update-nag {
 
 .linguator-mcp-mini-note {
 	color: var(--linguator-mcp-muted);
-	font-size: 12px;
+	font-size: 14px;
 }
 
 .linguator-mcp-advanced {
@@ -1923,7 +1923,7 @@ body.linguator-mcp-screen .wrap > .update-nag {
 
 .linguator-mcp-advanced > summary {
 	color: var(--linguator-mcp-muted);
-	font-size: 12px;
+	font-size: 14px;
 	cursor: pointer;
 }
 

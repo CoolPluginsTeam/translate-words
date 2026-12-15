@@ -276,6 +276,7 @@ const Migration = ({ onComplete, onSkip }) => {
               {isDetecting && selectedPlugin === 'wpml' ? __('Detecting...', 'translate-words') : __('Detect WPML', 'translate-words')}
             </Button>
             <Button
+              className="lmat-skip-migration"
               onClick={handleSkip}
               disabled={isDetecting || isMigrating}
               variant="outline"
@@ -382,6 +383,7 @@ const Migration = ({ onComplete, onSkip }) => {
               </p>
               <div className="flex gap-3">
                 <Button
+                  className="lmat-skip-migration"
                   onClick={handleSkip}
                   disabled={isMigrating || isDetecting}
                   variant="outline"

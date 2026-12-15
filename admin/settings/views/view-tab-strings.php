@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use Linguator\Admin\Controllers\Linguator_Admin_Base;
 ?>
-<div class="form-wrap lmat-ui-legacy lmat-strings-page">
+<div class="form-wrap lmat-strings-page">
 	<form id="string-translation" method="post" action="<?php echo esc_url( add_query_arg( 'noheader', 'true' ) ); ?>">
         <div class="lmat-page-heading"><div class="lmat-page-heading-row"><h1><?php esc_html_e( 'Static Strings', 'translate-words' ); ?></h1><button type="button" class="button button-primary" onclick="document.getElementById('submit').click();"><?php esc_html_e( 'Save Changes', 'translate-words' ); ?></button></div><p><?php esc_html_e( 'Translate WordPress site options, date and time formats, and registered plugin or theme strings across all configured languages.', 'translate-words' ); ?></p></div>
         <div class="lmat-strings-table-card">

@@ -863,7 +863,7 @@ class Settings extends Abstract_Controller {
 		if ( get_transient( $rate_limit_key ) ) {
 			return new WP_Error(
 				'lmat_ai_provider_rate_limited',
-				__( 'Gemini free tier rate limit exceeded. Please wait and try again.', 'translate-words' ),
+				__( 'Gemini API limit reached. Check the quota for your project and retry after the limit resets.', 'translate-words' ),
 				array( 'status' => 429 )
 			);
 		}
@@ -924,17 +924,20 @@ class Settings extends Abstract_Controller {
 		} catch ( \Exception $e ) {
 			$msg = strtolower( (string) $e->getMessage() );
 			$is_rate_limited =
+				429 === (int) $e->getCode() ||
 				( false !== strpos( $msg, '429' ) ) ||
 				( false !== strpos( $msg, 'too many requests' ) ) ||
 				( false !== strpos( $msg, 'rate limit' ) ) ||
-				( false !== strpos( $msg, 'ratelimit' ) );
+				( false !== strpos( $msg, 'ratelimit' ) ) ||
+				( false !== strpos( $msg, 'quota' ) ) ||
+				( false !== strpos( $msg, 'resource_exhausted' ) );
 
 			if ( $is_rate_limited ) {
 				delete_transient( $debounce_key );
 				set_transient( $rate_limit_key, 1, 60 );
 				return new WP_Error(
 					'lmat_ai_provider_rate_limited',
-					__( 'Gemini free tier rate limit exceeded. Please wait and try again.', 'translate-words' ),
+					__( 'Gemini API limit reached. Check the quota for your project and retry after the limit resets.', 'translate-words' ),
 					array( 'status' => 429 )
 				);
 			}

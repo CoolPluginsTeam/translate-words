@@ -19,7 +19,7 @@ use Linguator\Settings\Controllers\Linguator_Settings;
 use Linguator\Admin\Controllers\Linguator_Admin_Base;
 
 ?>
-<section class="lmat-ui-legacy lmat-languages-page">
+<section class="lmat-languages-page">
 <div class="lmat-page-heading"><h1><?php esc_html_e( 'Manage Languages', 'translate-words' ); ?></h1><p><?php esc_html_e( 'Add new site languages, configure WordPress locales, and manage your default language.', 'translate-words' ); ?></p></div>
 <div id="col-container">
 	<div id="main-col-container">

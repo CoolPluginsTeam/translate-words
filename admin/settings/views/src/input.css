@@ -82,6 +82,28 @@
     border-right: 1px solid #d1d5db;
 }
 
+/* Keep scrolling and painting local to the wizard's language list. */
+#lmat-setup [role="listbox"] > .overflow-y-auto {
+  contain: layout paint;
+  overscroll-behavior: contain;
+}
+#lmat-setup [role="listbox"] [role="option"] {
+  transition-property: background-color, color;
+}
+
+#lmat-setup button.lmat-skip-migration {
+  margin-inline-start: auto;
+  background: #187a32;
+  border-color: transparent;
+  box-shadow: none;
+  color: #fff;
+  text-decoration: none;
+}
+#lmat-setup button.lmat-skip-migration:hover {
+  color: #fff;
+  background: #125f27;
+}
+
 /* Keep the original wizard steps visible when the admin sidebar reduces the available width. */
 @media (max-width: 1200px) {
   #lmat-setup .setup-body .grow,

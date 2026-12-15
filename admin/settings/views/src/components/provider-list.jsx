@@ -21,9 +21,9 @@ const getAvailableLanguages = () => Object.entries(getChromeAiSetupData().all_la
  *
  * @param {'chrome'|'edge'} type        Built-in AI provider.
  * @param {string}          browserType Chrome | Edge | Other.
- * @return {'unsupported'|'checking'|'ready'|'setup'}
+ * @param {boolean} enabled Whether the live setup card owns the provider status.
  */
-const useBuiltInAiStatus = (type, browserType) => {
+const useBuiltInAiStatus = (type, browserType, enabled) => {
     const requiredBrowser = 'edge' === type ? 'Edge' : 'Chrome';
     const unsupported = requiredBrowser !== browserType;
     const [status, setStatus] = useState(unsupported ? 'unsupported' : 'checking');
@@ -39,6 +39,11 @@ const useBuiltInAiStatus = (type, browserType) => {
 
         if (!Framework) {
             setStatus('setup');
+            return undefined;
+        }
+
+        // Avoid a second availability check racing the setup card's live result.
+        if (enabled) {
             return undefined;
         }
 
@@ -63,15 +68,15 @@ const useBuiltInAiStatus = (type, browserType) => {
         return () => {
             cancelled = true;
         };
-    }, [unsupported]);
+    }, [unsupported, enabled]);
 
-    return status;
+    return [status, setStatus];
 };
 
 /**
  * Chrome / Edge AI setup card (detects what the browser needs and offers a live preview).
  */
-export const ChromeAiSetupCard = ({ browserType, chromeEnabled, edgeEnabled }) => {
+export const ChromeAiSetupCard = ({ browserType, chromeEnabled, edgeEnabled, onStatusChange }) => {
     const containerRef = useRef(null);
     let forceProvider = 'chrome';
 
@@ -91,7 +96,18 @@ export const ChromeAiSetupCard = ({ browserType, chromeEnabled, edgeEnabled }) =
 
         const data = getChromeAiSetupData();
 
+        let active = true;
         new Framework(container, {
+            onStatusChange: (state) => {
+                if (!active || !onStatusChange) return;
+                if (state === 'available') {
+                    onStatusChange('ready');
+                } else if (state === 'checking' || state === 'downloading') {
+                    onStatusChange('checking');
+                } else {
+                    onStatusChange('setup');
+                }
+            },
             sourceLanguage: data.source_language || 'en',
             sourceLanguageLabel: data.source_language_label || 'English',
             availableLanguages: getAvailableLanguages(),
@@ -106,9 +122,10 @@ export const ChromeAiSetupCard = ({ browserType, chromeEnabled, edgeEnabled }) =
         });
 
         return () => {
+            active = false;
             container.innerHTML = '';
         };
-    }, [forceProvider]);
+    }, [forceProvider, onStatusChange]);
 
     return <div className="lmat-chrome-ai-setup" ref={containerRef} />;
 };
@@ -257,12 +274,12 @@ const ProviderList = ({
     externalConfigured = {},
     onExternalStatus = () => {},
 }) => {
-    const chromeStatus = useBuiltInAiStatus('chrome', browserType);
-    const edgeStatus = useBuiltInAiStatus('edge', browserType);
     const showChromeRow = 'Edge' !== browserType;
     const showEdgeRow = 'Chrome' !== browserType;
     const chromeEnabled = Boolean(providers.chrome_local_ai.enabled);
     const edgeEnabled = Boolean(providers.edge_local_ai.enabled);
+    const [chromeStatus, setChromeStatus] = useBuiltInAiStatus('chrome', browserType, chromeEnabled);
+    const [edgeStatus, setEdgeStatus] = useBuiltInAiStatus('edge', browserType, edgeEnabled);
     const showSetupCard = (showChromeRow && 'Chrome' === browserType && chromeEnabled)
         || (showEdgeRow && 'Edge' === browserType && edgeEnabled)
         || ('Other' === browserType && (chromeEnabled || edgeEnabled));
@@ -311,7 +328,12 @@ const ProviderList = ({
         <div className="lmat-engines">
             <ConnectionTests />
             {showSetupCard && (
-                <ChromeAiSetupCard browserType={browserType} chromeEnabled={chromeEnabled} edgeEnabled={edgeEnabled} />
+                <ChromeAiSetupCard
+                    browserType={browserType}
+                    chromeEnabled={chromeEnabled}
+                    edgeEnabled={edgeEnabled}
+                    onStatusChange={browserType === 'Chrome' ? setChromeStatus : browserType === 'Edge' ? setEdgeStatus : undefined}
+                />
             )}
 
             {/* Setup cards of external providers (such as an account connection), shown while the provider is on.

@@ -2,12 +2,12 @@
 (function () {
     'use strict';
     function arrangeSettings() {
-        const page = document.querySelector('.lmat-ui-refresh, .lmat-ui-legacy');
+        const page = document.querySelector('.lmat-ui-refresh, :is(.lmat-languages-page, .lmat-strings-page)');
         if (!page) return;
         const heading = page.querySelector('.lmat-heading-host, .lmat-page-heading');
         const notices = document.querySelector('.lmat-admin-notices');
         if (heading && notices && heading.nextElementSibling !== notices) heading.after(notices);
-        const reviews = document.querySelectorAll('.lmat-admin-notices .cpfm-rv, .lmat-ui-refresh .cpfm-rv, .lmat-ui-legacy .cpfm-rv');
+        const reviews = document.querySelectorAll('.lmat-admin-notices .cpfm-rv, .lmat-ui-refresh .cpfm-rv, :is(.lmat-languages-page, .lmat-strings-page) .cpfm-rv');
         if (heading && reviews.length) {
             let reviewSlot = page.querySelector('.lmat-review-notice-slot');
             if (!reviewSlot) {
@@ -54,7 +54,42 @@
         const empty = card.querySelector('[data-lmat-language-empty]');
         if (empty) empty.hidden = !query || !rows.length || matches > 0;
     }
+    function initStaticStrings() {
+        const form = document.getElementById('string-translation');
+        if (!form) return;
+        const save = form.querySelector('.lmat-page-heading .button-primary');
+        const fields = form.querySelectorAll('.translation input:enabled, .translation textarea:enabled, input[name="clean"]');
+        function updateSave() {
+            save.disabled = !Array.from(fields).some(field => field.type === 'checkbox'
+                ? field.checked !== field.defaultChecked
+                : field.value !== field.defaultValue);
+        }
+        if (save) {
+            form.addEventListener('input', updateSave);
+            form.addEventListener('change', updateSave);
+            window.addEventListener('pageshow', updateSave);
+            updateSave();
+        }
+
+        // WordPress handles row selection. Reflect partial selection and empty results.
+        const headers = form.querySelectorAll('thead .check-column input, tfoot .check-column input');
+        const rows = form.querySelectorAll('tbody .check-column input[type="checkbox"]:enabled');
+        function updateSelection() {
+            const count = Array.from(rows).filter(row => row.checked).length;
+            headers.forEach(header => {
+                header.disabled = !rows.length;
+                header.checked = !!rows.length && count === rows.length;
+                header.indeterminate = count > 0 && count < rows.length;
+            });
+        }
+        form.addEventListener('change', event => {
+            if (event.target.matches('.check-column input[type="checkbox"]')) updateSelection();
+        });
+        updateSelection();
+    }
+
     function start() {
+        initStaticStrings();
         arrangeSettings();
         document.addEventListener('input', function (event) {
             if (!event.target.matches('[data-lmat-language-filter]')) return;

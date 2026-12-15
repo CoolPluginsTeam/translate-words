@@ -121,7 +121,7 @@ const Default = () => {
             searchFn={(query) => {
               // Always filter from the original full list to avoid getting stuck
               const filtered = originalListLanguages.current.filter(lang =>
-                (lang.name.toLowerCase().includes(query.toLowerCase()) || lang.locale.toLowerCase().includes(query.toLowerCase()) || lang.label.toLowerCase().includes(query.toLowerCase()))
+                (lang.name.toLowerCase().includes(query.toLowerCase()) || lang.locale.toLowerCase().includes(query.toLowerCase()) || lang.label?.toLowerCase().includes(query.toLowerCase()))
               );
               setValidLanguages(filtered);
             }}
@@ -136,14 +136,14 @@ const Default = () => {
             />
             <Select.Options>
               {
-                validLanguages.map((language, index) => (
+                validLanguages.map(language => (
                   <Select.Option
-                    key={index}
+                    key={language.locale}
                     value={language}
                   >
                     {
                       language?.name && language?.flag &&
-                      <RenderedLanguage languageName={language?.name} languageFlag={language?.flag} flagUrl={true} languageLocale={language?.locale} />
+                      <RenderedLanguage languageName={language?.name} languageFlag={language?.flag} deferFlag languageLocale={language?.locale} />
                     }
                   </Select.Option>
                 ))

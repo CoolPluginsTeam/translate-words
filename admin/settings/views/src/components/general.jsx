@@ -118,7 +118,8 @@ const General = ({ data, setData }) => {
             const code = item.slug;
             return {
                 value: data.domains[code] || "",
-                name: `${item.name}-${item.locale}`,
+                name: item.name,
+                locale: item.locale,
                 code: code
             };
         });
@@ -657,17 +658,23 @@ const General = ({ data, setData }) => {
                                     ))
                                 }
                             </RadioButton.Group>
+                        </Container.Item>
+                        {/* Hide URL language info for default language */}
+                        <Container.Item>
+                            <p className='lmat-field-caption'>{forceLang === 3 ? __('Language Domains', 'translate-words') : __('Default Language & Permalinks', 'translate-words')}</p>
                             {
                                 forceLang === 3 &&
-                                <div className='flex flex-col gap-4'>
+                                <div className='lmat-domain-fields'>
                                     {
                                         domains.map((domain, index) => (
-                                            <Container.Item key={index}>
-                                                <Label size='sm' className='font-semibold'>
-                                                    {domain.name}<span style={{ color: "red" }}>*</span>
-                                                </Label>
+                                            <div className="lmat-domain-field" key={domain.code}>
+                                                <label htmlFor={`input-element-${index}`}>
+                                                    <span>{domain.name} <span className="lmat-domain-required" aria-hidden="true">*</span></span>
+                                                    <span className="lmat-domain-locale">{domain.locale}</span>
+                                                </label>
                                                 <Input
-                                                    aria-label="Text Input"
+                                                    aria-required="true"
+                                                    placeholder="https://example.com"
                                                     id={`input-element-${index}`}
                                                     size="sm"
                                                     type="text"
@@ -682,15 +689,11 @@ const General = ({ data, setData }) => {
                                                         setDomains(updatedDomains);
                                                     }}
                                                 />
-                                            </Container.Item>
+                                            </div>
                                         ))
                                     }
                                 </div>
                             }
-                        </Container.Item>
-                        {/* Hide URL language info for default language */}
-                        <Container.Item>
-                            <p className='lmat-field-caption'>{__('Default Language & Permalinks', 'translate-words')}</p>
                             {
                                 forceLang !== 3 &&
                                 <Checkbox
@@ -799,7 +802,7 @@ const General = ({ data, setData }) => {
                                                 <Checkbox
                                                     label={{
                                                         description: '',
-                                                        heading: <span className="lmat-content-type-label"><span>{postType.label.replace(/\s*\([^)]*\)\s*$/, '')}{isDisabled && <small>{__('Programmatically Active', 'translate-words')}</small>}</span><code>{postType.value}</code></span>
+                                                        heading: <span className="lmat-content-type-label"><span>{postType.label.replace(/\s*\([^)]*\)\s*$/, '')}{isDisabled && <small title={__('This post type is enabled automatically by Linguator or another plugin/theme, so it cannot be turned off here.', 'translate-words')}>{__('Always enabled (set by an integration)', 'translate-words')}</small>}</span><code>{postType.value}</code></span>
                                                     }}
                                                     className={isDisabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}
                                                     value={postType.value}

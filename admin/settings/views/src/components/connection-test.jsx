@@ -117,7 +117,7 @@ const ConnectionTestDialog = ({ provider, onClose }) => {
                     <div className="lmat-test-error" role="alert">
                         <p>{error.summary}</p>
                         {error.hint ? <p className="lmat-test-error-hint">{error.hint}</p> : null}
-                        {error.detail ? <p className="lmat-test-error-detail">{error.detail}</p> : null}
+                        {error.detail ? <details><summary>{__('Technical details', 'translate-words')}</summary><p className="lmat-test-error-detail">{error.detail}</p></details> : null}
                     </div>
                 ) : null}
             </div>

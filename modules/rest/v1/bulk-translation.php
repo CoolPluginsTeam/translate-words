@@ -751,7 +751,9 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 			// WP 7's builder returns failures as WP_Error instead of throwing. Map them to the same
 			// friendly messages, but keep timeouts intact so the split-and-retry logic still sees them.
 			if ( is_wp_error( $text ) && ! $this->ai_translate_is_timeout_error( $text ) ) {
-				return $this->ai_translate_map_generate_text_exception( new \RuntimeException( $text->get_error_message() ) );
+				$data = $text->get_error_data();
+				$status = is_array( $data ) ? (int) ( $data['status'] ?? 0 ) : 0;
+				return $this->ai_translate_map_generate_text_exception( new \RuntimeException( $text->get_error_message(), $status ) );
 			}
 
 			return $text;
@@ -966,8 +968,11 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 				);
 			}
 			if (
+				429 === (int) $e->getCode() ||
 				false !== stripos( $msg, '429' ) ||
-				false !== stripos( $msg, 'quota exceeded' ) ||
+				false !== stripos( $msg, 'quota' ) ||
+				false !== stripos( $msg, 'resource_exhausted' ) ||
+				false !== stripos( $msg, 'rate_limit' ) ||
 				false !== stripos( $msg, 'rate limit' ) ||
 				false !== stripos( $msg, 'too many requests' )
 			) {
