@@ -19,30 +19,6 @@
 	box-sizing: border-box;
 }
 
-/* Info strip above the list. */
-.lmat-engines .lmat-engine-note {
-	align-items: center;
-	background: #eef4ff;
-	border: 1px solid #cfe0f5;
-	border-radius: 8px;
-	display: flex;
-	gap: 10px;
-	margin-bottom: 16px;
-	padding: 12px 14px;
-}
-
-.lmat-engines .lmat-engine-note-icon {
-	color: #2271b1;
-	display: inline-flex;
-	flex-shrink: 0;
-}
-
-.lmat-engines .lmat-engine-note p {
-	color: #2271b1;
-	font-size: 13px;
-	margin: 0;
-	padding: 0;
-}
 
 .lmat-engines ul.lmat-engine-list {
 	list-style: none;
@@ -552,14 +528,14 @@
 	}
 }
 
-/* Chrome / Edge AI setup card shown above the list. */
-.lmat-chrome-ai-setup {
-	margin-bottom: 16px;
-}
-
-/* Setup card of an external provider (its plugin fills it). */
-.lmat-external-setup-card {
-	margin-bottom: 16px;
+/* Chrome / Edge AI setup card and an external provider's setup card (its plugin fills it),
+   shown under their own provider row like Gemini's API key form, so they need no card of their own. */
+.lmat-engine-extra .lmat-chrome-ai-setup .cais-card {
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	background: transparent;
 }
 /* Live translation tests appear only in Translation settings. */
 .lmat-test-dialog { padding: 0; border: 0; border-radius: 8px; width: calc(100% - 40px); max-width: 680px; max-height: 90vh; color: #111827; background: #fff; box-shadow: 0 20px 25px -5px rgba(0,0,0,.15); }

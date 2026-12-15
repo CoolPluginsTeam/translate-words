@@ -211,7 +211,7 @@ class Free_Vs_Pro_Tab {
 	}
 
 	/**
-	 * Prints a check or dash mark cell.
+	 * Prints a check or cross mark cell.
 	 *
 	 * @since 2.2.6
 	 *
@@ -233,7 +233,7 @@ class Free_Vs_Pro_Tab {
 		?>
 		<td class="lmat-fvp-col">
 			<span class="lmat-fvp-icon is-no" aria-hidden="true">
-				<svg viewBox="0 0 20 20" width="12" height="12" focusable="false"><path d="M5 10h10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+				<svg viewBox="0 0 20 20" width="12" height="12" focusable="false"><path d="M6 6l8 8M14 6l-8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
 			</span>
 			<span class="screen-reader-text"><?php esc_html_e( 'Not included', 'translate-words' ); ?></span>
 		</td>
@@ -276,9 +276,12 @@ class Free_Vs_Pro_Tab {
 		<div class="lmat-fvp">
 			<div class="lmat-fvp-card lmat-fvp-hero">
 				<div class="lmat-fvp-hero-text">
-					<span class="lmat-fvp-eyebrow"><?php esc_html_e( 'Compare plans', 'translate-words' ); ?></span>
+					<span class="lmat-fvp-eyebrow">
+						<svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3 7.5l3.8 3L10 4.5l3.2 6 3.8-3-1.6 8H4.6z" fill="currentColor"/></svg>
+						<?php esc_html_e( 'Upgrade to Pro', 'translate-words' ); ?>
+					</span>
 					<h2><?php esc_html_e( 'Linguator Free vs Pro', 'translate-words' ); ?></h2>
-					<p><?php esc_html_e( 'Everything in the free plugin stays free. Linguator Pro adds premium AI providers, translation quality tools, SEO-friendly URLs and WooCommerce support.', 'translate-words' ); ?></p>
+					<p><?php esc_html_e( 'Compare the features and choose the right plan for your multilingual website. Get more translation power, automation, and advanced options with Linguator Pro.', 'translate-words' ); ?></p>
 				</div>
 				<?php self::cta(); ?>
 			</div>

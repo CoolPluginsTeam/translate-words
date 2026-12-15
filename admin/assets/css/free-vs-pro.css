@@ -2,20 +2,21 @@
  * Linguator settings: "Free vs Pro" tab.
  *
  * Plain CSS, no build step. Scoped to .lmat-fvp and styled like the other settings tabs
- * (white cards, gray text, blue accent).
+ * (white cards, gray text, green accent).
  */
 .lmat-fvp {
-	--lmat-fvp-accent: #2563eb;
-	--lmat-fvp-accent-hover: #1d4ed8;
-	--lmat-fvp-accent-soft: #eff6ff;
+	--lmat-fvp-accent: #16a34a;
+	--lmat-fvp-accent-hover: #15803d;
+	--lmat-fvp-accent-soft: #f7fdf9;
+	--lmat-fvp-accent-border: #dcf5e3;
 	--lmat-fvp-text: #111827;
 	--lmat-fvp-muted: #4b5563;
 	--lmat-fvp-border: #e5e7eb;
 	--lmat-fvp-subtle: #f9fafb;
 	--lmat-fvp-ok: #16a34a;
 	--lmat-fvp-ok-bg: #dcfce7;
-	--lmat-fvp-no: #9ca3af;
-	--lmat-fvp-no-bg: #f3f4f6;
+	--lmat-fvp-no: #dc2626;
+	--lmat-fvp-no-bg: #fee2e2;
 
 	box-sizing: border-box;
 	max-width: 1100px;
@@ -45,8 +46,9 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 24px;
-	padding: 28px 32px;
-	background: linear-gradient(120deg, var(--lmat-fvp-accent-soft), #fff 70%);
+	padding: 24px 32px;
+	border-color: var(--lmat-fvp-accent-border);
+	background: linear-gradient(120deg, #fff 35%, var(--lmat-fvp-accent-soft));
 }
 
 .lmat-fvp-hero-text {
@@ -54,11 +56,20 @@
 }
 
 .lmat-fvp-eyebrow {
-	color: var(--lmat-fvp-accent);
-	font-size: 11px;
-	font-weight: 700;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 2px 9px;
+	border-radius: 999px;
+	background: #dcfce7;
+	color: #166534;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.6;
+}
+
+.lmat-fvp-eyebrow svg {
+	color: #ca8a04;
 }
 
 .lmat-fvp-hero h2 {

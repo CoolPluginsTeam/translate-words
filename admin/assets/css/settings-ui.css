@@ -125,8 +125,6 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(:is(.lmat-languages-page, .lmat-str
 .lmat-review-stars { color:#a43b07; letter-spacing:3px; }
 #lmat-settings .lmat-ui-refresh .lmat-review-card a { color:#30b230; font-size:14px; }
 #lmat-settings .lmat-ui-refresh textarea { max-width:100%; resize:vertical; }
-#lmat-settings .lmat-ui-refresh .lmat-engine-note { background:#f9fafb; border-color:#d7dcff; padding:10px 12px; }
-#lmat-settings .lmat-ui-refresh .lmat-engine-note p { font-size:13px; color:#555b70; margin:0; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-meta { flex-wrap:wrap; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-description { flex-basis:100%; padding-inline-start:40px; margin-top:-7px; color:#555b70; line-height:1.5; }
 #lmat-settings .lmat-ui-refresh .lmat-engine-name { flex:0 1 auto; white-space:normal; }
