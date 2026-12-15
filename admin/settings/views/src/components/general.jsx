@@ -802,7 +802,7 @@ const General = ({ data, setData }) => {
                                                 <Checkbox
                                                     label={{
                                                         description: '',
-                                                        heading: <span className="lmat-content-type-label"><span>{postType.label.replace(/\s*\([^)]*\)\s*$/, '')}{isDisabled && <small title={__('This post type is enabled automatically by Linguator or another plugin/theme, so it cannot be turned off here.', 'translate-words')}>{__('Always enabled (set by an integration)', 'translate-words')}</small>}</span><code>{postType.value}</code></span>
+                                                        heading: <span className="lmat-content-type-label"><span>{postType.label.replace(/\s*\([^)]*\)\s*$/, '')}{isDisabled && <small title={__('This post type is enabled automatically by Linguator or another plugin/theme, so it cannot be turned off here.', 'translate-words')}>{__('Always enabled ', 'translate-words')}</small>}</span><code>{postType.value}</code></span>
                                                     }}
                                                     className={isDisabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}
                                                     value={postType.value}
