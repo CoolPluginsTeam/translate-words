@@ -817,7 +817,9 @@ const General = ({ data, setData }) => {
                                 </div>
                         }
                     </Container.Item>
-                    <p className='lmat-section-note'>{__("Enable translation for custom post types such as products or events.", 'translate-words')}</p>
+                    {AvailablePostTypes.length > 0 && (
+                        <p className='lmat-section-note'>{__("Enable translation for custom post types such as products or events.", 'translate-words')}</p>
+                    )}
                 </Container>
                 <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
                 {/* Custom Taxonomies section */}
