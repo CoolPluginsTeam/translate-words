@@ -14,10 +14,10 @@ body:has(#lmat-settings-header) {
 }
 #lmat-settings-header { --lmat-blue: #30b230; }
 .lmat-header-end { display:none; }
-#lmat-settings-header .lmat-settings-header-tab-container { display:flex; flex-direction:row; align-items:center; gap:20px; padding:0 var(--lmat-header-gutter, 26px); min-height:70px; border-bottom:1px solid #e5e7eb; box-shadow:none; }
+#lmat-settings-header .lmat-settings-header-tab-container { display:flex; flex-direction:row; align-items:center; gap:20px; min-height:70px; border-bottom:1px solid #e5e7eb; box-shadow:none; }
 #lmat-settings-header .lmat-settings-header-logo { flex:0 0 auto; height:30px; padding-inline-end:22px; border-inline-end:1px solid #e5e7eb; }
 #lmat-settings-header .lmat-settings-header-logo img { height:30px; }
-#lmat-settings-header .lmat-settings-header-tab-list { flex:1; min-width:0; margin:0; gap:20px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; }
+#lmat-settings-header .lmat-settings-header-tab-list { flex:1; min-width:0; margin:0; gap:18px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; }
 #lmat-settings-header .lmat-settings-header-tab { padding:25px 0; white-space:nowrap; font-size:14px; color:#41465b; }
 #lmat-settings-header .lmat-settings-header-tab.active { color:var(--lmat-blue); }
 #lmat-settings-header .lmat-settings-header-tab.active:after { height:2px; background:var(--lmat-blue); }
