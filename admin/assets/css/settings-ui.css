@@ -49,7 +49,7 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(:is(.lmat-languages-page, .lmat-str
 #lmat-settings .lmat-ui-refresh .lmat-content-card { display:flex; flex-direction:column; gap:0; }
 #lmat-settings .lmat-ui-refresh .lmat-content-card > div { gap:12px; }
 #lmat-settings .lmat-ui-refresh .lmat-field-caption { font-size:13px; margin:0 0 8px; }
-#lmat-settings .lmat-ui-refresh .lmat-url-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; border-top:1px solid #e5e7eb; }
+#lmat-settings .lmat-ui-refresh .lmat-url-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin-inline-start: 44px; }
 #lmat-settings .lmat-ui-refresh .lmat-url-columns > div { min-width:0; }
 #lmat-settings .lmat-domain-fields { display:grid; gap:16px; }
 #lmat-settings .lmat-domain-field { min-width:0; }
@@ -496,7 +496,6 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(:is(.lmat-languages-page, .lmat-str
 #lmat-settings .lmat-ui-refresh .lmat-toggles-card h3:has(> svg) { position:relative; padding-inline-start:44px; min-height:20px; }
 #lmat-settings .lmat-ui-refresh .lmat-card label.font-bold > svg,
 #lmat-settings .lmat-ui-refresh .lmat-toggles-card h3 > svg { position:absolute; inset-inline-start:0; top:0; }
-#lmat-settings .lmat-ui-refresh .lmat-url-columns { margin-top:20px; }
 #lmat-settings .lmat-ui-refresh .lmat-translation-defaults > div > div:has(input[type=radio]) { margin-inline-start:44px; }
 #lmat-settings .lmat-ui-refresh .lmat-url-card input[type=radio],
 #lmat-settings .lmat-ui-refresh .lmat-translation-defaults input[type=radio] { width:14px; height:14px; min-width:14px; }
@@ -512,6 +511,10 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(:is(.lmat-languages-page, .lmat-str
 #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid,
 #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-sync-grid { margin-inline-start:44px; }
 #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+/* Section description printed below its options (Language URL Format, Custom Post Types, Custom Taxonomies, Synchronization). */
+#lmat-settings .lmat-ui-refresh .lmat-card .lmat-section-note { margin:0; color:#555b70; font-size:14px; line-height:1.6; }
+#lmat-settings .lmat-ui-refresh .lmat-url-card > .lmat-section-note { margin-top:12px; margin-inline-start: 44px;}
+#lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-section-note { margin-inline-start:44px; }
 #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid > .lmat-check-grid { margin-left:0; margin:0; }
 #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid label { width:100%; min-width:0; }
 #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid label:has(> input) { width:20px; flex:0 0 20px; }
@@ -606,7 +609,8 @@ body:has(.lmat-languages-page) :is(#lang_list-menu, #flag_list-menu) .ui-state-a
 @media(max-width:600px) {
  #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid { grid-template-columns:1fr; }
  #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid,
- #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-sync-grid { margin-inline-start:0; }
+ #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-sync-grid,
+ #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-section-note { margin-inline-start:0; }
  #lmat-settings .lmat-ui-refresh .lmat-translation-defaults > div > div:has(input[type=radio]) { margin-inline-start:0; }
  .lmat-languages-page #add-lang .form-field:has(#lang_locale) > p { width:auto; }
  #lmat-settings .lmat-ui-refresh .lmat-addon-card h2 > svg,
@@ -615,6 +619,7 @@ body:has(.lmat-languages-page) :is(#lang_list-menu, #flag_list-menu) .ui-state-a
 
 /* Shared spacing: keep layout, card and text spacing identical across tabs. */
 #lmat-settings .lmat-ui-refresh, :is(.lmat-languages-page, .lmat-strings-page) { padding:var(--lmat-page-space) var(--lmat-page-gutter); }
+.lmat-languages-page:not(:has(> .lmat-admin-notices > .notice)) { padding-top:0; }
 #lmat-settings .lmat-ui-refresh .lmat-settings-layout,
 #lmat-settings .lmat-ui-refresh .lmat-page-panel,
 #lmat-settings .lmat-ui-refresh .lmat-sidebar-stack,
@@ -636,7 +641,6 @@ body:has(.lmat-languages-page) :is(#lang_list-menu, #flag_list-menu) .ui-state-a
 #lmat-settings .lmat-ui-refresh .lmat-toggles-card .switcher h3 + p,
 #lmat-settings .lmat-ui-refresh .lmat-toggles-card .switcher h3 + div { margin-top:var(--lmat-description-gap); }
 #lmat-settings .lmat-ui-refresh .lmat-engines { --lmat-engine-primary:#30b230; --lmat-engine-primary-dark:#239d23; --lmat-engine-primary-light:#efffef; --lmat-engine-border:#ddd; margin-top:var(--lmat-section-space); }
-#lmat-settings .lmat-ui-refresh .lmat-url-columns { padding-top:var(--lmat-section-space); }
 #lmat-settings .lmat-ui-refresh .lmat-check-grid,
 #lmat-settings .lmat-ui-refresh .lmat-sync-grid,
 #lmat-settings .lmat-ui-refresh .lmat-translation-defaults .flex:has(> label.inline-flex) { gap:var(--lmat-field-gap); }

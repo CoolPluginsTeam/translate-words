@@ -18,13 +18,13 @@ const PRO_TOGGLES = [
     {
         key: 'share_slugs',
         title: __('Same Slug in Every Language', 'translate-words'),
-        description: __('Let translations use the same URL slug in every language, for example /about/ and /fr/about/, instead of adding -2 or a language code. Each URL opens the version in its own language.', 'translate-words'),
+        description: __('Use the same slug across languages (e.g., /about/ and /fr/about/) without extra suffixes or language codes.', 'translate-words'),
         requiresUrlLanguage: true,
     },
     {
         key: 'translate_url_bases',
         title: __('Translate URL Bases', 'translate-words'),
-        description: __('Translate the base of post type, category and tag URLs in each language, for example /fr/categorie/news/ instead of /fr/category/news/. Leave a field empty to keep the original base.', 'translate-words'),
+        description: __('Translate post type, category, and tag URL bases, e.g., /category/ to /categorie/', 'translate-words'),
     },
 ];
 
@@ -79,7 +79,7 @@ const General = ({ data, setData }) => {
     const [redirectLang, setRedirectLang] = useState(data.redirect_lang); // Front page URL contains the language code
     const redirectLangExample = window.lmat_settings.redirect_lang_example || {}; // Example URLs for the front page option
     const [domains, setDomains] = useState([]) // if 3rd option is selected then for that url inputs
-    const currentDomain = window.lmat_settings.home_url; // Fetch the current domain of website
+    const currentDomain = 'https://example.com'; // Fixed example domain for the URL option previews
     const [AvailablePostTypes, setAvailablePostTypes] = useState([]); // Available Custom Post Types
     const [AvailableTaxonomies, setAvailableTaxonomies] = useState([]); // Available Custom Taxonomies
     const [selectedSynchronization, setSelectedSyncronization] = useState(data.sync); // Selected Synchronization options
@@ -620,8 +620,7 @@ const General = ({ data, setData }) => {
                         <div className="lmat-icon-copy"><Label size='md' className='font-bold flex items-center gap-2'>
                             <Link className="flex-shrink-0 size-5 text-icon-secondary" />
                             {__('Language URL Format', 'translate-words')}
-                        </Label>
-                        <Label variant='help'>{__('Decide how your website’s URLs will display different languages for visitors.', 'translate-words')}</Label></div>
+                        </Label></div>
                     </Container.Item>
                     <Container containerType='grid' className='lmat-url-columns'>
                         <Container.Item >
@@ -755,7 +754,7 @@ const General = ({ data, setData }) => {
 
                         </Container.Item>
                     </Container>
-
+                    <p className='lmat-section-note'>{__('Decide how your website’s URLs will display different languages for visitors.', 'translate-words')}</p>
                 </Container>
                 <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
                 <div className='lmat-card lmat-content-card'>
@@ -767,7 +766,7 @@ const General = ({ data, setData }) => {
                             <ListTodo className="flex-shrink-0 size-5 text-icon-secondary" />
                             {__('Custom Post Types', 'translate-words')}
                         </Label>
-                        <p>{__("Enable translation for custom post types such as products or events.", 'translate-words')}</p></div>
+                        </div>
                        </div>
                         {AvailablePostTypes.length > 0 && (
                             <div className='flex justify-end gap-2 pr-0 lg:pr-[30%]'>
@@ -818,6 +817,7 @@ const General = ({ data, setData }) => {
                                 </div>
                         }
                     </Container.Item>
+                    <p className='lmat-section-note'>{__("Enable translation for custom post types such as products or events.", 'translate-words')}</p>
                 </Container>
                 <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
                 {/* Custom Taxonomies section */}
@@ -828,7 +828,7 @@ const General = ({ data, setData }) => {
                             <Shapes className="flex-shrink-0 size-5 text-icon-secondary" />
                             {__('Custom Taxonomies', 'translate-words')}
                         </Label>
-                        <p>{__('Choose which custom taxonomies are available for translation.', 'translate-words')}</p></div>
+                        </div>
                         </div>
                         {AvailableTaxonomies.length > 0 && (
                             <div className='flex justify-end gap-2' >
@@ -871,6 +871,9 @@ const General = ({ data, setData }) => {
                                 </div>
                         }
                     </Container.Item>
+                    {AvailableTaxonomies.length > 0 && (
+                        <p className='lmat-section-note'>{__('Choose which custom taxonomies are available for translation.', 'translate-words')}</p>
+                    )}
                 </Container>
                 <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
                 {/* Synchronization section */}
@@ -881,7 +884,7 @@ const General = ({ data, setData }) => {
                             <RefreshCcw className="flex-shrink-0 size-5 text-icon-secondary" />
                             {__('Synchronization', 'translate-words')}
                         </Label>
-                        <p>{__('Keep metadata and structural properties synced across translated content.', 'translate-words')}</p></div>
+                        </div>
                         </div>
                         <div className='flex  justify-end  gap-2' >
                             <Label size='sm' className='cursor-pointer items-start' htmlFor="select-all-sync">
@@ -916,6 +919,7 @@ const General = ({ data, setData }) => {
                             ))
                         }
                     </Container.Item>
+                    <p className='lmat-section-note'>{__('Keep metadata and structural properties synced across translated content.', 'translate-words')}</p>
                 </Container>
                 <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
                 </div>
@@ -928,7 +932,7 @@ const General = ({ data, setData }) => {
                             {__('Detect Browser Language', 'translate-words')}
                         </h3>
                         <p>
-                            {__('When visitors open your homepage, Linguator displays it in their preferred language. To avoid issues, homepage caching is turned off for supported cache plugins.', 'translate-words')}
+                            {__("Display the homepage in the visitor's preferred browser language.", 'translate-words')}
                         </p>
                     </Container.Item>
                     <Container.Item className='flex items-center justify-end' >
@@ -967,7 +971,7 @@ const General = ({ data, setData }) => {
                             {__('Media Translation', 'translate-words')}
                         </h3>
                         <p>
-                            {__('Turn on media translation only if you need to translate titles, alt text, captions, or descriptions. The original file stays the same.', 'translate-words')}
+                            {__('Translate media titles, alt text, captions, and descriptions without changing the original files.', 'translate-words')}
                         </p>
                     </Container.Item>
                     <Container.Item className='flex items-center justify-end' >
@@ -992,7 +996,7 @@ const General = ({ data, setData }) => {
                             {__('Menu Sync', 'translate-words')}
                         </h3>
                         <p>
-                            {__('Automatically synchronize navigation menu structures across different language versions of your site.', 'translate-words')}
+                            {__('Automatically sync navigation menu structures across languages.', 'translate-words')}
                         </p>
                     </Container.Item>
                     <Container.Item className='flex items-center justify-end' >

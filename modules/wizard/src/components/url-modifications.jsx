@@ -13,7 +13,7 @@ const URLModifications = () => {
   const [rewrite, setRewrite] = React.useState(data.rewrite)
   const [domains, setDomains] = React.useState([])
   const [urlLoader, setUrlLoader] = React.useState(false)
-  const currentDomain = window.lmat_setup.home_url; // Fetch the current domain of website
+  const currentDomain = 'https://example.com'; // Fixed example domain for the URL option previews
   React.useEffect(() => {
 
     let newDomains = window.lmat_setup.languages.map((item) => {

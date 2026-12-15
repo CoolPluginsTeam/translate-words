@@ -333,21 +333,16 @@ class Linguator_Admin_Notices {
 
 		// Add inline CSS
 		$css = "
-		/* Notice positioning for ?page=lmat */
-		body.toplevel_page_lmat .notice,
-		body.toplevel_page_lmat .error,
-		body.toplevel_page_lmat .updated,
-		body.toplevel_page_lmat .notice-error,
-		body.toplevel_page_lmat .notice-warning,
-		body.toplevel_page_lmat .notice-info,
-		body.toplevel_page_lmat .notice-success {
+		/* Notice positioning for ?page=lmat: hide notices until they are moved */
+		body.toplevel_page_lmat :is(.notice, .error, .updated, .notice-error, .notice-warning, .notice-info, .notice-success):not(.lmat-moved-notice) {
 			display: none !important;
 			margin-left: 2rem;
 		}
 
-		/* Show notices after they are moved */
+		/* Show notices after they are moved. No !important, so a notice's own
+		   close button (inline display:none) can still hide it at once. */
 		body.toplevel_page_lmat .lmat-moved-notice {
-			display: block !important;
+			display: block;
 			margin-left: 2rem;
 			margin-right: 2rem;
 			width: auto;
