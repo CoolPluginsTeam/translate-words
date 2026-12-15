@@ -1,7 +1,11 @@
 /* Linguator settings presentation. Keep selectors scoped to the redesigned screens. */
+/* A real length, so nested containers inherit the px value instead of re-resolving cqi. */
+@property --lmat-notice-offset { syntax:'<length>'; inherits:true; initial-value:0px; }
 body:has(#lmat-settings-header) {
  --lmat-page-space:28px;
  --lmat-page-gutter:var(--lmat-page-space);
+ --lmat-notice-gutter:var(--lmat-page-space);
+ --lmat-notice-offset:calc(var(--lmat-notice-gutter) - var(--lmat-page-gutter));
  --lmat-card-space:24px;
  --lmat-layout-gap:24px;
  --lmat-section-space:20px;
@@ -10,6 +14,8 @@ body:has(#lmat-settings-header) {
 }
 @media (min-width:1381px) {
  body:has(#lmat-settings-header) { --lmat-page-gutter:max(4%, 50% - 720px); }
+ /* Same gutter in container units of #wpbody-content, so notices line up inside padded pages. */
+ body:has(#lmat-settings-header) #wpbody-content > * { --lmat-notice-offset:calc(var(--lmat-notice-gutter) - max(4cqi, 50cqi - 720px)); }
  #lmat-settings-header { --lmat-header-gutter:var(--lmat-page-gutter); }
 }
 #lmat-settings-header { --lmat-blue: #30b230; }
@@ -346,7 +352,11 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(:is(.lmat-languages-page, .lmat-str
 #lmat-settings .lmat-ui-refresh .lmat-stat-providers > :last-child { justify-content:flex-end; }
 #lmat-settings .lmat-ui-refresh .lmat-addon-card h2 > svg { padding:9px; background:#e8f2ed; border-radius:8px; }
 #lmat-settings .lmat-ui-refresh .lmat-engines { display:flex; flex-direction:column; }
-#wpbody .lmat-ui-refresh .lmat-admin-notices, #wpbody :is(.lmat-languages-page, .lmat-strings-page) .lmat-admin-notices { margin:0 0 20px; }
+/* Notices break out of the page gutter so every tab shows them at the same full width. */
+#wpbody .lmat-ui-refresh .lmat-admin-notices, #wpbody :is(.lmat-languages-page, .lmat-strings-page) .lmat-admin-notices { margin:0 var(--lmat-notice-offset) 20px; }
+/* PHP tab notices (License) sit in their own wrapper, so that wrapper takes the notice gutter. */
+#wpbody #lmat-settings div:has(> #lmat-settings-server-notices) { padding-inline:var(--lmat-notice-gutter); }
+body:has(#lmat-settings-header) #wpbody-content { container-type:inline-size; }
 #wpbody .lmat-admin-notices > .lmat-unassigned-notice { background:#ffdad7; border:1px solid #ffc2bd; color:#b00000; }
 #wpbody .lmat-unassigned-notice p { display:flex; align-items:center; gap:12px; margin:0; font-size:14px; }
 #wpbody .lmat-unassigned-notice .button { margin-inline-start:auto; flex-shrink:0; color:#fff; background:#d60000; border:1px solid #d60000; border-radius:7px; font-size:14px; }
@@ -670,9 +680,12 @@ body:has(#lmat-settings-header) .linguator-mcp-card-head > h2 { margin-bottom:va
  #lmat-settings-header .lmat-settings-header-actions { gap:12px; padding-inline-start:12px; }
 }
 #wpbody:has(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp) { background:#f3f4f6; }
-#wpbody-content:has(> .lmat-custom-data-table-wrapper, > .lmat-glossary) > .lmat-admin-notices:not(:empty) {
- margin:var(--lmat-page-space) var(--lmat-page-gutter) 0;
+body:has(#lmat-settings-header) #wpbody-content > .lmat-admin-notices:not(:empty) {
+ margin:var(--lmat-page-space) var(--lmat-notice-gutter) 0;
 }
+body:has(#lmat-settings-header) #wpbody-content > .notice { margin-inline:var(--lmat-notice-gutter); }
+body:has(#lmat-settings-header) #wpbody-content > .notice:not(.notice + .notice) { margin-top:var(--lmat-page-space); }
+body:has(#lmat-settings-header) #wpbody-content > .notice + .notice { margin-top:10px; }
 #wpbody-content > .lmat-admin-notices > .cpfm-rv { margin:0; }
 #wpbody-content :is(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp, .lmatp-license-wrap) {
  --lmat-ink:#20232f;
