@@ -180,6 +180,10 @@ class Free_Vs_Pro_Tab {
 				'free'  => false,
 			),
 			array(
+				'label' => __( 'WooCommerce Translation', 'translate-words' ),
+				'free'  => false,
+			),
+			array(
 				'label' => __( 'Glossary', 'translate-words' ),
 				'free'  => false,
 			),
@@ -197,10 +201,6 @@ class Free_Vs_Pro_Tab {
 			),
 			array(
 				'label' => __( 'Site Scan to find and fix translation issues', 'translate-words' ),
-				'free'  => false,
-			),
-			array(
-				'label' => __( 'Product sync and attribute translation', 'translate-words' ),
 				'free'  => false,
 			),
 			array(

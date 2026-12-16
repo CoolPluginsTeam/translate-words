@@ -38,6 +38,10 @@ require_once __DIR__ . '/includes/mcp/load.php';
 if ( is_admin() ) {
 	require_once __DIR__ . '/admin/settings/controllers/free-vs-pro-tab.php';
 	\Linguator\Settings\Controllers\Free_Vs_Pro_Tab::init();
+
+	// "Glossary" and "Site Scan" tabs with a Pro badge, also shown only while Linguator Pro is not installed.
+	require_once __DIR__ . '/admin/settings/controllers/pro-feature-tabs.php';
+	\Linguator\Settings\Controllers\Pro_Feature_Tabs::init();
 }
 
 use Linguator\Includes\Core\Linguator;

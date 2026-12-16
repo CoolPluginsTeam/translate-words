@@ -721,7 +721,7 @@ body:has(#lmat-settings-header) #wpbody-content > .notice + .notice { margin-top
 #wpbody-content :is(.lmat-admin-notices, .lmatp-license-notices) > :is(.notice, .lmat-moved-notice, .cpfm-rv) {
  margin:0;
 }
-#wpbody-content :is(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp, .lmatp-license-wrap) {
+#wpbody-content :is(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp, .lmatp-license-wrap, .lmat-pro-locked) {
  --lmat-ink:#20232f;
  --lmat-secondary:#555b70;
  --lmat-line:#e5e7eb;
@@ -747,11 +747,11 @@ body:has(#lmat-settings-header) #wpbody-content > .notice + .notice { margin-top
 #wpbody-content :is(.lmat-custom-table-section, .lmatp-license-card, .lmat-glossary-modal-content-wrapper) {
  border:1px solid #ddd; border-radius:12px; box-shadow:none; background:white;
 }
-#wpbody-content :is(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp, .lmatp-license-card) :is(.button-primary, .lmatp-btn-primary, .lmat-save-edit-btn) {
+#wpbody-content :is(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp, .lmatp-license-card, .lmat-pro-locked) :is(.button-primary, .lmatp-btn-primary, .lmat-save-edit-btn) {
  background:var(--lmat-accent); color:white; border:1px solid var(--lmat-accent); border-radius:7px;
  min-height:36px; padding:0 16px; line-height:34px; font-size:14px; font-weight:600; box-shadow:none;
 }
-#wpbody-content :is(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp, .lmatp-license-card) :is(.button-primary, .lmatp-btn-primary, .lmat-save-edit-btn):hover { background:#238923; border-color:#238923; }
+#wpbody-content :is(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp, .lmatp-license-card, .lmat-pro-locked) :is(.button-primary, .lmatp-btn-primary, .lmat-save-edit-btn):hover { background:#238923; border-color:#238923; }
 #wpbody-content :is(.lmat-custom-data-table-wrapper, .lmat-controls, .linguator-mcp) :is(select, input[type=search], .lmat-search) {
  border:1px solid #d1d5db; border-radius:6px; background-color:white; color:var(--lmat-ink); margin:0;
  height:36px; min-height:36px; padding-block:0; padding-inline-start:10px; font-size:14px; box-shadow:none; box-sizing:border-box;

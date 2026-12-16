@@ -188,9 +188,82 @@
 	color: var(--lmat-fvp-no);
 }
 
+/* Pro feature tabs (Glossary, Site Scan): printed in the main column next to the settings sidebar */
+.lmat-fvp.lmat-pro-feature,
+body:has(#lmat-settings-header) .lmat-fvp.lmat-pro-feature {
+	max-width: none;
+	margin: 0;
+	padding: 0;
+}
+
+/* Same inner spacing as the hero card, which settings-ui.css sets with --lmat-card-space. */
+body:has(#lmat-settings-header) .lmat-pro-feature-list {
+	padding: var(--lmat-card-space, 24px 32px);
+}
+
+.lmat-pro-feature-list {
+	padding: 24px 32px;
+}
+
+.lmat-pro-feature-list h3 {
+	margin: 0 0 16px;
+	padding: 0;
+	color: var(--lmat-fvp-text);
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.lmat-pro-feature-list ul {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 14px 32px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.lmat-pro-feature-list li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	color: var(--lmat-fvp-text);
+	line-height: 1.5;
+}
+
+.lmat-pro-feature-list .lmat-fvp-icon {
+	flex-shrink: 0;
+}
+
+.lmat-pro-feature-more {
+	margin: 20px 0 0;
+	padding-top: 16px;
+	border-top: 1px solid var(--lmat-fvp-border);
+}
+
+.lmat-pro-feature-more a {
+	color: var(--lmat-fvp-accent);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.lmat-pro-feature-more a:hover,
+.lmat-pro-feature-more a:focus {
+	color: var(--lmat-fvp-accent-hover);
+	text-decoration: underline;
+}
+
 @media (max-width: 782px) {
 	.lmat-fvp {
 		padding: 0 12px;
+	}
+
+	.lmat-pro-feature-list {
+		padding: 20px;
+	}
+
+	.lmat-pro-feature-list ul {
+		grid-template-columns: minmax(0, 1fr);
 	}
 
 	.lmat-fvp-hero {
