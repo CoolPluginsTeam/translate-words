@@ -319,9 +319,9 @@ class Linguator_Admin_Links extends Linguator_Links {
 			return array();
 		}
 
-		// Capability check already done in post-new.php.
 		check_admin_referer( 'new-post-translation' );
-		return $this->linguator_get_objects_from_new_post_translation_request( absint( wp_unslash( $_GET['from_post'] ) ), sanitize_key( wp_unslash( $_GET['new_lang'] ) ) );
+
+		return $this->linguator_get_objects_from_new_post_translation_request( absint( wp_unslash( $_GET['from_post'] ) ), sanitize_key( wp_unslash( $_GET['new_lang'] ) ), $post_type );
 	}
 
 	/**
@@ -353,7 +353,7 @@ class Linguator_Admin_Links extends Linguator_Links {
 			wp_die( esc_html__( 'Sorry, you are not allowed to translate this media.', 'translate-words' ), '', array( 'response' => 403, 'back_link' => true ) );
 		}
 
-		return $this->linguator_get_objects_from_new_post_translation_request( $from_media, sanitize_key( wp_unslash( $_GET['new_lang'] ) ) );
+		return $this->linguator_get_objects_from_new_post_translation_request( $from_media, sanitize_key( wp_unslash( $_GET['new_lang'] ) ), 'attachment' );
 	}
 
 	/**
@@ -361,8 +361,9 @@ class Linguator_Admin_Links extends Linguator_Links {
 	 *
 	 *  
 	 *
-	 * @param int    $post_id   The original Post ID provided.
-	 * @param string $lang_slug The new translation language provided
+	 * @param int    $post_id            The original Post ID provided.
+	 * @param string $lang_slug          The new translation language provided.
+	 * @param string $expected_post_type Expected post type of the source post.
 	 * @return array {
 	 *     @type WP_Post      $from_post The source post.
 	 *     @type Linguator_Language $new_lang  The target language.
@@ -370,15 +371,27 @@ class Linguator_Admin_Links extends Linguator_Links {
 	 *
 	 * @phpstan-return array{}|array{from_post: WP_Post, new_lang: Linguator_Language}|never
 	 */
-	private function linguator_get_objects_from_new_post_translation_request( int $post_id, string $lang_slug ): array {
+	private function linguator_get_objects_from_new_post_translation_request( int $post_id, string $lang_slug, string $expected_post_type ): array {
 		if ( $post_id <= 0 || empty( $lang_slug ) ) {
 			return array();
 		}
 
-		$post = get_post( $post_id );
 		$lang = $this->model->get_language( $lang_slug );
+		if ( ! $lang || ! $this->user->can_translate( $lang ) ) {
+			return array();
+		}
 
-		if ( empty( $post ) || empty( $lang ) || WooCommerce_Translation::locked( $post->post_type ) ) {
+		$post = get_post( $post_id );
+		if ( empty( $post ) ) {
+			return array();
+		}
+
+		// Security: the source post's data (metas, terms, content) is copied, so the user must be able to read it.
+		if ( ! $this->user->has_cap( 'read_post', $post->ID ) ) {
+			return array();
+		}
+
+		if ( $expected_post_type !== $post->post_type || WooCommerce_Translation::locked( $post->post_type ) ) {
 			return array();
 		}
 
