@@ -346,9 +346,6 @@ const TranslationConfig = ({ data, setData }) => {
                 <div className="lmat-icon-copy"><Label size='md' className='font-bold flex items-center gap-2'>
                     <Bot className="flex-shrink-0 size-5 text-icon-secondary" />
                     {__('Service Providers', 'translate-words')}
-                </Label>
-                <Label variant='help'>
-                    {__('Enable one or more translation engines and pick your default provider for the translation popup.', 'translate-words')}
                 </Label></div>
                 <ProviderList
                     browserType={browserType}
@@ -378,6 +375,7 @@ const TranslationConfig = ({ data, setData }) => {
                         </div>
                     )}
                 />
+                <p className='lmat-section-note'>{__('Enable one or more translation engines and pick your default provider for the translation popup.', 'translate-words')}</p>
             </Container.Item>
             <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
             <div className='lmat-card lmat-translation-defaults'>
@@ -385,9 +383,6 @@ const TranslationConfig = ({ data, setData }) => {
                 <div className="lmat-icon-copy"><Label size='md' className='font-bold flex items-center gap-2'>
                     <RiDraftLine className="flex-shrink-0 size-5 text-icon-secondary" />
                     {__('Bulk Translation – Default Post and Page Status', 'translate-words')}
-                </Label>
-                <Label variant='help'>
-                    {__('Choose whether newly bulk-translated posts and pages are published immediately or saved as drafts.', 'translate-words')}
                 </Label></div>
                 <div style={{ marginTop: "20px" }}>
                     <RadioButton.Group className="flex flex-col sm:flex-row gap-4 flex-wrap">
@@ -410,14 +405,14 @@ const TranslationConfig = ({ data, setData }) => {
                         ))}
                     </RadioButton.Group>
                 </div>
+                <p className='lmat-section-note'>{__('Choose whether newly bulk-translated posts and pages are published immediately or saved as drafts.', 'translate-words')}</p>
             </Container.Item>
             <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
             <Container.Item>
                 <div className="lmat-icon-copy"><Label size='md' className='font-bold flex items-center gap-2'>
                     <Link className="flex-shrink-0 size-5 text-icon-secondary" />
                     {__('Slug Translation Settings', 'translate-words')}
-                </Label>
-                <Label variant='help'>{__('Choose how post slugs (URLs) are generated when content is translated.', 'translate-words')}</Label></div>
+                </Label></div>
                 <div style={{ marginTop: "20px" }}>
                     <RadioButton.Group className="flex flex-col sm:flex-row gap-4 flex-wrap">
                         {slugTranslationOptions.map((slugOption, index) => (
@@ -439,6 +434,7 @@ const TranslationConfig = ({ data, setData }) => {
 
                     </RadioButton.Group>
                 </div>
+                <p className='lmat-section-note'>{__('Choose how post slugs (URLs) are generated when content is translated.', 'translate-words')}</p>
             </Container.Item>
             <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
             </div>
@@ -469,10 +465,6 @@ const TranslationConfig = ({ data, setData }) => {
                                     <a href={proUrl} target='_blank' rel='noopener noreferrer' className='no-underline'>
                                         <Badge label={__('Pro', 'translate-words')} size="xs" variant="green" />
                                     </a>
-                                </Label>
-                                <Label variant='help'>
-                                    {locked.description}{' '}
-                                    <ProUpgradeLink href={proUrl} />
                                 </Label></div>
                                 <div style={{ marginTop: "20px" }}>
                                     <textarea
@@ -487,6 +479,10 @@ const TranslationConfig = ({ data, setData }) => {
                                         disabled
                                     />
                                 </div>
+                                <p className='lmat-section-note'>
+                                    {locked.description}{' '}
+                                    <ProUpgradeLink href={proUrl} />
+                                </p>
                             </Container.Item>
                             <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
                         </React.Fragment>

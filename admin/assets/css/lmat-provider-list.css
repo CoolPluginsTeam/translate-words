@@ -528,12 +528,15 @@
 	}
 }
 
-/* Browser and account setup cards appear before the provider list. */
-.lmat-engines > .lmat-chrome-ai-setup,
-.lmat-engines > .lmat-external-setup-card {
-    margin-bottom: 16px;
+/* Chrome / Edge AI setup card and an external provider's setup card (its plugin fills it),
+   shown under their own provider row like Gemini's API key form, so they need no card of their own. */
+.lmat-engine-extra .lmat-chrome-ai-setup .cais-card {
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	background: transparent;
 }
-
 /* Live translation tests appear only in Translation settings. */
 .lmat-test-dialog { padding: 0; border: 0; border-radius: 8px; width: calc(100% - 40px); max-width: 680px; max-height: 90vh; color: #111827; background: #fff; box-shadow: 0 20px 25px -5px rgba(0,0,0,.15); }
 .lmat-test-dialog::backdrop { background: rgba(0,0,0,.5); }

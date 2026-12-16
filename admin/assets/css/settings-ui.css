@@ -518,6 +518,11 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(:is(.lmat-languages-page, .lmat-str
 #lmat-settings .lmat-ui-refresh .lmat-card .lmat-section-note { margin:0; color:#555b70; font-size:14px; line-height:1.6; }
 #lmat-settings .lmat-ui-refresh .lmat-url-card > .lmat-section-note { margin-top:12px; margin-inline-start: 44px;}
 #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-section-note { margin-inline-start:44px; }
+/* AI Translation and Switcher tabs: the section description sits below its options, like the General tab. */
+#lmat-settings .lmat-ui-refresh .lmat-provider-card > .lmat-section-note,
+#lmat-settings .lmat-ui-refresh .lmat-widget-card > .lmat-section-note,
+#lmat-settings .lmat-ui-refresh .lmat-context-card > .lmat-section-note { margin-top:12px; }
+#lmat-settings .lmat-ui-refresh .lmat-translation-defaults .lmat-section-note { margin-top:12px; margin-inline-start:44px; }
 #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid > .lmat-check-grid { margin-left:0; margin:0; }
 #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid label { width:100%; min-width:0; }
 #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid label:has(> input) { width:20px; flex:0 0 20px; }
@@ -643,7 +648,8 @@ body:has(.lmat-languages-page) :is(#lang_list-menu, #flag_list-menu) .ui-state-a
  #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid,
  #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-sync-grid,
  #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-section-note { margin-inline-start:0; }
- #lmat-settings .lmat-ui-refresh .lmat-translation-defaults > div > div:has(input[type=radio]) { margin-inline-start:0; }
+ #lmat-settings .lmat-ui-refresh .lmat-translation-defaults > div > div:has(input[type=radio]),
+ #lmat-settings .lmat-ui-refresh .lmat-translation-defaults .lmat-section-note { margin-inline-start:0; }
  .lmat-languages-page #add-lang .form-field:has(#lang_locale) > p { width:auto; }
  #lmat-settings .lmat-ui-refresh .lmat-addon-card h2 > svg,
  #lmat-settings .lmat-ui-refresh .lmat-addon-card img { top:18px; inset-inline-end:18px; }

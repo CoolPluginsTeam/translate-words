@@ -326,6 +326,8 @@ const ProviderList = ({
 
     const toggle = (key) => () => providers[key].setEnabled(!providers[key].enabled);
 
+    // The built-in AI setup card sits under the row of the browser in use. On another browser it goes
+    // under Chrome when Chrome is on, else under Edge.
     const setupCard = showSetupCard ? (
         <ChromeAiSetupCard
             browserType={browserType}
@@ -334,21 +336,11 @@ const ProviderList = ({
             onStatusChange={browserType === 'Chrome' ? setChromeStatus : browserType === 'Edge' ? setEdgeStatus : undefined}
         />
     ) : null;
+    const setupCardRow = 'Edge' === browserType || ('Other' === browserType && !chromeEnabled) ? 'edge' : 'chrome';
 
     return (
         <div className="lmat-engines">
             <ConnectionTests />
-            {setupCard}
-            {Object.entries(externalProviders).map(([key, external]) => (
-                providers[key]?.enabled && external?.settings_panel && !external.settings_panel_inline ? (
-                    <div key={key} className="lmat-external-setup-card" data-provider={key}>
-                        <ExternalProviderPanel
-                            providerKey={key}
-                            onStatusChange={(isConfigured) => onExternalStatus(key, isConfigured)}
-                        />
-                    </div>
-                ) : null
-            ))}
 
             <ul className="lmat-engine-list">
                 <ProviderRow
@@ -380,6 +372,7 @@ const ProviderList = ({
                         defaultDisabledReason={builtInDefaultReason(chromeStatus)}
                         actionLabel={'setup' === chromeStatus && chromeEnabled ? __('Configure', 'translate-words') : ''}
                         onAction={scrollToSetupCard}
+                        extra={'chrome' === setupCardRow ? setupCard : null}
                     />
                 )}
 
@@ -400,6 +393,7 @@ const ProviderList = ({
                         actionLabel={'setup' === edgeStatus && edgeEnabled ? __('Configure', 'translate-words') : ''}
 						onTest={'ready' === edgeStatus && edgeEnabled ? () => openConnectionTest({ key: 'edge_local_ai', name: __('Edge Built-in AI', 'translate-words') }) : null}
                         onAction={scrollToSetupCard}
+                        extra={'edge' === setupCardRow ? setupCard : null}
                     />
                 )}
 
@@ -478,6 +472,15 @@ const ProviderList = ({
                             onAction={() => scrollToExternalCard(key)}
 							// A provider with a setup card (such as an account connection) checks itself there.
 							onTest={configured && state.enabled && !hasPanel ? () => openConnectionTest({ key, name: external.label }) : null}
+                            // Its setup card (such as an account connection) sits under its own row while it is on.
+                            extra={state.enabled && hasPanel ? (
+                                <div className="lmat-external-setup-card" data-provider={key}>
+                                    <ExternalProviderPanel
+                                        providerKey={key}
+                                        onStatusChange={(isConfigured) => onExternalStatus(key, isConfigured)}
+                                    />
+                                </div>
+                            ) : null}
                         />
                     )
                 })}

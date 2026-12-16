@@ -106,9 +106,6 @@ const Switcher = ({ data, setData }) => {
                 <div className="lmat-icon-copy"><Label size='md' className='font-bold flex items-center gap-2'>
                     <LayoutGrid className="flex-shrink-0 size-5 text-icon-secondary" />
                     {__('Widget Types', 'translate-words')}
-                </Label>
-                <Label variant='help'>
-                    {__('Enable one or both switcher formats to match how your theme manages navigation and sidebars.', 'translate-words')}
                 </Label></div>
                 <div className='flex flex-col gap-2' style={{ marginTop: "20px" }}>
                     {
@@ -139,6 +136,7 @@ const Switcher = ({ data, setData }) => {
                         ))
                     }
                 </div>
+                <p className='lmat-section-note'>{__('Enable one or both switcher formats to match how your theme manages navigation and sidebars.', 'translate-words')}</p>
             </Container.Item>
             <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
             <Container className='lmat-secondary-save flex items-center justify-end'>
