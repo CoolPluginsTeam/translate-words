@@ -411,6 +411,10 @@ class Linguator_Table_String extends WP_List_Table {
 				$mo->import_from_db( $language );
 
 				foreach ( $translations as $key => $translation ) {
+					// The source string may have been deleted or modified since the form was displayed.
+					if ( empty( $this->strings[ $key ] ) ) {
+						continue;
+					}
 					/**
 					 * Filters the string translation before it is saved in DB.
 					 * Allows to sanitize strings registered with linguator_register_string().
