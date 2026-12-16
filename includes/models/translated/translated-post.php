@@ -101,6 +101,7 @@ class Linguator_Translated_Post extends Linguator_Translated_Object implements L
 				'query_var'          => 'lmat_lang', // See `add_language_taxonomy_query_var()`.
 				'rewrite'            => false, // Rewrite rules are added through filters when needed.
 				'_lmat'               => true, // Linguator taxonomy.
+				'capabilities'       => $this->get_taxonomy_capabilities(),
 			)
 		);
 
