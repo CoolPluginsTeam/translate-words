@@ -525,6 +525,35 @@ body:has(.lmat-ui-refresh) #wpbody, body:has(:is(.lmat-languages-page, .lmat-str
 #lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid p { margin:0; width:100%; }
 #lmat-settings .lmat-ui-refresh .lmat-content-type-label { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; font-size:14px; line-height:1.5; }
 #lmat-settings .lmat-ui-refresh .lmat-content-type-label > span { min-width:0; }
+#lmat-settings .lmat-ui-refresh .lmat-check-grid > .inline-flex:has(.lmat-type-pro) {
+	position:relative;
+	margin-top:6px;
+	padding-block:13px 10px;
+}
+#lmat-settings .lmat-ui-refresh .lmat-content-type-label .lmat-type-pro {
+	position:absolute;
+	inset-block-start:-1px;
+	inset-inline-end:10px;
+	transform:translateY(-50%);
+	width:max-content;
+	pointer-events:auto;
+	cursor:pointer;
+	text-decoration:none;
+	border-radius:999px;
+}
+#lmat-settings .lmat-ui-refresh .lmat-content-type-label a.lmat-type-pro:focus {
+	outline:none;
+	box-shadow:none;
+}
+#lmat-settings .lmat-ui-refresh .lmat-content-type-label a.lmat-type-pro:focus-visible {
+	text-decoration:underline;
+	color:#187518;
+}
+#lmat-settings .lmat-ui-refresh a .bg-badge-background-green {
+	background:#efffef;
+	border-color:#b8e7b8;
+	color:#187518;
+}
 #lmat-settings .lmat-ui-refresh .lmat-content-type-label small { display:block; font-size:12px; }
 #lmat-settings .lmat-ui-refresh .lmat-content-type-label code { background:transparent; padding:0; font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; color:#555b70; overflow-wrap:anywhere; }
 #lmat-settings .lmat-ui-refresh .lmat-toggles-card .switcher h3 + p,

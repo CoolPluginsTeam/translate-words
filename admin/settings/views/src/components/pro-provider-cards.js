@@ -2,9 +2,9 @@ import { __, sprintf } from '@wordpress/i18n';
 import { getLockedProProviders, getProProviderUrl, getProProviderActionLabel } from './pro-providers.js';
 
 const badgeStyle = {
-    background: '#eff6ff',
+    background: '#efffef',
     borderRadius: '10px',
-    color: '#1d4ed8',
+    color: '#187518',
     fontSize: '11px',
     fontWeight: 600,
     lineHeight: '16px',

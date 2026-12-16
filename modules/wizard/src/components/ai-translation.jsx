@@ -408,7 +408,7 @@ const AiTranslation = () => {
 									{pro.iconUrl ? <img src={pro.iconUrl} alt="" className="w-4 h-4" /> : null}
 									<p className="text-sm/6">{pro.label}</p>
 									<a href={proUrl} target="_blank" rel="noreferrer noopener" className="no-underline">
-										<Badge label={__('Pro', 'translate-words')} size="xs" variant="blue" />
+										<Badge label={__('Pro', 'translate-words')} size="xs" variant="green" />
 									</a>
 								</div>
 								<Switch

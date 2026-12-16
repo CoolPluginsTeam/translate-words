@@ -4,6 +4,8 @@
  */
 namespace Linguator\Admin\Controllers;
 
+use Linguator\Includes\Core\WooCommerce_Translation;
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
@@ -376,7 +378,7 @@ class Linguator_Admin_Links extends Linguator_Links {
 		$post = get_post( $post_id );
 		$lang = $this->model->get_language( $lang_slug );
 
-		if ( empty( $post ) || empty( $lang ) ) {
+		if ( empty( $post ) || empty( $lang ) || WooCommerce_Translation::locked( $post->post_type ) ) {
 			return array();
 		}
 

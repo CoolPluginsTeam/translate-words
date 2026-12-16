@@ -5,6 +5,8 @@
 
 namespace Linguator\Includes\Models\Translated;
 
+use Linguator\Includes\Core\WooCommerce_Translation;
+
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -161,6 +163,13 @@ abstract class Linguator_Translated_Object extends Linguator_Translatable_Object
 
 		if ( empty( $id ) ) {
 			return array();
+		}
+
+		// Reject a whole mixed group before changing any existing links.
+		foreach ( array_merge( array( $id ), linguator_sanitize_ids( $translations ) ) as $object_id ) {
+			if ( WooCommerce_Translation::locked_object( $object_id, $this instanceof Linguator_Translated_Term ) ) {
+				return array();
+			}
 		}
 
 		$this->update_object_term_cache( array_merge( array( $id ), $translations ) );

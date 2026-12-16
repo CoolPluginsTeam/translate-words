@@ -5,6 +5,8 @@
 
 namespace Linguator\Includes\Models\Translated;
 
+use Linguator\Includes\Core\WooCommerce_Translation;
+
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -559,6 +561,9 @@ class Linguator_Translated_Post extends Linguator_Translated_Object implements L
 	 * @return int|WP_Error The post ID on success. The value `WP_Error` on failure.
 	 */
 	public function insert( array $postarr, Linguator_Language $language ) {
+		if ( WooCommerce_Translation::locked( $postarr['post_type'] ?? 'post' ) ) {
+			return WooCommerce_Translation::error();
+		}
 		$post_id = wp_insert_post( $postarr, true );
 		if ( is_wp_error( $post_id ) ) {
 			// Something went wrong!
@@ -589,6 +594,9 @@ class Linguator_Translated_Post extends Linguator_Translated_Object implements L
 	 * @return int|WP_Error The post ID on success. The value `WP_Error` on failure.
 	 */
 	public function update( array $postarr ) {
+		if ( WooCommerce_Translation::locked( get_post_type( $postarr['ID'] ?? 0 ) ) || WooCommerce_Translation::locked( $postarr['post_type'] ?? '' ) ) {
+			return WooCommerce_Translation::error();
+		}
 		if ( ! empty( $postarr['lang'] ) ) {
 			$post = get_post( $postarr['ID'] );
 			if ( ! $post instanceof WP_Post ) {

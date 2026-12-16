@@ -467,7 +467,7 @@ const TranslationConfig = ({ data, setData }) => {
                                     <Brain className="flex-shrink-0 size-5 text-icon-secondary" />
                                     {locked.title}
                                     <a href={proUrl} target='_blank' rel='noopener noreferrer' className='no-underline'>
-                                        <Badge label={__('Pro', 'translate-words')} size="xs" variant="blue" />
+                                        <Badge label={__('Pro', 'translate-words')} size="xs" variant="green" />
                                     </a>
                                 </Label>
                                 <Label variant='help'>

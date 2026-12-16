@@ -123,8 +123,8 @@
 
 /* Linguator Pro provider shown locked without Pro. */
 .lmat-engines .lmat-engine-status.is-pro {
-	background: #eff6ff;
-	color: #1d4ed8;
+	background: #efffef;
+	color: #187518;
 }
 
 .lmat-engines li.lmat-engine-row.is-locked .lmat-provider-switch {

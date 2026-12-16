@@ -46,7 +46,7 @@ class Linguator_Admin_Notices {
 	 *
 	 * @var string
 	 */
-	const WOOCOMMERCE_PRO_URL = 'https://linguator.com/pricing/?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=get_pro&utm_content=woocommerce_products';
+	const WOOCOMMERCE_PRO_URL = 'https://linguator.com/pricing/?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=get_pro&utm_content=woocommerce_notice';
 
 	/**
 	 * The Linguator model, used to count the site languages.
@@ -273,11 +273,11 @@ class Linguator_Admin_Notices {
 			return;
 		}
 		?>
-		<div class="lmat-notice notice notice-info">
+		<div class="lmat-notice notice notice-info lmat-woo-pro-notice">
 			<?php $this->linguator_dismiss_button( self::WOOCOMMERCE_PRO_NOTICE ); ?>
 			<p>
 				<strong><?php esc_html_e( 'Translating your WooCommerce store?', 'translate-words' ); ?></strong>
-				<?php esc_html_e( 'Linguator Pro keeps price, stock, images, attributes and variations in sync across every product translation, and lets you translate attribute labels and terms.', 'translate-words' ); ?>
+				<?php esc_html_e( 'Upgrade to Linguator Pro to automatically translate products, categories, tags, and attributes.', 'translate-words' ); ?>
 			</p>
 			<p>
 				<a href="<?php echo esc_url( self::WOOCOMMERCE_PRO_URL ); ?>" class="button button-primary" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Get Linguator Pro', 'translate-words' ); ?></a>

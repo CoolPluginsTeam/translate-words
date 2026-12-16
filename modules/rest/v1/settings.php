@@ -5,6 +5,8 @@
 
 namespace Linguator\Modules\REST\V1;
 
+use Linguator\Includes\Core\WooCommerce_Translation;
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
@@ -718,6 +720,16 @@ class Settings extends Abstract_Controller {
 				array_push($disabled_post_types,["post_type_name"=>$pt->labels->name,"post_type_key"=>$pt->name]);
 			}
 		}
+		// Keep Pro previews separate so Select All and other settings consumers cannot enable them.
+		if ( WooCommerce_Translation::locked( 'product' ) && isset( $public_post_types['product'] ) ) {
+			$response['locked_post_types'] = array( 'product' => get_post_type_object( 'product' )->labels->name );
+			foreach ( get_object_taxonomies( 'product', 'objects' ) as $taxonomy ) {
+				if ( $taxonomy->show_ui && WooCommerce_Translation::locked( $taxonomy->name, true ) ) {
+					$response['locked_taxonomies'][ $taxonomy->name ] = $taxonomy->labels->name;
+				}
+			}
+		}
+
 		$response['available_post_types'] = $available_post_types;
 		$response['available_taxonomies'] = $available_taxonomies;
 		$response['disabled_post_types'] = $disabled_post_types;
@@ -1071,6 +1083,14 @@ class Settings extends Abstract_Controller {
 
 		foreach ( $options as $option_name => $new_value ) {
 			$previous_value = $this->options->get( $option_name );
+
+			// Keep previously enabled product types dormant while Pro is unavailable.
+			if ( in_array( $option_name, array( 'post_types', 'taxonomies' ), true ) && is_array( $new_value ) && ! linguator_pro_features_active() ) {
+				$filter = 'post_types' === $option_name ? 'filter_posts' : 'filter_taxonomies';
+				$stored = (array) $previous_value;
+				$hidden = array_diff( $stored, WooCommerce_Translation::$filter( $stored ) );
+				$new_value = array_values( array_merge( WooCommerce_Translation::$filter( $new_value ), $hidden ) );
+			}
 
 			if ( 'default_lang' === $option_name ) {
 				$result = $this->languages->update_default( $new_value );

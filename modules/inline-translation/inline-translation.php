@@ -2,6 +2,8 @@
 
 namespace Linguator\Modules\Inline_Translation;
 
+use Linguator\Includes\Core\WooCommerce_Translation;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -92,6 +94,10 @@ class Linguator_Inline_Translation {
 		global $post;
 
 		if(!isset($post) || !isset($post->ID)){
+			return;
+		}
+
+		if ( WooCommerce_Translation::locked( $post->post_type ) ) {
 			return;
 		}
 

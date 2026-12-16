@@ -108,6 +108,9 @@ class Linguator {
 	public function __construct() {
 		require_once __DIR__ . '/../helpers/functions.php'; // VIP functions
 
+		require_once __DIR__ . '/woocommerce-translation.php';
+		WooCommerce_Translation::init();
+
 		// Plugin initialization
 		// Take no action before all plugins are loaded
 		add_action( 'plugins_loaded', array( $this, 'init' ), 1 );

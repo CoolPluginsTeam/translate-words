@@ -55,7 +55,7 @@ const sameExtraValue = (field, a, b) => JSON.stringify(normalizeExtraValue(field
 
 // Linguator Pro pricing page, shown on the locked Pro settings when Pro is not active.
 const PRO_PRODUCT_URL = 'https://linguator.com/pricing/';
-const getProUrl = (settingKey) => `${PRO_PRODUCT_URL}?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=get_pro&utm_content=settings_${settingKey}`;
+const getProUrl = (content) => `${PRO_PRODUCT_URL}?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=get_pro&utm_content=${content}`;
 
 // Reads the current boolean value of each available Pro switch.
 const getProToggleValues = (toggles, data) => toggles.reduce((values, toggle) => {
@@ -69,7 +69,32 @@ const getProTogglesToSave = (toggles, values, forceLang) => toggles.reduce((body
     return body;
 }, {});
 
-const General = ({ data, setData }) => {
+const LockedTypes = ({ items }) => Object.entries(items).map(([slug, name]) => (
+    <Checkbox
+        key={slug}
+        value={slug}
+        size="sm"
+        checked={false}
+        disabled
+        className="cursor-not-allowed"
+        label={{
+            description: '',
+            heading: (
+                <span className="lmat-content-type-label">
+                    <span>{name}</span>
+                    <a className="lmat-type-pro" href={getProUrl('setting_woocommerce_translate')}
+                        target="_blank" rel="noopener noreferrer"
+                        aria-label={sprintf(__('Get Linguator Pro to translate %s', 'translate-words'), name)}>
+                        <Badge label={__('Pro', 'translate-words')} size="xs" variant="green" />
+                    </a>
+                    <code>{slug}</code>
+                </span>
+            ),
+        }}
+    />
+));
+
+const General =  ({ data, setData }) => {
 
     const [browser, setBrowser] = useState(data.browser); //For Detect Browser Language
     const [mediaSupport, setMediaSupport] = useState(data.media_support); // For Media
@@ -80,6 +105,8 @@ const General = ({ data, setData }) => {
     const redirectLangExample = window.lmat_settings.redirect_lang_example || {}; // Example URLs for the front page option
     const [domains, setDomains] = useState([]) // if 3rd option is selected then for that url inputs
     const currentDomain = 'https://example.com'; // Fixed example domain for the URL option previews
+    const lockedPosts = data.locked_post_types || {};
+    const lockedTerms = data.locked_taxonomies || {};
     const [AvailablePostTypes, setAvailablePostTypes] = useState([]); // Available Custom Post Types
     const [AvailableTaxonomies, setAvailableTaxonomies] = useState([]); // Available Custom Taxonomies
     const [selectedSynchronization, setSelectedSyncronization] = useState(data.sync); // Selected Synchronization options
@@ -785,7 +812,7 @@ const General = ({ data, setData }) => {
                     </Container.Item>
                     <Container.Item className='lmat-check-grid'>
                         {
-                            AvailablePostTypes.length == 0 ?
+                            AvailablePostTypes.length === 0 && !Object.keys(lockedPosts).length ?
                                 <div style={{ color: "red" }}>
                                     {__('No Custom Post Types Available', 'translate-words')}
                                 </div> :
@@ -814,6 +841,7 @@ const General = ({ data, setData }) => {
                                             );
                                         })
                                     }
+                                    <LockedTypes items={lockedPosts} />
                                 </div>
                         }
                     </Container.Item>
@@ -849,7 +877,7 @@ const General = ({ data, setData }) => {
                     </Container.Item>
                     <Container.Item className='lmat-check-grid'>
                         {
-                            AvailableTaxonomies.length == 0 ?
+                            AvailableTaxonomies.length === 0 && !Object.keys(lockedTerms).length ?
                                 <div style={{ color: "red" }}>
                                     {__('No Custom Taxonomies Available', 'translate-words')}
                                 </div> :
@@ -870,6 +898,7 @@ const General = ({ data, setData }) => {
                                             />
                                         ))
                                     }
+                                    <LockedTypes items={lockedTerms} />
                                 </div>
                         }
                     </Container.Item>
@@ -1020,7 +1049,7 @@ const General = ({ data, setData }) => {
                     // With Pro installed but unlicensed, it is locked too and links to the License tab.
                     const locked = data[toggle.key] === undefined || '' !== proLicenseUrl;
                     const unavailable = !locked && toggle.requiresUrlLanguage && 0 === forceLang;
-                    const proUrl = proLicenseUrl || getProUrl(toggle.key);
+                    const proUrl = proLicenseUrl || getProUrl(`settings_${toggle.key}`);
                     return (
                         <React.Fragment key={toggle.key}>
                             <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
@@ -1031,7 +1060,7 @@ const General = ({ data, setData }) => {
                                         {toggle.title}
                                         {locked && (
                                             <a href={proUrl} target='_blank' rel='noopener noreferrer' className='no-underline'>
-                                                <Badge label={__('Pro', 'translate-words')} size="xs" variant="blue" />
+                                                <Badge label={__('Pro', 'translate-words')} size="xs" variant="green" />
                                             </a>
                                         )}
                                     </h3>

@@ -43,7 +43,7 @@ https://youtu.be/20MbjUb6AnM?si=-1qipV1fFH89KtgT
 
 * **Gutenberg Block Compatibility:** Automatically translate content within Gutenberg blocks, including core blocks and popular third-party blocks like Spectra, Kadence, Stackable, Otter, and Essential.
 
-* **Bulk Translation:** Instantly translate multiple posts, pages, or products at once with a single click, saving time and effort.
+* **Bulk Translation:** Translate multiple posts and pages at once. WooCommerce product translation requires Linguator Pro.
 
 * **Inline Translation:** Translate specific widgets or blocks of content directly within the editor, without translating the entire page, using advanced AI-powered translation tools.
 

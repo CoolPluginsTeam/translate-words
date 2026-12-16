@@ -5,6 +5,8 @@
 
 namespace Linguator\Includes\Models\Translatable;
 
+use Linguator\Includes\Core\WooCommerce_Translation;
+
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -243,7 +245,7 @@ abstract class Linguator_Translatable_Object {
 	public function set_language( $id, $lang ) {
 		$id = linguator_sanitize_id( $id );
 
-		if ( empty( $id ) ) {
+		if ( empty( $id ) || WooCommerce_Translation::locked_object( $id, 'terms' === $this->cache_type ) ) {
 			return false;
 		}
 

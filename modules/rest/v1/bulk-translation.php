@@ -2,6 +2,8 @@
 
 namespace Linguator\Modules\REST\V1;
 
+use Linguator\Includes\Core\WooCommerce_Translation;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -403,6 +405,9 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 				if ( ! $term || is_wp_error( $term ) ) {
 					return new WP_Error( 'rest_forbidden', __( 'You are not authorized to perform this action.', 'translate-words' ), array( 'status' => 403 ) );
 				}
+				if ( WooCommerce_Translation::locked( $term->taxonomy, true ) ) {
+					return WooCommerce_Translation::error();
+				}
 				if ( ! current_user_can( 'edit_term', $object_id ) ) {
 					return new WP_Error( 'rest_forbidden', __( 'You are not authorized to edit this term.', 'translate-words' ), array( 'status' => 403 ) );
 				}
@@ -412,6 +417,9 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 			$post = get_post( $object_id );
 			if ( ! $post ) {
 				return new WP_Error( 'rest_forbidden', __( 'You are not authorized to perform this action.', 'translate-words' ), array( 'status' => 403 ) );
+			}
+			if ( WooCommerce_Translation::locked( $post->post_type ) ) {
+				return WooCommerce_Translation::error();
 			}
 			if ( ! current_user_can( 'edit_post', $object_id ) ) {
 				return new WP_Error( 'rest_forbidden', __( 'You are not allowed to edit this content.', 'translate-words' ), array( 'status' => 403 ) );
@@ -1067,6 +1075,9 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 			$taxonomy = $request->get_param( 'taxonomy' );
 			if ( ! empty( $taxonomy ) ) {
 				$taxonomy = sanitize_key( $taxonomy );
+				if ( WooCommerce_Translation::locked( $taxonomy, true ) ) {
+					return WooCommerce_Translation::error();
+				}
 				$tax_obj  = get_taxonomy( $taxonomy );
 				if ( ! $tax_obj || empty( $tax_obj->cap ) || empty( $tax_obj->cap->manage_terms ) ) {
 					return new \WP_Error( 'rest_invalid_param', __( 'Invalid taxonomy.', 'translate-words' ), array( 'status' => 400 ) );
@@ -1120,6 +1131,9 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 					return new \WP_Error( 'rest_invalid_param', __( 'Invalid post ID.', 'translate-words' ), array( 'status' => 400 ) );
 				}
 				$post = get_post( $post_id );
+				if ( $post && WooCommerce_Translation::locked( $post->post_type ) ) {
+					return WooCommerce_Translation::error();
+				}
 				if ( ! $post ) {
 					return new \WP_Error( 'rest_forbidden', __( 'You are not authorized to perform this action.', 'translate-words' ), array( 'status' => 403 ) );
 				}
@@ -1155,6 +1169,9 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 					}
 
 					$post = get_post( $post_id );
+					if ( $post && WooCommerce_Translation::locked( $post->post_type ) ) {
+						return WooCommerce_Translation::error();
+					}
 					if ( ! $post ) {
 						continue;
 					}
@@ -1621,6 +1638,9 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 				}
 
 				foreach ( $jobs as $postId => $post_langs ) {
+					if ( WooCommerce_Translation::locked( get_post_type( $postId ) ) ) {
+						return WooCommerce_Translation::error();
+					}
 					// Languages in the order they were chosen.
 					$post_langs = array_values( array_intersect( $translate_lang, $post_langs ) );
 
@@ -1855,6 +1875,9 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 			}
 
 			$source_post_id   = absint( $params['post_id'] );
+			if ( WooCommerce_Translation::locked( get_post_type( $source_post_id ) ) ) {
+				return WooCommerce_Translation::error();
+			}
 			$target_language  = sanitize_text_field( $params['target_language'] );
 			$editor_type      = isset( $params['editor_type'] ) ? sanitize_text_field( $params['editor_type'] ) : '';
 			$source_language  = sanitize_text_field( $params['source_language'] );
