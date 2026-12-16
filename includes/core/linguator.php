@@ -469,6 +469,7 @@ class Linguator {
 					'own_screens' => array(
 						'languages_page_lmat',
 						'languages_page_lmat_settings',
+						'languages_page_lmat_scan',
 						'toplevel_page_lmat',
 					),
 					'trigger'     => array(
@@ -482,6 +483,7 @@ class Linguator {
 							'plugins',
 							'languages_page_lmat',
 							'languages_page_lmat_settings',
+							'languages_page_lmat_scan',
 							'toplevel_page_lmat',
 						),
 						'inline_screens' => array(),

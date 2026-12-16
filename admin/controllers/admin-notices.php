@@ -316,8 +316,10 @@ class Linguator_Admin_Notices {
 			return false;
 		}
 		
-		// Check if we're specifically on the ?page=lmat page
-		return Linguator_Admin_Base::get_screen_id( 'lang' ) === $screen->id || Linguator_Admin_Base::get_screen_id( 'settings' ) === $screen->id;
+		// These screens share the dashboard notice area.
+		return Linguator_Admin_Base::get_screen_id( 'lang' ) === $screen->id
+			|| Linguator_Admin_Base::get_screen_id( 'settings' ) === $screen->id
+			|| Linguator_Admin_Base::get_screen_id( 'scan' ) === $screen->id;
 	}
 	/**
 	 * Add inline CSS and JavaScript for notice positioning on ?page=lmat
