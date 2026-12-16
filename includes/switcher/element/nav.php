@@ -68,13 +68,7 @@ class Nav extends Abstract_Element {
 
 		if ( ! empty( $this->flag ) ) {
 			$label .= sprintf(
-				'<span class="lmat-switcher-flag" style="%1$s">%2$s</span>',
-				esc_attr(
-					sprintf(
-						'display:inline-block;flex-shrink:0;width:var(--lmat-flag-width,18px);overflow:hidden;border-radius:calc(var(--lmat-flag-border-radius,0)*.5*1%%);aspect-ratio:%s',
-						str_replace( ':', '/', $this->settings->flag_aspect_ratio )
-					)
-				),
+				'<span class="lmat-switcher-flag" style="display:inline-block;flex-shrink:0">%s</span>',
 				$this->flag
 			);
 		}
