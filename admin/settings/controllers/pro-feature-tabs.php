@@ -30,6 +30,13 @@ class Pro_Feature_Tabs {
 	const PRO_URL = 'https://linguator.com/pricing/?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=get_pro';
 
 	/**
+	 * Tab keys, kept apart from tabs() so hooks can be added before translations load (init).
+	 *
+	 * @var string[]
+	 */
+	const TAB_KEYS = array( 'glossary', 'scan' );
+
+	/**
 	 * Hooks the header tabs, their content and their assets.
 	 *
 	 * @since 2.2.6
@@ -39,7 +46,7 @@ class Pro_Feature_Tabs {
 	public static function init() {
 		add_filter( 'lmat_settings_header_tabs', array( __CLASS__, 'add_tabs' ), 15, 1 );
 		add_filter( 'lmat_settings_server_tabs', array( __CLASS__, 'add_server_tabs' ), 10, 1 );
-		foreach ( array_keys( self::tabs() ) as $key ) {
+		foreach ( self::TAB_KEYS as $key ) {
 			add_action( 'lmat_settings_tab_content_' . $key, array( __CLASS__, 'render' ), 10, 0 );
 		}
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_style' ), 10, 0 );
@@ -146,7 +153,7 @@ class Pro_Feature_Tabs {
 			return $tabs;
 		}
 
-		return array_merge( $tabs, array_keys( self::tabs() ) );
+		return array_merge( $tabs, self::TAB_KEYS );
 	}
 
 	/**
