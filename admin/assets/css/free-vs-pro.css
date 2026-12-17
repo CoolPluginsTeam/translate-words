@@ -5,15 +5,15 @@
  * (white cards, gray text, green accent).
  */
 .lmat-fvp {
-	--lmat-fvp-accent: #16a34a;
-	--lmat-fvp-accent-hover: #15803d;
+	--lmat-fvp-accent: var(--lmat-accent, #30b230);
+	--lmat-fvp-accent-hover: #238923;
 	--lmat-fvp-accent-soft: #f7fdf9;
 	--lmat-fvp-accent-border: #dcf5e3;
 	--lmat-fvp-text: #111827;
 	--lmat-fvp-muted: #4b5563;
 	--lmat-fvp-border: #e5e7eb;
 	--lmat-fvp-subtle: #f9fafb;
-	--lmat-fvp-ok: #16a34a;
+	--lmat-fvp-ok: var(--lmat-accent, #30b230);
 	--lmat-fvp-ok-bg: #dcfce7;
 	--lmat-fvp-no: #dc2626;
 	--lmat-fvp-no-bg: #fee2e2;
@@ -62,7 +62,7 @@
 	padding: 2px 9px;
 	border-radius: 999px;
 	background: #dcfce7;
-	color: #166534;
+	color: var(--lmat-fvp-accent);
 	font-size: 12px;
 	font-weight: 600;
 	line-height: 1.6;
@@ -94,8 +94,9 @@
 	flex-shrink: 0;
 	align-items: center;
 	gap: 8px;
-	padding: 10px 18px;
-	border-radius: 6px;
+	padding: 0 16px;
+	min-height: 40px;
+	border-radius: 7px;
 	background: var(--lmat-fvp-accent);
 	color: #fff;
 	font-size: 14px;

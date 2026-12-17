@@ -2,18 +2,17 @@
  * Cool Plugins AI framework: AI Translation MCP page.
  *
  * Plain CSS, no build step. Everything is scoped to .linguator-mcp so it cannot leak
- * into wp-admin. Colours are tokens on .linguator-mcp; the accent follows the user's
- * admin colour scheme.
+ * into wp-admin. Colours are tokens on .linguator-mcp; the accent follows the Linguator dashboard.
  */
 .linguator-mcp {
-	--linguator-mcp-accent: var(--wp-admin-theme-color, #2271b1);
+	--linguator-mcp-accent: var(--lmat-accent, #30b230);
 	--linguator-mcp-accent-soft: color-mix(in srgb, var(--linguator-mcp-accent) 9%, #fff);
 	--linguator-mcp-text: #1d2327;
 	--linguator-mcp-muted: #646970;
 	--linguator-mcp-border: #e0e2e6;
 	--linguator-mcp-surface: #fff;
 	--linguator-mcp-subtle: #f6f7f9;
-	--linguator-mcp-ok: #15803d;
+	--linguator-mcp-ok: var(--linguator-mcp-accent);
 	--linguator-mcp-ok-bg: #ecfdf3;
 	--linguator-mcp-ok-line: #bbf0cf;
 	--linguator-mcp-warn: #92580b;
@@ -369,6 +368,18 @@
 .linguator-mcp-access-footer > div {
 	display: flex;
 	gap: 8px;
+}
+
+.wp-core-ui .linguator-mcp .button:not(.button-primary, .linguator-mcp-connections-refresh) {
+	border-radius: 7px;
+	border-color: var(--linguator-mcp-accent);
+	color: var(--linguator-mcp-accent);
+	background: #fff;
+}
+
+.wp-core-ui .linguator-mcp .button:not(.button-primary, .linguator-mcp-connections-refresh, :disabled):is(:hover, :focus) {
+	background: var(--linguator-mcp-accent-soft);
+	box-shadow: 0 0 0 1px var(--linguator-mcp-accent);
 }
 
 .linguator-mcp-access-footer .button:disabled {
@@ -1054,7 +1065,7 @@ body.linguator-mcp-screen #wpbody-content > .wrap {
 }
 
 .linguator-mcp .linguator-mcp-segment-btn[aria-pressed="true"] {
-	background: #111827;
+	background: var(--linguator-mcp-accent);
 	color: #fff;
 	font-weight: 600;
 }

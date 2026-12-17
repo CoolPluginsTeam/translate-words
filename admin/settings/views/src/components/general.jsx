@@ -94,6 +94,13 @@ const LockedTypes = ({ items }) => Object.entries(items).map(([slug, name]) => (
     />
 ));
 
+const syncGroups = [
+    { title: __('Content & media', 'translate-words'), keys: ['taxonomies', 'post_meta', 'post_format', '_thumbnail_id'] },
+    { title: __('Page structure', 'translate-words'), keys: ['post_parent', 'menu_order', '_wp_page_template'] },
+    { title: __('Publishing', 'translate-words'), keys: ['comment_status', 'ping_status', 'sticky_posts', 'post_date'] },
+];
+const syncOptions = new Map(synchronizations.map(option => [option.value, option]));
+
 const General =  ({ data, setData }) => {
 
     const [browser, setBrowser] = useState(data.browser); //For Detect Browser Language
@@ -115,7 +122,8 @@ const General =  ({ data, setData }) => {
     const disabledPostTypes= data.disabled_post_types || []; //Disabled Post Types (programmatically active)
     const [handleButtonDisabled, setHandleButtonDisabled] = useState(true)
     const [isSaving, setIsSaving] = useState(false)
-    const [selectAllSync,setSelectAllSync] = useState(false);
+    const selectedCount = synchronizations.filter(({ value }) => selectedSynchronization.includes(value)).length;
+    const selectAllSync = selectedCount > 0 && selectedCount === synchronizations.length;
     const [selectAllPostTypes, setSelectAllPostTypes] = useState(false);
     const [selectAllTaxonomies, setSelectAllTaxonomies] = useState(false);
     const previousDomains = React.useRef([])
@@ -345,27 +353,10 @@ const General =  ({ data, setData }) => {
 
 
 
-    //Handle Select All Sync
     const handleSelectAllSync = () => {
         setHandleButtonDisabled(false);
-        if (selectAllSync) {
-            // Deselect all
-            setSelectedSyncronization([]);
-            setSelectAllSync(false);
-        } else {
-            // Select all
-            const allSyncValues = synchronizations.map(sync => sync.value);
-            setSelectedSyncronization(allSyncValues);
-            setSelectAllSync(true);
-        }
+        setSelectedSyncronization(selectAllSync ? [] : synchronizations.map(({ value }) => value));
     };
-
-    // Update selectAllSync state when individual sync items change
-    React.useEffect(() => {
-        const allSyncValues = synchronizations.map(sync => sync.value);
-        const allSelected = allSyncValues.every(value => selectedSynchronization.includes(value));
-        setSelectAllSync(allSelected && selectedSynchronization.length > 0);
-    }, [selectedSynchronization]);
 
     //Handle Select All Post Types
 
@@ -685,9 +676,12 @@ const General =  ({ data, setData }) => {
                                 }
                             </RadioButton.Group>
                         </Container.Item>
-                        {/* Hide URL language info for default language */}
+                        {/* Each setting in this column gets its own caption, so the checkboxes do not read as options of the radio group. */}
                         <Container.Item>
-                            <p className='lmat-field-caption'>{forceLang === 3 ? __('Language Domains', 'translate-words') : __('Default Language & Permalinks', 'translate-words')}</p>
+                            {
+                                forceLang === 3 &&
+                                <p className='lmat-field-caption'>{__('Language Domains', 'translate-words')}</p>
+                            }
                             {
                                 forceLang === 3 &&
                                 <div className='lmat-domain-fields'>
@@ -720,6 +714,11 @@ const General =  ({ data, setData }) => {
                                     }
                                 </div>
                             }
+                            {/* Hide URL language info for default language */}
+                            {
+                                forceLang !== 3 &&
+                                <p className='lmat-field-caption'>{__('Default Language URL', 'translate-words')}</p>
+                            }
                             {
                                 forceLang !== 3 &&
                                 <Checkbox
@@ -736,7 +735,11 @@ const General =  ({ data, setData }) => {
                                 />
                             }
                             {/* Remove or Keep /language/ in pretty permalinks */}
-                            {  
+                            {
+                                forceLang === 1 &&
+                                <p className='lmat-field-caption'>{__('Permalink Prefix', 'translate-words')}</p>
+                            }
+                            {
                                 forceLang === 1 &&
                                 <RadioButton.Group
                                     columns={1}
@@ -763,6 +766,10 @@ const General =  ({ data, setData }) => {
                                 </RadioButton.Group>
                             }
                             {/* Front page URL contains the language code */}
+                            {
+                                forceLang < 2 && redirectLangExample.home &&
+                                <p className='lmat-field-caption'>{__('Front Page URL', 'translate-words')}</p>
+                            }
                             {
                                 forceLang < 2 && redirectLangExample.home &&
                                 <Checkbox
@@ -906,54 +913,47 @@ const General =  ({ data, setData }) => {
                         <p className='lmat-section-note'>{__('Choose which custom taxonomies are available for translation.', 'translate-words')}</p>
                     )}
                 </Container>
-                <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
-                {/* Synchronization section */}
-                <Container cols="1" containerType='grid' >
-                    <Container.Item className='switcher'>
-                        <div>
-                        <div className="lmat-icon-copy"><Label size='md' className='font-bold flex items-center gap-2'>
-                            <RefreshCcw className="flex-shrink-0 size-5 text-icon-secondary" />
+                </div>
+                <section className="lmat-card lmat-sync-card" aria-labelledby="lmat-sync-title">
+                    <div className="lmat-sync-header">
+                        <div className="lmat-icon-copy"><Label size='md' className='font-bold flex items-center gap-2' id="lmat-sync-title">
+                            <RefreshCcw className="flex-shrink-0 size-5 text-icon-secondary" aria-hidden="true" />
                             {__('Synchronization', 'translate-words')}
                         </Label>
                         </div>
-                        </div>
-                        <div className='flex  justify-end  gap-2' >
+                        <div className='flex justify-end gap-2' >
                             <Label size='sm' className='cursor-pointer items-start' htmlFor="select-all-sync">
                                 {__('Select All', 'translate-words')}
                             </Label>
-
                             <Switch
-                                        aria-label="Select All Synchronization"
-                                        id="select-all-sync"
-                                        value={selectAllSync}
-                                        onChange={handleSelectAllSync}
-                                        size="sm"
-                                    />
-
+                                aria-label="Select All Synchronization Options"
+                                id="select-all-sync"
+                                value={selectAllSync}
+                                onChange={handleSelectAllSync}
+                                size="sm"
+                            />
                         </div>
-                    </Container.Item>
-                    <Container.Item className='lmat-sync-grid'>
-                        {
-                            synchronizations.map((synchronization, index) => (
-                                <Checkbox
-                                    label={{
-                                        description: '',
-                                        heading: synchronization.label
-                                    }}
-                                    className='cursor-pointer'
-                                    value={synchronization.value}
-                                    key={index}
-                                    checked={selectedSynchronization.includes(synchronization.value)}
-                                    size="sm"
-                                    onChange={() => handleSynchronizationChange(synchronization.value)}
-                                />
-                            ))
-                        }
-                    </Container.Item>
-                    <p className='lmat-section-note'>{__('Keep metadata and structural properties synced across translated content.', 'translate-words')}</p>
-                </Container>
-                <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
-                </div>
+                    </div>
+                    <div className="lmat-sync-grid">
+                        {syncGroups.map(({ title, keys }) => (
+                            <fieldset key={keys[0]}>
+                                <legend>{title}</legend>
+                                {keys.map(key => syncOptions.get(key)).filter(Boolean).map(({ label, value }) => (
+                                    <Checkbox
+                                        key={value}
+                                        label={{ heading: label, description: '' }}
+                                        className='cursor-pointer'
+                                        value={value}
+                                        checked={selectedSynchronization.includes(value)}
+                                        size="sm"
+                                        onChange={() => handleSynchronizationChange(value)}
+                                    />
+                                ))}
+                            </fieldset>
+                        ))}
+                    </div>
+                    <p>{__('Keep metadata and structural properties synced across translated content.', 'translate-words')}</p>
+                </section>
                 <div className='lmat-card lmat-toggles-card'>
                 {/* Detect Browser Language section */}
                 <div className='switcher'>

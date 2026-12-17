@@ -1395,10 +1395,6 @@
   justify-content: flex-end;
 }
 
-.lmat-styles .justify-center {
-  justify-content: center;
-}
-
 .lmat-styles .justify-between {
   justify-content: space-between;
 }

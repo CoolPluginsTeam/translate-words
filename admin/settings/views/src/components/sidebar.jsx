@@ -1,4 +1,3 @@
-import { CircleCheck } from 'lucide-react';
 import { useState } from 'react'
 import { Container, Button } from "@bsf/force-ui"
 import { __ } from '@wordpress/i18n';
@@ -58,7 +57,7 @@ const Sidebar = () => {
         <div className='lmat-sidebar-stack w-full flex flex-col gap-8 rounded-lg'>
           <Container className='lmat-card lmat-status-card flex flex-col p-6 bg-white'>
             <Container.Item>
-              <h2 className='text-lg font-semibold text-gray-900 mb-2'>{__('Auto Translation Status', 'translate-words')}<CircleCheck size={16} aria-hidden='true' /></h2>
+              <h2 className='text-lg font-semibold text-gray-900 mb-2'>{__('Auto Translation Status', 'translate-words')}</h2>
               <Container.Item className='lmat-stat-total'>
                 <h1 className='text-3xl font-bold text-gray-900 m-0'>{window.lmat_settings?.translations_data?.total_character || 0}</h1>
                 <p className='text-sm text-gray-600 m-0'>{__('Total characters translated', 'translate-words')}</p>

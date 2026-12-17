@@ -1,5 +1,6 @@
 /* Linguator settings presentation. Keep selectors scoped to the redesigned screens. */
 body:has(#lmat-settings-header) {
+	--lmat-accent: #30b230;
 	--lmat-page-space: 28px;
 	--lmat-page-gutter: var(--lmat-page-space);
 	--lmat-card-space: 24px;
@@ -185,7 +186,7 @@ body:has(:is(.lmat-languages-page, .lmat-strings-page)) #wpbody {
 	color: var(--lmat-muted);
 	font-size: 14px;
 	margin: 4px 0 14px;
-	line-height: 1.6;
+	line-height: 1.5;
 }
 
 #lmat-settings .lmat-ui-refresh .lmat-card h2,
@@ -331,10 +332,92 @@ body:has(:is(.lmat-languages-page, .lmat-strings-page)) #wpbody {
 	padding: 8px 10px;
 }
 
-#lmat-settings .lmat-ui-refresh .lmat-sync-grid {
+#lmat-settings .lmat-ui-refresh .lmat-sync-card {
+	container-type: inline-size;
+}
+
+#lmat-settings .lmat-sync-card .lmat-sync-header {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+#lmat-settings .lmat-sync-card .lmat-sync-header {
+	justify-content: space-between;
+	padding-bottom: 18px;
+	border-bottom: 1px solid #e5e7eb;
+}
+
+#lmat-settings .lmat-sync-card legend {
+	margin: 0;
+	padding: 0;
+	color: #171b25;
+	font-size: 16px;
+	font-weight: 650;
+	line-height: 1.4;
+}
+
+#lmat-settings .lmat-sync-card > p {
+	margin: 18px 0 0;
+	font-size: 14px;
+	line-height: 1.5;
+	color: var(--lmat-muted);
+}
+
+/* One option per line; each option is a force-ui Checkbox, like the taxonomy grid. */
+#lmat-settings .lmat-sync-grid fieldset > .inline-flex {
+	display: flex;
+	align-items: center;
+	margin-top: 10px;
+}
+
+#lmat-settings .lmat-sync-grid {
 	display: grid;
 	grid-template-columns: repeat(3,minmax(0,1fr));
-	gap: 10px;
+	margin-top: 20px;
+}
+
+#lmat-settings .lmat-sync-grid fieldset {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	padding-inline-end: 16px;
+	border: 0;
+}
+
+#lmat-settings .lmat-sync-grid fieldset + fieldset {
+	border-inline-start: 1px solid #e5e7eb;
+	padding-inline-start: clamp(16px,3cqi,28px);
+}
+
+#lmat-settings .lmat-sync-grid fieldset:last-child {
+	padding-inline-end: 0;
+}
+
+@container (max-width: 560px) {
+	#lmat-settings .lmat-sync-card .lmat-sync-header {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	#lmat-settings .lmat-sync-grid {
+		grid-template-columns: 1fr;
+		gap: 16px;
+	}
+	#lmat-settings .lmat-sync-grid fieldset + fieldset {
+		border-inline-start: 0;
+		border-top: 1px solid #e5e7eb;
+		padding: 0;
+	}
+	#lmat-settings .lmat-sync-grid legend {
+		float: inline-start;
+		width: 100%;
+	}
+	#lmat-settings .lmat-sync-grid fieldset + fieldset legend {
+		padding-block-start: 16px;
+	}
+	#lmat-settings .lmat-sync-grid fieldset > .inline-flex {
+		clear: both;
+	}
 }
 
 #lmat-settings .lmat-ui-refresh .lmat-toggles-card > hr:first-child {
@@ -467,13 +550,11 @@ body:has(:is(.lmat-languages-page, .lmat-strings-page)) #wpbody {
 }
 
 #lmat-settings .lmat-ui-refresh .lmat-check-grid input[type=checkbox],
-#lmat-settings .lmat-ui-refresh .lmat-sync-grid input[type=checkbox] {
+#lmat-settings .lmat-ui-refresh .lmat-sync-grid input[type=checkbox],
+#lmat-settings .lmat-ui-refresh .lmat-url-card input[type=checkbox] {
 	border-radius: 50%;
 }
 
-#lmat-settings .lmat-ui-refresh .lmat-sync-grid > .inline-flex {
-	justify-content: flex-start;
-}
 
 #lmat-settings .lmat-ui-refresh .lmat-translation-defaults .flex:has(> label.inline-flex) {
 	display: grid;
@@ -548,10 +629,6 @@ body:has(:is(.lmat-languages-page, .lmat-strings-page)) #wpbody {
 	justify-content: space-between;
 	align-items: center;
 	gap: 8px;
-}
-
-#lmat-settings .lmat-ui-refresh .lmat-status-card h2 svg {
-	color: #30b230;
 }
 
 #lmat-settings .lmat-ui-refresh .lmat-stat-total {
@@ -934,8 +1011,10 @@ body:has(:is(.lmat-languages-page, .lmat-strings-page)) #wpbody {
 :is(.lmat-languages-page, .lmat-strings-page) .button-primary:not(.notice *) {
 	background: #30b230;
 	border-color: #30b230;
-	border-radius: 6px;
-	padding: 3px 16px;
+	border-radius: 7px;
+	min-height: 40px;
+	padding: 0 16px;
+	font-weight: 600;
 	font-size: 14px;
 }
 
@@ -1212,9 +1291,6 @@ body:has(:is(.lmat-languages-page, .lmat-strings-page)) #wpbody {
 	#lmat-settings .lmat-ui-refresh .lmat-url-columns {
 		grid-template-columns: 1fr;
 	}
-	#lmat-settings .lmat-ui-refresh .lmat-sync-grid {
-		grid-template-columns: repeat(2,minmax(0,1fr));
-	}
 	#lmat-settings .lmat-ui-refresh .lmat-check-grid {
 		grid-template-columns: 1fr;
 	}
@@ -1386,9 +1462,10 @@ body:has(:is(.lmat-languages-page, .lmat-strings-page)) #wpbody {
 }
 
 .lmat-strings-page #string-translation input[type=checkbox] {
-	width: 14px;
-	height: 14px;
-	min-width: 14px;
+	appearance: none;
+	width: 16px;
+	height: 16px;
+	min-width: 16px;
 	border: 1px solid #8c93a8;
 	border-radius: 50%;
 	box-shadow: none;
@@ -1402,10 +1479,13 @@ body:has(:is(.lmat-languages-page, .lmat-strings-page)) #wpbody {
 }
 
 .lmat-strings-page #string-translation input[type=checkbox]:checked::before {
-	color: #fff;
-	width: 18px;
-	height: 18px;
-	margin: -3px;
+	content: "";
+	display: block;
+	float: none;
+	width: 12px;
+	height: 12px;
+	margin: 1px;
+	background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
 }
 
 .lmat-strings-page #string-translation input[type=checkbox]:disabled {
@@ -1558,7 +1638,21 @@ body:has(:is(.lmat-languages-page, .lmat-strings-page)) #wpbody {
 	padding-inline-end: 290px;
 }
 
-.lmat-strings-page #string-translation .tablenav .button,
+.lmat-strings-page #string-translation .button:not(.button-primary) {
+	border: 1px solid var(--lmat-accent);
+	border-radius: 7px;
+	background: #fff;
+	color: var(--lmat-accent);
+	min-height: 30px;
+	line-height: 28px;
+}
+
+.lmat-strings-page #string-translation .button:not(.button-primary):is(:hover,:focus) {
+	background: #effaf1;
+	box-shadow: 0 0 0 1px var(--lmat-accent);
+}
+
+
 .lmat-strings-page #string-translation .tablenav select {
 	border: 1px solid #d1d5db;
 	border-radius: 6px;
@@ -1655,7 +1749,7 @@ body:has(:is(.lmat-languages-page, .lmat-strings-page)) #wpbody {
 }
 
 .lmat-strings-page #string-translation .check-column input:indeterminate {
-	background: linear-gradient(#238923,#238923) center / 8px 2px no-repeat;
+	background: linear-gradient(#30b230,#30b230) center / 8px 2px no-repeat;
 }
 
 .lmat-strings-page #string-translation input::placeholder,
@@ -1683,7 +1777,7 @@ body:has(:is(.lmat-languages-page, .lmat-strings-page)) #wpbody {
 
 #lmat-settings .lmat-ui-refresh .lmat-content-card p,
 #lmat-settings .lmat-ui-refresh .lmat-toggles-card .switcher p {
-	font-size: 13px;
+	font-size: 14px;
 }
 
 #lmat-settings .lmat-ui-refresh .lmat-widget-card > .flex.flex-col {
@@ -1861,10 +1955,6 @@ body:has(:is(.lmat-languages-page, .lmat-strings-page)) #wpbody {
 	padding: 0;
 }
 
-.lmat-languages-page #add-lang .button-primary {
-	min-height: 38px;
-}
-
 .lmat-languages-page .select2-container .select2-selection--single {
 	border: 1px solid #d1d5db;
 	border-radius: 6px;
@@ -1895,8 +1985,7 @@ body:has(:is(.lmat-languages-page, .lmat-strings-page)) #wpbody {
 	#wpbody .lmat-unassigned-notice .button {
 		margin-inline-start: 32px;
 	}
-	#lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid,
-	#lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-sync-grid {
+	#lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid {
 		margin-left: 0;
 	}
 }
@@ -2090,8 +2179,9 @@ body:has(:is(.lmat-languages-page, .lmat-strings-page)) #wpbody {
 	font-size: 13px;
 }
 
-#lmat-settings .lmat-ui-refresh .lmat-url-card input[type=checkbox] {
-	border-radius: 50%;
+/* Every setting in the URL column has its own caption; space the later ones apart from the setting above. */
+#lmat-settings .lmat-ui-refresh .lmat-url-columns > div > .lmat-field-caption:not(:first-child) {
+	margin-top: 18px;
 }
 
 #lmat-settings .lmat-ui-refresh .lmat-url-card input[type=checkbox]:checked {
@@ -2434,7 +2524,8 @@ body:has(:is(.lmat-languages-page, .lmat-strings-page)) #wpbody {
 #lmat-settings .lmat-ui-refresh .lmat-toggles-card h3 > svg {
 	position: absolute;
 	inset-inline-start: 0;
-	top: 0;
+	top: 50%;
+	transform: translateY(-50%);
 }
 
 #lmat-settings .lmat-ui-refresh .lmat-translation-defaults > div > div:has(input[type=radio]) {
@@ -2492,8 +2583,7 @@ body:has(:is(.lmat-languages-page, .lmat-strings-page)) #wpbody {
 	color: #20232f;
 }
 
-#lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid,
-#lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-sync-grid {
+#lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid {
 	margin-inline-start: 44px;
 }
 
@@ -2506,7 +2596,7 @@ body:has(:is(.lmat-languages-page, .lmat-strings-page)) #wpbody {
 	margin: 0;
 	color: #555b70;
 	font-size: 14px;
-	line-height: 1.6;
+	line-height: 1.5;
 }
 
 #lmat-settings .lmat-ui-refresh .lmat-url-card > .lmat-section-note {
@@ -2620,7 +2710,7 @@ body:has(:is(.lmat-languages-page, .lmat-strings-page)) #wpbody {
 #lmat-settings .lmat-ui-refresh .lmat-toggles-card .switcher h3 + div {
 	margin: 4px 0 0;
 	margin-inline-start: 44px;
-	line-height: 1.6;
+	line-height: 1.5;
 }
 
 #lmat-settings .lmat-ui-refresh .lmat-toggles-card .switcher > :first-child {
@@ -2638,6 +2728,10 @@ body:has(:is(.lmat-languages-page, .lmat-strings-page)) #wpbody {
 }
 
 #lmat-settings .lmat-ui-refresh .lmat-icon-copy {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	min-height: 32px;
 	position: relative;
 	padding-inline-start: 44px;
 }
@@ -3045,7 +3139,6 @@ body:has(.lmat-languages-page) :is(#lang_list-menu, #flag_list-menu) .ui-state-a
 		grid-template-columns: 1fr;
 	}
 	#lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-check-grid,
-	#lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-sync-grid,
 	#lmat-settings .lmat-ui-refresh .lmat-content-card .lmat-section-note {
 		margin-inline-start: 0;
 	}
@@ -3127,7 +3220,6 @@ body:has(.lmat-languages-page) :is(#lang_list-menu, #flag_list-menu) .ui-state-a
 }
 
 #lmat-settings .lmat-ui-refresh .lmat-check-grid,
-#lmat-settings .lmat-ui-refresh .lmat-sync-grid,
 #lmat-settings .lmat-ui-refresh .lmat-translation-defaults .flex:has(> label.inline-flex) {
 	gap: var(--lmat-field-gap);
 }
@@ -3212,10 +3304,6 @@ body:has(#lmat-settings-header) .linguator-mcp-card-head > h2 {
 	}
 }
 
-#wpbody:has(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp) {
-	background: #f3f4f6;
-}
-
 body:has(#lmat-settings-header) #wpbody-content > .lmat-admin-notices:not(:empty) {
 	margin: var(--lmat-page-space) var(--lmat-page-gutter) 0;
 }
@@ -3248,7 +3336,7 @@ body:has(#lmat-settings-header) #wpbody-content > .notice + .notice {
 	--lmat-secondary: #555b70;
 	--lmat-line: #e5e7eb;
 	--lmat-accent: #30b230;
-	--lmat-link: #176f31;
+	--lmat-link: var(--lmat-accent);
 	--lmat-tint: #efffef;
 	font-family: Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 	color: var(--lmat-ink);
@@ -3297,20 +3385,20 @@ body:has(#lmat-settings-header) #wpbody-content > .notice + .notice {
 	background: white;
 }
 
-#wpbody-content :is(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp, .lmatp-license-card, .lmat-pro-locked) :is(.button-primary, .lmatp-btn-primary, .lmat-save-edit-btn) {
+#wpbody-content :is(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp, .linguator-pro-mcp, .lmatp-license-card, .lmat-pro-locked) :is(.button-primary, .lmatp-btn-primary, .lmat-save-edit-btn) {
 	background: var(--lmat-accent);
 	color: white;
 	border: 1px solid var(--lmat-accent);
 	border-radius: 7px;
-	min-height: 36px;
+	min-height: 40px;
 	padding: 0 16px;
-	line-height: 34px;
+	line-height: 38px;
 	font-size: 14px;
 	font-weight: 600;
 	box-shadow: none;
 }
 
-#wpbody-content :is(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp, .lmatp-license-card, .lmat-pro-locked) :is(.button-primary, .lmatp-btn-primary, .lmat-save-edit-btn):hover {
+#wpbody-content :is(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp, .linguator-pro-mcp, .lmatp-license-card, .lmat-pro-locked) :is(.button-primary, .lmatp-btn-primary, .lmat-save-edit-btn):hover {
 	background: #238923;
 	border-color: #238923;
 }
@@ -3333,6 +3421,76 @@ body:has(#lmat-settings-header) #wpbody-content > .notice + .notice {
 #wpbody-content :is(.lmat-custom-data-table-wrapper, .lmat-glossary, .linguator-mcp, .lmatp-license-wrap) :is(input,select,textarea,button,a):focus-visible {
 	outline: 2px solid var(--lmat-link);
 	outline-offset: 2px;
+}
+
+/* Use the same circular selection indicator as General, independent of the admin color scheme. */
+.lmat-languages-page #add-lang input[type=radio] {
+	appearance: none;
+	width: 14px;
+	min-width: 14px;
+	height: 14px;
+	margin: 0;
+	margin-inline-end: 6px;
+	vertical-align: middle;
+	box-shadow: none;
+}
+.lmat-languages-page #add-lang input[type=radio]:checked {
+	background: white;
+	border: 4px solid var(--lmat-accent);
+}
+.lmat-languages-page #add-lang input[type=radio]:checked::before {
+	content: none;
+}
+:is(.lmat-languages-page, .lmat-strings-page) input:is([type=radio],[type=checkbox]):focus-visible {
+	outline: 2px solid var(--lmat-accent);
+	outline-offset: 2px;
+}
+
+/* Use customizable pickers where supported, retaining the native fallback. */
+@supports (appearance: base-select) {
+	#wpbody-content :is(.lmat-custom-data-table-wrapper,.lmat-glossary,.linguator-mcp) select:not([multiple]):not([size]),
+	#wpbody-content :is(.lmat-custom-data-table-wrapper,.lmat-glossary,.linguator-mcp) select:not([multiple]):not([size])::picker(select) {
+		appearance: base-select;
+		background-image: none;
+		border-radius: 7px;
+	}
+	#wpbody-content :is(.lmat-custom-data-table-wrapper,.lmat-glossary,.linguator-mcp) select:not([multiple]):not([size]) {
+		align-items: center;
+		padding-inline-end: 10px;
+		gap: 10px;
+	}
+	/* Thin grey chevron instead of the solid default triangle; it flips up while the list is open. */
+	#wpbody-content :is(.lmat-custom-data-table-wrapper,.lmat-glossary,.linguator-mcp) select:not([multiple]):not([size])::picker-icon {
+		content: "";
+		width: 12px;
+		height: 12px;
+		background-color: var(--lmat-secondary);
+		-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+		transition: transform .15s ease;
+	}
+	#wpbody-content :is(.lmat-custom-data-table-wrapper,.lmat-glossary,.linguator-mcp) select:not([multiple]):not([size]):open::picker-icon {
+		transform: rotate(180deg);
+	}
+	#wpbody-content :is(.lmat-custom-data-table-wrapper,.lmat-glossary,.linguator-mcp) select:not([multiple]):not([size]):is(:hover,:focus-visible)::picker-icon {
+		background-color: var(--lmat-accent);
+	}
+	/* Soft grey frame and shadow for the open list instead of the black default border. */
+	#wpbody-content :is(.lmat-custom-data-table-wrapper,.lmat-glossary,.linguator-mcp) select:not([multiple]):not([size])::picker(select) {
+		border: 1px solid var(--lmat-line);
+		box-shadow: 0 8px 24px rgba(15, 23, 42, .12);
+		padding: 4px 0;
+	}
+	/* Hover and keyboard focus: light green, no black focus ring. The selected option keeps the solid green. */
+	#wpbody-content :is(.lmat-custom-data-table-wrapper,.lmat-glossary,.linguator-mcp) option:is(:hover,:focus,:focus-visible) {
+		background: var(--lmat-tint);
+		color: var(--lmat-ink);
+		outline: none;
+	}
+	#wpbody-content :is(.lmat-custom-data-table-wrapper,.lmat-glossary,.linguator-mcp) option:checked {
+		background: var(--lmat-accent);
+		color: white;
+	}
 }
 
 /* DataTables moves the filters into its wrapper after initialization. */
@@ -3433,16 +3591,16 @@ body:has(#lmat-settings-header) #wpbody-content > .notice + .notice {
 	max-width: 320px;
 }
 
-#lmat-custom-datatable tbody tr td a {
+#wpbody-content #lmat-custom-datatable tbody tr td a {
 	display: inline-block;
 	border: 1px solid #d1d5db;
-	color: var(--lmat-link);
-	border-radius: 6px;
+	color: var(--lmat-accent);
+	border-radius: 7px;
 	padding: 4px 12px;
 	font-weight: 600;
 }
 
-#lmat-custom-datatable tbody tr td a:hover {
+#wpbody-content #lmat-custom-datatable tbody tr td a:hover {
 	background: var(--lmat-tint);
 	border-color: var(--lmat-accent);
 	text-decoration: none;
@@ -3508,15 +3666,18 @@ body:has(#lmat-settings-header) #wpbody-content > .notice + .notice {
 	color: var(--lmat-secondary);
 }
 
-#lmat-custom-datatable_wrapper .dt-paging .dt-paging-button {
-	border-radius: 6px;
+#wpbody-content #lmat-custom-datatable_wrapper .dt-paging .dt-paging-button {
+	border-radius: 7px;
 	padding: 5px 9px;
-	color: var(--lmat-secondary);
 }
 
-#lmat-custom-datatable_wrapper .dt-paging .dt-paging-button.current {
-	background: var(--lmat-tint);
-	color: var(--lmat-link);
+#wpbody-content #lmat-custom-datatable_wrapper .dt-paging .dt-paging-button:not(.disabled) {
+	color: var(--lmat-accent);
+}
+
+#wpbody-content #lmat-custom-datatable_wrapper .dt-paging .dt-paging-button:not(.disabled):is(.current,:hover) {
+	background: var(--lmat-accent);
+	color: white;
 	border-color: var(--lmat-accent);
 }
 
@@ -3524,7 +3685,7 @@ body:has(#lmat-settings-header) #wpbody-content > .notice + .notice {
 #wpbody-content .lmat-glossary {
 	--lmat-primary: var(--lmat-link);
 	--lmat-brand: var(--lmat-link);
-	--lmat-primary-alt: #207733;
+	--lmat-primary-alt: #238923;
 }
 
 #wpbody-content .lmat-glossary .lmat-header a {
@@ -3781,11 +3942,12 @@ body:has(#lmat-settings-header) #wpbody-content > .notice + .notice {
 }
 
 #wpbody-content .linguator-mcp-header-link {
+	color: var(--lmat-accent);
 	border-radius: 7px;
 	background: white;
 	font-size: 14px;
 	border-color: #cbd5cf;
-	min-height: 36px;
+	min-height: 40px;
 }
 
 #wpbody-content .linguator-mcp-header-link:hover {
