@@ -9,6 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 
 use Linguator\Custom_Fields\Custom_Fields;
+use Linguator\Includes\Core\WooCommerce_Translation;
 use Linguator\Includes\Services\Media\Media_Translation_Service;
 
 /**
