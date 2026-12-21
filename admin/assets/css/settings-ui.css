@@ -368,6 +368,7 @@ body:has(:is(.lmat-languages-page, .lmat-strings-page)) #wpbody {
 #lmat-settings .lmat-sync-grid fieldset > .inline-flex {
 	display: flex;
 	align-items: center;
+	justify-content: flex-start;
 	margin-top: 10px;
 }
 
