@@ -90,19 +90,16 @@ if(!class_exists('Custom_Fields')) {
                 $s_no                        = 1;
                 ?>
                 <div class="lmat-custom-data-table-wrapper lmat-custom-fields">
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 20px;">
-                        <h3 style="margin: 0;"><?php echo esc_html__('Custom Fields Translation Settings', 'translate-words'); ?>
-                        <br>
-                        <p style="margin-top: 5px;"><?php 
-                            // translators: %s: Linguator.
-                            printf( esc_html__( 'Select which custom fields will be translated by %s.', 'translate-words' ), 'Linguator' ); 
-                        ?></p>
-                        </h3>
-                        <button class="button button-primary lmat-save-custom-fields" style="float: none; margin: 0; align-self: flex-start;"><?php esc_html_e( 'Save Fields', 'translate-words' ); ?></button>
-                    </div>
-                    <div class="lmat-custom-data-table-filters">
+            <header class="lmat-page-heading">
+                <div class="lmat-page-heading-row">
+                    <h1><?php esc_html_e( 'Custom Fields', 'translate-words' ); ?></h1>
+                    <button type="button" class="button button-primary lmat-save-custom-fields"><?php esc_html_e( 'Save Fields', 'translate-words' ); ?></button>
+                </div>
+                <p><?php esc_html_e( 'Choose which custom fields Linguator should translate.', 'translate-words' ); ?></p>
+            </header>
+            <div class="lmat-custom-data-table-filters">
                         <div class="lmat-filter-tab" data-column="3" data-default="all">
-                            <label for="lmat-fields-filter"><?php esc_html_e( 'Show Fields:', 'translate-words' ); ?></label>
+                            <label for="lmat-fields-filter"><?php esc_html_e( 'Status', 'translate-words' ); ?></label>
                             <select id="lmat-fields-filter" name="lmat_fields_filter">
                                 <option value="all"><?php esc_html_e( 'All', 'translate-words' ); ?></option>
                                 <option value="supported"><?php esc_html_e( 'Translatable', 'translate-words' ); ?></option>
@@ -110,7 +107,7 @@ if(!class_exists('Custom_Fields')) {
                             </select>
                         </div>
                         <div class="lmat-filter-tab" data-column="2" data-default="all">
-                            <label for="lmat-fields-filter"><?php esc_html_e( 'Type:', 'translate-words' ); ?></label>
+                            <label for="lmat-fields-value-type-filter"><?php esc_html_e( 'Type', 'translate-words' ); ?></label>
                             <select id="lmat-fields-value-type-filter" name="lmat_fields_value_type_filter">
                                 <option value="all"><?php esc_html_e( 'All', 'translate-words' ); ?></option>
                                 <option value="string"><?php esc_html_e( 'String', 'translate-words' ); ?></option>
@@ -123,7 +120,7 @@ if(!class_exists('Custom_Fields')) {
                             <table class="lmat-custom-data-table-table" id="lmat-custom-datatable">
                                 <thead>
                                     <tr>
-                                        <th><?php esc_html_e( 'Sr.No', 'translate-words' ); ?></th>
+                                        <th><?php esc_html_e( '#', 'translate-words' ); ?></th>
                                         <th><?php esc_html_e( 'Field Name', 'translate-words' ); ?></th>
                                         <th><?php esc_html_e( 'Type', 'translate-words' ); ?></th>
                                         <th><?php esc_html_e( 'Status', 'translate-words' ); ?></th>
@@ -156,7 +153,7 @@ if(!class_exists('Custom_Fields')) {
                     echo '<td>' . esc_html($meta_field) . '</td>';
                     echo '<td>' . esc_html($value_type) . '</td>';
                     echo '<td>' . esc_html($status) . '</td>';
-                    echo '<td align="center"><input type="checkbox" name="lmat_fields_status" value="' . esc_attr($meta_field) . '" ' . esc_attr($checked) . '></td>';
+                    echo '<td align="center"><input type="checkbox" aria-label="' . esc_attr( $meta_field ) . '" name="lmat_fields_status" value="' . esc_attr($meta_field) . '" ' . esc_attr($checked) . '></td>';
                     echo '</tr>';
                 }
             }

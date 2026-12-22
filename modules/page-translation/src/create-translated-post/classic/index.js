@@ -20,7 +20,8 @@ const UpdateClassicPage = async (props) => {
      */
     const postDataUpdate = () => {
 
-        if(lmatPageTranslationGlobal.slug_translation_option === 'slug_translate' || lmatPageTranslationGlobal.slug_translation_option === 'slug_keep'){
+        // An existing post keeps its slug, so its URL does not change.
+        if(!lmatPageTranslationGlobal.retranslate && (lmatPageTranslationGlobal.slug_translation_option === 'slug_translate' || lmatPageTranslationGlobal.slug_translation_option === 'slug_keep')){
             let translateContent = '';
             if(lmatPageTranslationGlobal.slug_translation_option === 'slug_translate'){
                 translateContent = select('block-lmatPageTranslation/translate').getTranslatedString('slug', postContent.slug_name, null, service);

@@ -105,7 +105,8 @@ final class Translation_Test {
 			$prompt = 'Translate the following English text into ' . $languages[ $request['target_language'] ] . ". Return only the translation.\n\n" . $text;
 			$reply = $builder->with_text( $prompt )->generate_text();
 			if ( is_wp_error( $reply ) ) {
-				return self::test_error( $reply->get_error_message(), $key );
+				$data = $reply->get_error_data();
+				return self::test_error( $reply->get_error_message(), $key, $reply->get_error_code(), is_array( $data ) ? ( $data['status'] ?? 0 ) : 0 );
 			}
 			$reply = trim( (string) $reply );
 			if ( '' === $reply ) {
@@ -113,14 +114,14 @@ final class Translation_Test {
 			}
 			return rest_ensure_response( array( 'translation' => $reply, 'source' => $text, 'model' => $model, 'ms' => (int) round( ( microtime( true ) - $started ) * 1000 ) ) );
 		} catch ( \Throwable $error ) {
-			return self::test_error( $error->getMessage(), $key );
+			return self::test_error( $error->getMessage(), $key, $error->getCode() );
 		} finally {
 			remove_filter( 'wp_ai_client_default_request_timeout', $timeout );
 		}
 	}
 
 	/** Builds a REST error with a friendly summary, a hint and a short provider detail. */
-	private static function test_error( $message, $key ) {
+	private static function test_error( $message, $key, $code = '', $provider_status = 0 ) {
 		$message = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( (string) $message ) ) );
 		if ( '' !== $key ) { $message = str_replace( $key, '[redacted]', $message ); }
 
@@ -129,13 +130,20 @@ final class Translation_Test {
 		$detail = trim( $parts[0] );
 		if ( mb_strlen( $detail ) > 200 ) { $detail = mb_substr( $detail, 0, 200 ) . '…'; }
 
-		if ( preg_match( '/\b429\b|too many requests|quota|rate.?limit/i', $message ) ) {
-			$summary = __( 'Rate limit or quota reached. Your provider plan limits were hit - try a different model, or wait and retry.', 'translate-words' );
-			$hint    = __( 'Pick a different model in the select above and run the test again.', 'translate-words' );
-			if ( preg_match( '/retry in ((?:\d+h)?(?:\d+m)?\d+)(?:\.\d+)?s/i', $message, $retry ) ) {
-				/* translators: %s: wait time, e.g. 1h45m5s */
-				$hint .= ' ' . sprintf( __( 'Or retry in %s.', 'translate-words' ), $retry[1] . 's' );
-			}
+		$signal = $code . ' ' . $provider_status . ' ' . $message;
+		$status = 502;
+		if ( preg_match( '/quota|billing[_ -]hard[_ -]limit|insufficient[_ -]credits|usage limit|daily limit/i', $signal ) ) {
+			$status  = 429;
+			$summary = __( 'The API quota for this key or project has been reached.', 'translate-words' );
+			$hint    = __( 'Check usage and billing in your provider dashboard. Retry after the quota resets or use a key with available quota.', 'translate-words' );
+		} elseif ( preg_match( '/\b429\b|too many requests|resource[_ -]exhausted|rate[_ -]?limit/i', $signal ) ) {
+			$status  = 429;
+			$summary = __( 'The provider has reached its API request limit.', 'translate-words' );
+			$hint    = __( 'Wait a moment and try again. If this continues, check the request limits for your model.', 'translate-words' );
+		} elseif ( preg_match( '/timed? ?out|curl error 28|\b504\b/i', $signal ) ) {
+			$status  = 504;
+			$summary = __( 'The translation request timed out.', 'translate-words' );
+			$hint    = __( 'Run the test again. If it keeps timing out, check your server connection and the provider’s service status.', 'translate-words' );
 		} elseif ( preg_match( '/\b40[13]\b|unauthori[sz]ed|forbidden|api.?key|permission denied|invalid.*(key|credential)/i', $message ) ) {
 			$summary = __( 'The provider rejected the API key.', 'translate-words' );
 			$hint    = __( 'Check that the API key is correct, active and saved, then run the test again.', 'translate-words' );
@@ -150,6 +158,11 @@ final class Translation_Test {
 			$hint    = __( 'Try a different model or run the test again.', 'translate-words' );
 		}
 
-		return new \WP_Error( 'lmat_test_failed', $summary, array( 'status' => 502, 'summary' => $summary, 'hint' => $hint, 'detail' => $detail ) );
+		if ( 429 === $status && preg_match( '/retry in ((?:\d+h)?(?:\d+m)?\d+(?:\.\d+)?)s/i', $message, $retry ) ) {
+			/* translators: %s: wait time supplied by the provider. */
+			$hint = sprintf( __( 'Try again in %s. If the limit persists, check your provider dashboard.', 'translate-words' ), $retry[1] . 's' );
+		}
+
+		return new \WP_Error( 'lmat_test_failed', $summary, array( 'status' => $status, 'summary' => $summary, 'hint' => $hint, 'detail' => $detail ) );
 	}
 }

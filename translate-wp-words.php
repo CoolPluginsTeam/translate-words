@@ -3,7 +3,7 @@
  * Plugin Name:       Linguator – AI Auto Translate & Create Multilingual Sites
  * Plugin URI:        https://linguator.com/
  * Description:       Create a multilingual WordPress website in minutes with Linguator – AI Auto Translate & Create Multilingual Sites.
- * Version:           2.2.5
+ * Version:           2.3.0
  * Requires at least: 6.8
  * Requires PHP:      7.2
  * Author:            Cool Plugins
@@ -31,6 +31,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// Free translation MCP and endpoint-bound authentication.
+require_once __DIR__ . '/includes/mcp/load.php';
+
+// "Free vs Pro" tab of the Linguator settings, shown while Linguator Pro is not installed.
+if ( is_admin() ) {
+	require_once __DIR__ . '/admin/settings/controllers/free-vs-pro-tab.php';
+	\Linguator\Settings\Controllers\Free_Vs_Pro_Tab::init();
+
+	// "Glossary" and "Site Scan" tabs with a Pro badge, also shown only while Linguator Pro is not installed.
+	require_once __DIR__ . '/admin/settings/controllers/pro-feature-tabs.php';
+	\Linguator\Settings\Controllers\Pro_Feature_Tabs::init();
+}
+
 use Linguator\Includes\Core\Linguator;
 use Linguator\Install\Linguator_Activate;
 use Linguator\Install\Linguator_Deactivate;
@@ -40,7 +53,7 @@ use Linguator\Install\Linguator_Usable;
 
 // Linguator constants - wrapped in checks to prevent redeclaration
 if ( ! defined( 'LINGUATOR_VERSION' ) ) {
-	define( 'LINGUATOR_VERSION', '2.2.5' );
+	define( 'LINGUATOR_VERSION', '2.3.0' );
 }
 if ( ! defined( 'LMAT_MIN_WP_VERSION' ) ) {
 	define( 'LMAT_MIN_WP_VERSION', '6.8' );
@@ -214,4 +227,3 @@ if ( Linguator_Deactivate::is_deactivation() ) {
 Linguator_Activate::add_hooks();
 
 new Linguator();
-

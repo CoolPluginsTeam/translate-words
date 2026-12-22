@@ -1,15 +1,15 @@
 import {filterContent, updateFilterContent} from './components/filter-content/index.js';
-import { updatePendingPosts, unsetPendingPost, updateCompletedPosts, updateTranslatePostInfo, updateCountInfo, updateSourceContent, updateParentPostsInfo, updateTargetContent, updateTargetLanguages, updateBlockParseRules, updateProgressStatus, updateAllowedMetaFields, updateErrorPostsInfo } from './redux-store/features/actions.js';
+import { updatePendingPosts, unsetPendingPost, updateCompletedPosts, updateTranslatePostInfo, updateCountInfo, updateSourceContent, updateTranslatedContent, markReusedStrings, updateParentPostsInfo, updateTargetContent, updateTargetLanguages, updateBlockParseRules, updateProgressStatus, updateAllowedMetaFields, updateErrorPostsInfo } from './redux-store/features/actions.js';
 import { store } from './redux-store/store.js';
 import { __,sprintf } from '@wordpress/i18n';
 import Provider from './components/translate-provider/index.js';
 import { updateTranslateData } from './helper/index.js';
 import LoopCallback from './components/loop-callback/index.js';
-import { selectTargetContent } from './redux-store/features/selectors.js';
+import { selectTargetContent, selectSourceEntries } from './redux-store/features/selectors.js';
 import { buildQuotaRecoverableTranslateInfo, countMergedTranslatedStrings } from './gemini-quota-recoverable.js';
 import { buildMediaPayload, storeMediaStrings } from './components/media-translation/index.js';
 import { filterSourceString } from './components/store-source-string/index.js';
-import { applyFilters } from '@wordpress/hooks';
+import { applyFilters, doAction } from '@wordpress/hooks';
 
 const initBulkTranslate=async (postKeys=[], nonce, storeDispatch, prefix, updateDestoryHandler, signal)=>{
     window.lmatBulkTranslationQuotaExceeded = false;
@@ -230,6 +230,36 @@ export const updateContent=async ({source, postId, sourceLang, lang, editorType,
 
             updateTranslateData({provider: service, sourceLang, targetLang: lang, currentPostId: successPayload.post_id, parentPostId: postId, editorType, updateTranslateDataNonce: successPayload.update_translate_data_nonce, extraData, signal});
 
+            if(editorType !== 'taxonomy'){
+                const strings = store.getState().translatedContent[postId] || {};
+                const pairs = [];
+                Object.keys(strings).forEach((key) => {
+                    const source = strings[key]?.source;
+                    const translation = strings[key]?.translation?.[service]?.[lang];
+                    if('string' === typeof source && 'string' === typeof translation && '' !== translation.trim()){
+                        pairs.push({ source, translation });
+                    }
+                });
+
+                /**
+                 * Action: `lmat.bulkTranslation.postTranslated`
+                 *
+                 * Fires after a post was translated and saved by bulk translation.
+                 *
+                 * @param {Object} context { postId, lang, translationId, updated, service, editorType, pairs }; pairs are
+                 *                         the source strings and their translations.
+                 */
+                doAction('lmat.bulkTranslation.postTranslated', {
+                    postId,
+                    lang,
+                    translationId: successPayload.post_id,
+                    updated: Boolean(successPayload.updated),
+                    service,
+                    editorType,
+                    pairs,
+                });
+            }
+
             successPayload.post_title = '' === successPayload.post_title ? __('N/A', 'translate-words') : successPayload.post_title;
             updateData={targetPostId: successPayload.post_id, targetPostTitle: successPayload.post_title, targetLanguage: lang, postLink: successPayload.post_link, postEditLink: successPayload.post_edit_link, elementorEditLink: successPayload.elementor_edit_link || false, status: 'completed', messageClass: 'success'};
             storeDispatch(updateCountInfo({postsTranslated: store.getState().countInfo.postsTranslated+1}));
@@ -299,7 +329,7 @@ const bulkTranslateEntries = async ({ids, langs, storeDispatch, signal}) => {
     const nonce = lmatBulkTranslationGlobal.nonce;
     let storeParseBlockRules=false;
 
-    const body={
+    let body={
         ids: JSON.stringify(ids),
         lang: JSON.stringify(langs),
         privateKey: bulkTranslatePrivateKey,
@@ -310,6 +340,20 @@ const bulkTranslateEntries = async ({ids, langs, storeDispatch, signal}) => {
     if(lmatBulkTranslationGlobal.taxonomy_page && '' !== lmatBulkTranslationGlobal.taxonomy_page){
         body.taxonomy=lmatBulkTranslationGlobal.taxonomy_page;
         postUrl='lmat:bulk-translate-taxonomy-entries';
+    }
+
+    /**
+     * Filter: `lmat.bulkTranslation.entriesRequest`
+     *
+     * Parameters of the request listing what to translate, for example to ask for existing translations too
+     * (see the `lmat_bulk_translate_include_existing` PHP filter). The base parameters cannot be removed.
+     *
+     * @param {Object} body    Request parameters.
+     * @param {Object} context { ids, langs, route }.
+     */
+    const filteredBody = applyFilters('lmat.bulkTranslation.entriesRequest', { ...body }, { ids, langs, route: postUrl });
+    if (filteredBody && 'object' === typeof filteredBody) {
+        body = { ...filteredBody, ids: body.ids, lang: body.lang, privateKey: body.privateKey, ...(body.taxonomy ? { taxonomy: body.taxonomy } : {}) };
     }
 
     let untranslatedPosts;
@@ -513,6 +557,7 @@ const bulkTranslateEntries = async ({ids, langs, storeDispatch, signal}) => {
 					elementorMedia: elementor_media,
 					storeDispatch,
 				} );
+
             
                 if(['classic', 'block', 'elementor', 'taxonomy'].includes(editor_type)){
 
@@ -530,6 +575,48 @@ const bulkTranslateEntries = async ({ids, langs, storeDispatch, signal}) => {
                         storeDispatch(updateSourceContent({postId, uniqueKey: 'excerpt', value: excerpt}));
                         storeDispatch(updateTargetContent({postId, uniqueKey: 'excerpt', value: filterSourceString(excerpt, { service: activeProvider, sourceLanguage, postId, key: 'excerpt' })}));
                     }
+
+                    /**
+                     * Filter: `lmat.bulkTranslation.reusedTranslations`
+                     *
+                     * Translations to reuse instead of translating again, for example remembered translations of an
+                     * existing translation that is being updated. Strings given here are not sent to an AI provider or
+                     * Chrome AI, and keep the given translation. Return an object (or a promise of one):
+                     * { [lang]: { [key]: translation } }.
+                     *
+                     * @param {Object|null} reused  Default null: nothing is reused.
+                     * @param {Object}      context { postId, languages, existing ({ [lang]: translation ID }), strings
+                     *                              ({ [key]: source }), editorType, sourceLanguage, provider, signal }.
+                     */
+                    const reusedResult = await Promise.resolve(applyFilters('lmat.bulkTranslation.reusedTranslations', null, {
+                        postId,
+                        languages,
+                        existing: posts[postId].existing || {},
+                        strings: selectSourceEntries(store.getState(), postId),
+                        editorType: editor_type,
+                        sourceLanguage,
+                        provider: activeProvider,
+                        signal,
+                    })).catch(() => null);
+
+                    if (reusedResult && 'object' === typeof reusedResult) {
+                        languages.forEach((lang) => {
+                            const forLang = reusedResult[lang];
+                            if (!forLang || 'object' !== typeof forLang) {
+                                return;
+                            }
+
+                            const sourceEntries = selectSourceEntries(store.getState(), postId);
+                            const keys = Object.keys(forLang).filter((key) => 'string' === typeof forLang[key] && '' !== forLang[key].trim() && undefined !== sourceEntries[key] && 'post_name' !== key);
+                            keys.forEach((key) => {
+                                storeDispatch(updateTranslatedContent({ postId, uniqueKey: key, key: lang, provider: activeProvider, value: forLang[key] }));
+                            });
+                            if (keys.length) {
+                                storeDispatch(markReusedStrings({ postId, lang, keys }));
+                            }
+                        });
+                    }
+
 
                     const previousParentPostsInfo=store.getState().parentPostsInfo[postId];
                     

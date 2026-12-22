@@ -35,18 +35,41 @@ class Linguator_Admin_Notices {
 	private static $notices = array();
 
 	/**
+	 * Name of the WooCommerce Pro notice, also its key in the dismissed notices option.
+	 *
+	 * @var string
+	 */
+	const WOOCOMMERCE_PRO_NOTICE = 'woocommerce-pro';
+
+	/**
+	 * Linguator Pro pricing page linked from the WooCommerce notice.
+	 *
+	 * @var string
+	 */
+	const WOOCOMMERCE_PRO_URL = 'https://linguator.com/pricing/?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=get_pro&utm_content=woocommerce_notice';
+
+	/**
+	 * The Linguator model, used to count the site languages.
+	 *
+	 * @var object|null
+	 */
+	protected $model;
+
+	/**
 	 * Constructor
 	 * Setup actions
 	 *
-	 *  
+	 *
 	 *
 	 * @param object $linguator The Linguator object.
 	 */
 	public function __construct( $linguator ) {
 		$this->options = &$linguator->options;
+		$this->model   = isset( $linguator->model ) ? $linguator->model : null;
 
 		add_action( 'admin_init', array( $this, 'linguator_hide_notice' ) );
 		add_action( 'admin_notices', array( $this, 'linguator_display_notices' ) );
+		add_action( 'admin_notices', array( $this, 'linguator_woocommerce_pro_notice' ) );
 		
 		// Add inline CSS and JS for notice positioning on ?page=lmat
 		add_action( 'admin_enqueue_scripts', array( $this, 'linguator_add_notice_positioning_inline' ) );
@@ -224,6 +247,46 @@ class Linguator_Admin_Notices {
 	}
 
 	/**
+	 * Shows a dismissible Linguator Pro notice on the WooCommerce products list and product edit screens.
+	 *
+	 * Shown only to admins, while WooCommerce is active, Linguator Pro is not installed, the site has at least two
+	 * languages and the notice has not been dismissed.
+	 *
+	 * @since 2.2.6
+	 *
+	 * @return void
+	 */
+	public function linguator_woocommerce_pro_notice() {
+		if ( ! current_user_can( 'manage_options' ) || defined( 'LINGUATOR_PRO_VERSION' ) || ! class_exists( 'WooCommerce' ) ) {
+			return;
+		}
+
+		if ( ! $this->can_display_notice( self::WOOCOMMERCE_PRO_NOTICE, array( 'edit-product', 'product' ) ) ) {
+			return;
+		}
+
+		if ( static::linguator_is_dismissed( self::WOOCOMMERCE_PRO_NOTICE ) ) {
+			return;
+		}
+
+		if ( ! is_object( $this->model ) || count( (array) $this->model->get_languages_list() ) < 2 ) {
+			return;
+		}
+		?>
+		<div class="lmat-notice notice notice-info lmat-woo-pro-notice">
+			<?php $this->linguator_dismiss_button( self::WOOCOMMERCE_PRO_NOTICE ); ?>
+			<p>
+				<strong><?php esc_html_e( 'Translating your WooCommerce store?', 'translate-words' ); ?></strong>
+				<?php esc_html_e( 'Upgrade to Linguator Pro to automatically translate products, categories, tags, and attributes.', 'translate-words' ); ?>
+			</p>
+			<p>
+				<a href="<?php echo esc_url( self::WOOCOMMERCE_PRO_URL ); ?>" class="button button-primary" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Get Linguator Pro', 'translate-words' ); ?></a>
+			</p>
+		</div>
+		<?php
+	}
+
+	/**
 	 * Displays a dismiss button
 	 *
 	 *  
@@ -253,8 +316,10 @@ class Linguator_Admin_Notices {
 			return false;
 		}
 		
-		// Check if we're specifically on the ?page=lmat page
-		return Linguator_Admin_Base::get_screen_id( 'lang' ) === $screen->id || Linguator_Admin_Base::get_screen_id( 'settings' ) === $screen->id;
+		// These screens share the dashboard notice area.
+		return Linguator_Admin_Base::get_screen_id( 'lang' ) === $screen->id
+			|| Linguator_Admin_Base::get_screen_id( 'settings' ) === $screen->id
+			|| Linguator_Admin_Base::get_screen_id( 'scan' ) === $screen->id;
 	}
 	/**
 	 * Add inline CSS and JavaScript for notice positioning on ?page=lmat
@@ -270,21 +335,16 @@ class Linguator_Admin_Notices {
 
 		// Add inline CSS
 		$css = "
-		/* Notice positioning for ?page=lmat */
-		body.toplevel_page_lmat .notice,
-		body.toplevel_page_lmat .error,
-		body.toplevel_page_lmat .updated,
-		body.toplevel_page_lmat .notice-error,
-		body.toplevel_page_lmat .notice-warning,
-		body.toplevel_page_lmat .notice-info,
-		body.toplevel_page_lmat .notice-success {
+		/* Notice positioning for ?page=lmat: hide notices until they are moved */
+		body.toplevel_page_lmat :is(.notice, .error, .updated, .notice-error, .notice-warning, .notice-info, .notice-success):not(.lmat-moved-notice) {
 			display: none !important;
 			margin-left: 2rem;
 		}
 
-		/* Show notices after they are moved */
+		/* Show notices after they are moved. No !important, so a notice's own
+		   close button (inline display:none) can still hide it at once. */
 		body.toplevel_page_lmat .lmat-moved-notice {
-			display: block !important;
+			display: block;
 			margin-left: 2rem;
 			margin-right: 2rem;
 			width: auto;

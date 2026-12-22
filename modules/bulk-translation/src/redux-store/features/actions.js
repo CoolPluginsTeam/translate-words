@@ -17,6 +17,8 @@ const bulkTranslateStore = createSlice({
       errorPosts: 0,
     },
     translatedContent: {},
+    // postId -> lang -> key -> true: strings whose translation was reused, not translated in this run.
+    reusedStrings: {},
     serviceProvider: '',
     blockParseRules: {},
     allowedMetaFields: {},
@@ -71,7 +73,18 @@ const bulkTranslateStore = createSlice({
     },
 
     updateTranslatedContent: (state, action) => {
-      state.translatedContent = { ...state.translatedContent, [action.payload.postId]: { ...(state.translatedContent?.[action.payload.postId] || {}), [action.payload.uniqueKey]: {...(state.translatedContent?.[action.payload.postId]?.[action.payload.uniqueKey] || {}), ...{translation: {...(action.payload.translation || {}), [action.payload.provider]: {...(action.payload.translation?.[action.payload.provider] || {}), [action.payload.key]: action.payload.value}}}} } };
+      const { postId, uniqueKey, provider, key, value } = action.payload;
+      const entry = state.translatedContent?.[postId]?.[uniqueKey] || {};
+      // Keeps the translations into the other languages of this string.
+      const translation = action.payload.translation || entry.translation || {};
+      state.translatedContent = { ...state.translatedContent, [postId]: { ...(state.translatedContent?.[postId] || {}), [uniqueKey]: { ...entry, translation: { ...translation, [provider]: { ...(translation[provider] || {}), [key]: value } } } } };
+    },
+    markReusedStrings: (state, action) => {
+      const { postId, lang, keys } = action.payload;
+      const current = state.reusedStrings?.[postId]?.[lang] || {};
+      const next = { ...current };
+      (keys || []).forEach((key) => { next[key] = true; });
+      state.reusedStrings = { ...state.reusedStrings, [postId]: { ...(state.reusedStrings?.[postId] || {}), [lang]: next } };
     },
 
     updateParentPostsInfo: (state, action)=>{
@@ -125,6 +138,7 @@ const bulkTranslateStore = createSlice({
         errorPosts: 0,
       };
       state.translatedContent = {};
+      state.reusedStrings = {};
       state.blockParseRules = {};
       state.allowedMetaFields = {};
       state.errorPostsInfo = {};
@@ -132,7 +146,7 @@ const bulkTranslateStore = createSlice({
   },
 });
 
-export const { updateTranslationsLanguages, updateCompletedPosts, updatePendingPosts, unsetPendingPost, updateTranslatePostInfo, updateProgressStatus, updateCountInfo, updateSourceContent, updateTranslatedContent, resetStore, updateTargetContent, updateParentPostsInfo, updateServiceProvider, updateTargetLanguages, updateBlockParseRules, updateAllowedMetaFields, updateErrorPostsInfo } = bulkTranslateStore.actions;
+export const { updateTranslationsLanguages, updateCompletedPosts, updatePendingPosts, unsetPendingPost, updateTranslatePostInfo, updateProgressStatus, updateCountInfo, updateSourceContent, updateTranslatedContent, markReusedStrings, resetStore, updateTargetContent, updateParentPostsInfo, updateServiceProvider, updateTargetLanguages, updateBlockParseRules, updateAllowedMetaFields, updateErrorPostsInfo } = bulkTranslateStore.actions;
 
 // Export reducer
 export default bulkTranslateStore.reducer;

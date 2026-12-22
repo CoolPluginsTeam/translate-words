@@ -108,6 +108,9 @@ class Linguator {
 	public function __construct() {
 		require_once __DIR__ . '/../helpers/functions.php'; // VIP functions
 
+		require_once __DIR__ . '/woocommerce-translation.php';
+		WooCommerce_Translation::init();
+
 		// Plugin initialization
 		// Take no action before all plugins are loaded
 		add_action( 'plugins_loaded', array( $this, 'init' ), 1 );
@@ -469,6 +472,7 @@ class Linguator {
 					'own_screens' => array(
 						'languages_page_lmat',
 						'languages_page_lmat_settings',
+						'languages_page_lmat_scan',
 						'toplevel_page_lmat',
 					),
 					'trigger'     => array(
@@ -482,6 +486,7 @@ class Linguator {
 							'plugins',
 							'languages_page_lmat',
 							'languages_page_lmat_settings',
+							'languages_page_lmat_scan',
 							'toplevel_page_lmat',
 						),
 						'inline_screens' => array(),

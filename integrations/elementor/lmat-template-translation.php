@@ -48,21 +48,82 @@ class Linguator_Template_Translation {
         // Auto-assign existing Elementor templates to default language after Linguator is ready
         add_action('lmat_init', function() {
             add_action('init', [$this, 'linguator_assign_templates_to_default_language']);
+            add_action('init', [$this, 'linguator_enable_post_types_by_default'], 20, 0);
         });
 	}
 
     /**
-     * Registers supported post types for Linguator translation.
+     * Elementor post types that Linguator can translate: templates and components.
      *
-     *  
+     * @since 2.2.6
+     *
+     * @return string[]
+     */
+    private function linguator_get_elementor_post_types() {
+        return ['elementor_library', 'elementor_component'];
+    }
+
+    /**
+     * Lists the Elementor post types in the Custom Post Types setting.
+     *
+     * They are not forced on: they show as normal checkboxes, so an admin can switch them off.
+     * linguator_enable_post_types_by_default() switches them on once.
      *
      * @param array $types        Array of post types.
      * @param bool  $is_settings  Whether this is called from settings page.
      * @return array Modified array of post types.
      */
     public function linguator_register_supported_post_types($types, $is_settings) {
-        $custom_post_types = ['elementor_library', 'elementor_component'];
+        if (!$is_settings) {
+            return $types;
+        }
+
+        $custom_post_types = $this->linguator_get_elementor_post_types();
         return array_merge($types, array_combine($custom_post_types, $custom_post_types));
+    }
+
+    /**
+     * Switches the Elementor post types on for translation, once per post type.
+     *
+     * Each type is switched on the first time it exists, then remembered in the
+     * lmat_elementor_default_post_types option, so an admin who switches it off later keeps it off.
+     *
+     * @since 2.2.6
+     *
+     * @return void
+     */
+    public function linguator_enable_post_types_by_default() {
+        if (!function_exists('LMAT') || empty(LMAT()->options)) {
+            return;
+        }
+
+        $handled = get_option('lmat_elementor_default_post_types', []);
+        $handled = is_array($handled) ? $handled : [];
+        $new     = [];
+
+        foreach ($this->linguator_get_elementor_post_types() as $post_type) {
+            if (!in_array($post_type, $handled, true) && post_type_exists($post_type)) {
+                $new[] = $post_type;
+            }
+        }
+
+        if (empty($new)) {
+            return;
+        }
+
+        $options = LMAT()->options;
+        $current = $options->get('post_types');
+        $current = is_array($current) ? $current : [];
+        $options->set('post_types', array_values(array_unique(array_merge($current, $new))));
+        $saved = $options->get('post_types');
+
+        // Linguator rejected the list: try again on the next request.
+        if (!is_array($saved) || array_diff($new, $saved)) {
+            return;
+        }
+
+        $options->save();
+        update_option('lmat_elementor_default_post_types', array_values(array_merge($handled, $new)), false);
     }
 
     /**

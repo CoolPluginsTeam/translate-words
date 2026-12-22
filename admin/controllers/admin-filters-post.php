@@ -329,9 +329,11 @@ class Linguator_Admin_Filters_Post extends Linguator_Admin_Filters_Post_Base {
 		}
 
 		$dropdown = new Linguator_Walker_Dropdown();
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only list filter from the URL, nothing is saved.
 		$selected = isset( $_GET['untranslated_in'] ) && is_string( $_GET['untranslated_in'] )
-			? sanitize_key( wp_unslash( $_GET['untranslated_in'] ) ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			? sanitize_key( wp_unslash( $_GET['untranslated_in'] ) )
 			: '';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		$dropdown_html = $dropdown->walk(
 			array_merge(

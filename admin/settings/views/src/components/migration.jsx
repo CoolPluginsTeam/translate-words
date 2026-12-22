@@ -1,10 +1,11 @@
+import SettingsHeading from './settings-heading';
 import React, { useState, useEffect } from 'react'
 import apiFetch from "@wordpress/api-fetch"
 import { Button, Container, Label, Checkbox } from '@bsf/force-ui'
 import { toast } from 'sonner'
 import { getNonce } from '../utils'
 import { __, sprintf } from '@wordpress/i18n'
-import { LoaderPinwheel } from "lucide-react"
+import { LoaderPinwheel, Languages, Globe } from "lucide-react"
 
 const Migration = ({ data, setData }) => {
     const [migrationCompleted, setMigrationCompleted] = useState(data?.lmat_migration_completed || false)
@@ -12,6 +13,7 @@ const Migration = ({ data, setData }) => {
     const [isMigrating, setIsMigrating] = useState(false)
     const [migrationData, setMigrationData] = useState(null)
     const [selectedPlugin, setSelectedPlugin] = useState(null) // 'polylang' or 'wpml'
+    const [currentStep, setCurrentStep] = useState(1) // Wizard step shown: 1 detect, 2 review, 3 run.
     const [migrationOptions, setMigrationOptions] = useState({
         migrate_languages: true,
         migrate_translations: true,
@@ -48,6 +50,7 @@ const Migration = ({ data, setData }) => {
                 setMigrationData(null)
             } else {
                 setMigrationData(response)
+                setCurrentStep(2)
                 toast.success(sprintf(__('%s data detected successfully.', 'translate-words'), pluginName))
             }
         } catch (error) {
@@ -57,6 +60,13 @@ const Migration = ({ data, setData }) => {
         } finally {
             setIsDetecting(false)
         }
+    }
+
+    // Back to step 1: clear the detected data so a plugin can be detected again.
+    const goToDetectStep = () => {
+        setMigrationData(null)
+        setSelectedPlugin(null)
+        setCurrentStep(1)
     }
 
     // Perform migration
@@ -106,8 +116,11 @@ const Migration = ({ data, setData }) => {
     // If migration is already completed, show message
     if (migrationCompleted) {
         return (
-            <Container className='bg-white p-10 rounded-lg shadow-sm' cols="1" containerType='grid'>
-                <Container.Item>
+            <Container className='lmat-page-panel lmat-migration' cols="1" containerType='grid'>
+                <SettingsHeading description={__('Migrate your existing multilingual plugin data—languages, translations, settings, and strings—without losing content.', 'translate-words')}>
+                    <h1>{__('Migration to Linguator', 'translate-words')}</h1>
+                </SettingsHeading>
+                <Container.Item className='lmat-card'>
                     <div className="flex flex-col items-center justify-center py-12">
                         <div className="mb-4 text-center">
                             <svg className="mx-auto h-12 w-12 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -125,140 +138,148 @@ const Migration = ({ data, setData }) => {
     }
 
     return (
-        <Container className='bg-white p-10 rounded-lg shadow-sm' cols="1" containerType='grid'>
-            <Container.Item>
+        <Container className='lmat-page-panel lmat-migration' cols="1" containerType='grid'>
+            <SettingsHeading description={__('Migrate your existing multilingual plugin data—languages, translations, settings, and strings—without losing content.', 'translate-words')}>
                 <h1 className='font-bold mb-4'>{__('Migration to Linguator', 'translate-words')}</h1>
-                <p className="mb-6 text-gray-600">
-                    {__('Migrate your multilingual plugin data (languages, translations, settings, and strings) to Linguator. This process will preserve all your existing multilingual content.', 'translate-words')}
-                </p>
-            </Container.Item>
+            </SettingsHeading>
 
-            <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
+            <Container.Item className='lmat-card lmat-migration-detect'>
+            <ol className="lmat-migration-steps" aria-label={__('Migration progress', 'translate-words')}>
+                {[
+                    [__('Select & Detect', 'translate-words'), __('Check plugin data', 'translate-words')],
+                    [__('Review Items', 'translate-words'), __('Confirm scope', 'translate-words')],
+                    [__('Run Migration', 'translate-words'), __('Import safely', 'translate-words')],
+                ].map(([label, caption], index) => {
+                    const stepClass = currentStep - 1 === index ? 'is-current' : (currentStep - 1 > index ? 'is-done' : '')
+                    return <li key={label} className={stepClass} aria-current={currentStep - 1 === index ? 'step' : undefined}><span>{index + 1}</span><div>{label}<small>{caption}</small></div></li>
+                })}
+            </ol>
 
-            <Container.Item>
-                <div className="mb-6">
-                    <Label size='md' className='font-bold mb-2 text-green-600'>
-                        {__('Step 1: Select Plugin and Detect Data', 'translate-words')}
-                    </Label>
-                    <p className="text-sm text-gray-600 mb-4">
-                        {__('First, select the plugin you want to migrate from and check if data exists on your site.', 'translate-words')}
-                    </p>
-                    <div className="flex gap-3 mb-4">
-                        <Button
-                            onClick={() => detectMigration('polylang')}
-                            disabled={isDetecting || isMigrating || (migrationData !== null && selectedPlugin === 'polylang')}
-                            variant={selectedPlugin === 'polylang' ? "primary" : "outline"}
-                            size="md"
-                            icon={isDetecting && selectedPlugin === 'polylang' ? <LoaderPinwheel className="animate-spin" /> : null}
-                        >
-                            {isDetecting && selectedPlugin === 'polylang' ? __('Detecting...', 'translate-words') : __('Detect Polylang', 'translate-words')}
-                        </Button>
-                        <Button
-                            onClick={() => detectMigration('wpml')}
-                            disabled={isDetecting || isMigrating || (migrationData !== null && selectedPlugin === 'wpml')}
-                            variant={selectedPlugin === 'wpml' ? "primary" : "outline"}
-                            size="md"
-                            icon={isDetecting && selectedPlugin === 'wpml' ? <LoaderPinwheel className="animate-spin" /> : null}
-                        >
-                            {isDetecting && selectedPlugin === 'wpml' ? __('Detecting...', 'translate-words') : __('Detect WPML', 'translate-words')}
-                        </Button>
-                    </div>
-                </div>
-
-                {migrationData && (
-                    <div className="mb-6 p-4 bg-blue-50 rounded-lg">
-                        <h3 className="font-semibold mb-2">
-                            {selectedPlugin === 'polylang' ? __('Polylang Data Detected:', 'translate-words') : __('WPML Data Detected:', 'translate-words')}
-                        </h3>
-                        <ul className="list-disc list-inside space-y-1 text-sm">
-                            {migrationData.languages_count > 0 && (
-                                <li>{sprintf(__('%d language(s) found', 'translate-words'), migrationData.languages_count)}</li>
-                            )}
-                            {migrationData.posts_count > 0 && (
-                                <li>{sprintf(__('%d post(s) with language assignments', 'translate-words'), migrationData.posts_count)}</li>
-                            )}
-                            {(migrationData.post_translations > 0 || migrationData.translations_count > 0) && (
-                                <li>{sprintf(__('%d translation group(s) found', 'translate-words'), migrationData.post_translations || migrationData.translations_count || 0)}</li>
-                            )}
-                            {migrationData.strings_count > 0 && (
-                                <li>{sprintf(__('%d string translation(s) found', 'translate-words'), migrationData.strings_count)}</li>
-                            )}
-                        </ul>
+                {currentStep === 1 && (
+                    <div className="lmat-migration-panel">
+                        <Label size='md' className='lmat-migration-step-title'>
+                            {__('Step 1: Select Plugin and Detect Data', 'translate-words')}
+                        </Label>
+                        <p className="text-sm text-gray-600 mb-4">
+                            {__('Choose the multilingual plugin you want to migrate from to scan your database for existing languages and translations.', 'translate-words')}
+                        </p>
+                        <div className="lmat-migration-choices">
+                            {[
+                                { key: 'polylang', Icon: Languages, title: __('Detect Polylang', 'translate-words'), text: __('Scan for Polylang languages, post links, and string translations.', 'translate-words') },
+                                { key: 'wpml', Icon: Globe, title: __('Detect WPML', 'translate-words'), text: __('Scan for WPML icl_translations tables, locales, and settings.', 'translate-words') },
+                            ].map(({ key, Icon, title, text }) => {
+                                const detecting = isDetecting && selectedPlugin === key
+                                return (
+                                    <button
+                                        key={key}
+                                        type="button"
+                                        className={'lmat-migration-choice' + (detecting ? ' is-detecting' : '')}
+                                        onClick={() => detectMigration(key)}
+                                        disabled={isDetecting || isMigrating}
+                                        aria-busy={detecting}
+                                    >
+                                        <span className='lmat-migration-choice-icon' aria-hidden='true'>
+                                            {detecting ? <LoaderPinwheel size={20} className="animate-spin" /> : <Icon size={20} />}
+                                        </span>
+                                        <span className='lmat-migration-choice-copy'>
+                                            <strong>{detecting ? __('Detecting...', 'translate-words') : title}</strong>
+                                            <span>{text}</span>
+                                        </span>
+                                    </button>
+                                )
+                            })}
+                        </div>
                     </div>
                 )}
-            </Container.Item>
 
-            {migrationData && (
-                <>
-                    <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
-
-                    <Container.Item>
-                        <div className="mb-6">
-                            <Label size='md' className='font-bold mb-2 text-green-600'>
-                                {__('Step 2: Select Migration Options', 'translate-words')}
-                            </Label>
-                            <p className="text-sm text-gray-600 mb-4">
-                                {sprintf(__('Choose what data you want to migrate from %s. Unchecked items will not be migrated.', 'translate-words'), selectedPlugin === 'polylang' ? 'Polylang' : 'WPML')}
-                            </p>
-                            {!migrationOptions.migrate_languages && (
-                                <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                                    <p className="text-sm text-yellow-800">
-                                        <strong>{__('Note:', 'translate-words')}</strong> {__('If languages are not migrated, language assignments and translations will also be skipped, as they require languages to exist first.', 'translate-words')}
-                                    </p>
-                                </div>
-                            )}
-                            <div className="space-y-3">
-                                <Checkbox
-                                    label={{
-                                        heading: __('Migrate Languages', 'translate-words'),
-                                        description: sprintf(__('Import all languages configured in %s.', 'translate-words'), selectedPlugin === 'polylang' ? 'Polylang' : 'WPML')
-                                    }}
-                                    checked={migrationOptions.migrate_languages}
-                                    onChange={() => setMigrationOptions(prev => ({ ...prev, migrate_languages: !prev.migrate_languages }))}
-                                    size="sm"
-                                />
-                                <Checkbox
-                                    label={{
-                                        heading: __('Migrate Translations', 'translate-words'),
-                                        description: __('Import translation relationships between posts, pages, and terms.', 'translate-words')
-                                    }}
-                                    checked={migrationOptions.migrate_translations}
-                                    onChange={() => setMigrationOptions(prev => ({ ...prev, migrate_translations: !prev.migrate_translations }))}
-                                    size="sm"
-                                    disabled={!migrationOptions.migrate_languages}
-                                />
-                                <Checkbox
-                                    label={{
-                                        heading: __('Migrate Settings', 'translate-words'),
-                                        description: sprintf(__('Import %s settings (URL structure, post types, taxonomies, etc.).', 'translate-words'), selectedPlugin === 'polylang' ? 'Polylang' : 'WPML')
-                                    }}
-                                    checked={migrationOptions.migrate_settings}
-                                    onChange={() => setMigrationOptions(prev => ({ ...prev, migrate_settings: !prev.migrate_settings }))}
-                                    size="sm"
-                                />
-                                <Checkbox
-                                    label={{
-                                        heading: __('Migrate Static Strings', 'translate-words'),
-                                        description: sprintf(__('Import translated static strings from %s String Translation.', 'translate-words'), selectedPlugin === 'polylang' ? 'Polylang' : 'WPML')
-                                    }}
-                                    checked={migrationOptions.migrate_strings}
-                                    onChange={() => setMigrationOptions(prev => ({ ...prev, migrate_strings: !prev.migrate_strings }))}
-                                    size="sm"
-                                />
-                            </div>
+                {currentStep === 2 && migrationData && (
+                    <div className="lmat-migration-panel">
+                        <Label size='md' className='lmat-migration-step-title'>
+                            {__('Step 2: Select Migration Options', 'translate-words')}
+                        </Label>
+                        <p className="text-sm text-gray-600 mb-4">
+                            {sprintf(__('Choose what data you want to migrate from %s. Unchecked items will not be migrated.', 'translate-words'), selectedPlugin === 'polylang' ? 'Polylang' : 'WPML')}
+                        </p>
+                        <div className="lmat-migration-summary">
+                            <h3>
+                                {selectedPlugin === 'polylang' ? __('Polylang Data Detected:', 'translate-words') : __('WPML Data Detected:', 'translate-words')}
+                            </h3>
+                            <ul className="lmat-migration-stats">
+                                {[
+                                    [migrationData.languages_count, __('Languages', 'translate-words')],
+                                    [migrationData.posts_count, __('Posts with a language', 'translate-words')],
+                                    [migrationData.post_translations || migrationData.translations_count || 0, __('Translation groups', 'translate-words')],
+                                    [migrationData.strings_count, __('String translations', 'translate-words')],
+                                ].filter(([count]) => count > 0).map(([count, label]) => (
+                                    <li key={label}><strong>{count}</strong><span>{label}</span></li>
+                                ))}
+                            </ul>
                         </div>
-                    </Container.Item>
+                        {!migrationOptions.migrate_languages && (
+                            <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                                <p className="text-sm text-yellow-800">
+                                    <strong>{__('Note:', 'translate-words')}</strong> {__('If languages are not migrated, language assignments and translations will also be skipped, as they require languages to exist first.', 'translate-words')}
+                                </p>
+                            </div>
+                        )}
+                        <div className="lmat-migration-options">
+                            {[
+                                {
+                                    key: 'migrate_languages',
+                                    heading: __('Migrate Languages', 'translate-words'),
+                                    description: sprintf(__('Import all languages configured in %s.', 'translate-words'), selectedPlugin === 'polylang' ? 'Polylang' : 'WPML'),
+                                },
+                                {
+                                    key: 'migrate_translations',
+                                    heading: __('Migrate Translations', 'translate-words'),
+                                    description: __('Import translation relationships between posts, pages, and terms.', 'translate-words'),
+                                    disabled: !migrationOptions.migrate_languages,
+                                },
+                                {
+                                    key: 'migrate_settings',
+                                    heading: __('Migrate Settings', 'translate-words'),
+                                    description: sprintf(__('Import %s settings (URL structure, post types, taxonomies, etc.).', 'translate-words'), selectedPlugin === 'polylang' ? 'Polylang' : 'WPML'),
+                                },
+                                {
+                                    key: 'migrate_strings',
+                                    heading: __('Migrate Static Strings', 'translate-words'),
+                                    description: sprintf(__('Import translated static strings from %s String Translation.', 'translate-words'), selectedPlugin === 'polylang' ? 'Polylang' : 'WPML'),
+                                },
+                            ].map(({ key, heading, description, disabled = false }) => (
+                                <div key={key} className={'lmat-migration-option' + (migrationOptions[key] && !disabled ? ' is-checked' : '') + (disabled ? ' is-disabled' : '')}>
+                                    <Checkbox
+                                        label={{ heading, description }}
+                                        checked={migrationOptions[key]}
+                                        onChange={() => setMigrationOptions(prev => ({ ...prev, [key]: !prev[key] }))}
+                                        size="sm"
+                                        disabled={disabled}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                        <div className="lmat-migration-actions">
+                            <Button variant="outline" size="md" onClick={goToDetectStep}>
+                                {__('Back', 'translate-words')}
+                            </Button>
+                            <Button variant="primary" size="md" onClick={() => setCurrentStep(3)}>
+                                {__('Next', 'translate-words')}
+                            </Button>
+                        </div>
+                    </div>
+                )}
 
-                    <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
-
-                    <Container.Item>
-                        <div className="mb-6">
-                            <Label size='md' className='font-bold mb-2 text-green-600'>
-                                {__('Step 3: Start Migration', 'translate-words')}
-                            </Label>
-                            <p className="text-sm text-gray-600 mb-4">
-                                {__('Click the button below to start the migration process. This may take a few minutes depending on the amount of data.', 'translate-words')}
-                            </p>
+                {currentStep === 3 && migrationData && (
+                    <div className="lmat-migration-panel">
+                        <Label size='md' className='lmat-migration-step-title'>
+                            {__('Step 3: Start Migration', 'translate-words')}
+                        </Label>
+                        <p className="text-sm text-gray-600 mb-4">
+                            {__('Click the button below to start the migration process. This may take a few minutes depending on the amount of data.', 'translate-words')}
+                        </p>
+                        <div className="lmat-migration-actions">
+                            <Button variant="outline" size="md" onClick={() => setCurrentStep(2)} disabled={isMigrating}>
+                                {__('Back', 'translate-words')}
+                            </Button>
                             <Button
                                 onClick={performMigration}
                                 disabled={isMigrating || isDetecting}
@@ -269,9 +290,9 @@ const Migration = ({ data, setData }) => {
                                 {isMigrating ? __('Migrating...', 'translate-words') : __('Start Migration', 'translate-words')}
                             </Button>
                         </div>
-                    </Container.Item>
-                </>
-            )}
+                    </div>
+                )}
+            </Container.Item>
         </Container>
     )
 }

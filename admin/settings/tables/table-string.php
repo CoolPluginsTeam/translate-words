@@ -96,6 +96,9 @@ class Linguator_Table_String extends WP_List_Table {
 	 * @return string
 	 */
 	public function column_default( $item, $column_name ) {
+		if ( 'context' === $column_name ) {
+			return '<span class="lmat-string-group">' . esc_html( $item[ $column_name ] ) . '</span>';
+		}
 		return $item[ $column_name ];
 	}
 
@@ -109,11 +112,10 @@ class Linguator_Table_String extends WP_List_Table {
 	 */
 	public function column_cb( $item ) {
 		return sprintf(
-			'<label class="screen-reader-text" for="cb-select-%1$s">%2$s</label><input id="cb-select-%1$s" type="checkbox" name="strings[]" value="%1$s" %3$s />',
+			'<label class="screen-reader-text" for="cb-select-%1$s">%2$s</label><input id="cb-select-%1$s" type="checkbox" name="strings[]" value="%1$s" />',
 			esc_attr( isset( $item['row'] ) ? $item['row'] : '' ),
 			/* translators:  accessibility text, %s is a string potentially in any language */
-			sprintf( __( 'Select %s', 'translate-words' ), format_to_edit( $item['string'] ) ),
-			disabled( empty( $item['icl'] ), true, false ) // Only strings registered with WPML API can be removed.
+			sprintf( __( 'Select %s', 'translate-words' ), format_to_edit( $item['string'] ) )
 		);
 	}
 
@@ -149,8 +151,8 @@ class Linguator_Table_String extends WP_List_Table {
 		if ( isset( $item['translations'] ) && is_array( $item['translations'] ) ) {
 			foreach ( $item['translations'] as $key => $translation ) {
 				$input_type = $item['multiline'] ?
-				'<textarea name="translation[%1$s][%2$s]" id="%1$s-%2$s" %5$s>%4$s</textarea>' :
-				'<input type="text" name="translation[%1$s][%2$s]" id="%1$s-%2$s" value="%4$s" %5$s/>';
+					'<textarea name="translation[%1$s][%2$s]" id="%1$s-%2$s" placeholder="%6$s" %5$s>%4$s</textarea>' :
+					'<input type="text" name="translation[%1$s][%2$s]" id="%1$s-%2$s" value="%4$s" placeholder="%6$s" %5$s/>';
 
 				$out .= sprintf(
 					'<div class="translation"><label for="%1$s-%2$s">%3$s</label>' . $input_type . "</div>\n",
@@ -158,7 +160,9 @@ class Linguator_Table_String extends WP_List_Table {
 					esc_attr( isset( $item['row'] ) ? $item['row'] : '' ),
 					esc_html( $languages[ $key ] ),
 					format_to_edit( $translation ), // Don't interpret special chars.
-					$item['disabled'][ $key ]
+					$item['disabled'][ $key ],
+					/* translators: %s: language name. */
+					esc_attr( sprintf( __( 'Enter %s translation...', 'translate-words' ), $languages[ $key ] ) )
 				);
 			}
 		}
@@ -407,6 +411,10 @@ class Linguator_Table_String extends WP_List_Table {
 				$mo->import_from_db( $language );
 
 				foreach ( $translations as $key => $translation ) {
+					// The source string may have been deleted or modified since the form was displayed.
+					if ( empty( $this->strings[ $key ] ) ) {
+						continue;
+					}
 					/**
 					 * Filters the string translation before it is saved in DB.
 					 * Allows to sanitize strings registered with linguator_register_string().
@@ -454,6 +462,10 @@ class Linguator_Table_String extends WP_List_Table {
 		// Unregisters strings registered through WPML API
 		if ( $this->current_action() === 'delete' && ! empty( $_POST['strings'] ) && function_exists( 'icl_unregister_string' ) && current_user_can( 'manage_options' ) ) {
 			foreach ( array_map( 'sanitize_key', $_POST['strings'] ) as $key ) {
+				// Selection is available for every row. Only WPML registrations can be removed.
+				if ( empty( $this->strings[ $key ]['icl'] ) ) {
+					continue;
+				}
 				icl_unregister_string( $this->strings[ $key ]['context'], $this->strings[ $key ]['name'] );
 			}
 		}

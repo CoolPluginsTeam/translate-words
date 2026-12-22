@@ -214,8 +214,15 @@ abstract class Abstract_Element {
 			return;
 		}
 
-		// Replaces the inline size of the flag image.
-		if ( ! $flag->set_attribute( 'style', 'display:block;object-fit:cover;object-position:center;width:100%;height:100%' ) ) {
+		// Replaces the inline size of the flag image. The size is set on the image itself (not the wrapper) so Safari shows the flag correctly.
+		$width  = 'var(--lmat-flag-width,18px)';
+		$height = $width;
+		if ( '3:2' === $this->settings->flag_aspect_ratio ) {
+			$height = "calc({$height}*2/3)";
+		}
+		$style = "display:block;object-fit:cover;object-position:center;width:{$width};height:{$height};border-radius:calc(var(--lmat-flag-border-radius,0)*.5*1%)";
+
+		if ( ! $flag->set_attribute( 'style', $style ) ) {
 			return;
 		}
 

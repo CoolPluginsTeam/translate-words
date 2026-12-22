@@ -5,12 +5,15 @@
 
 namespace Linguator\Includes\Models\Translatable;
 
+use Linguator\Includes\Core\WooCommerce_Translation;
+
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
 use Linguator\Includes\Models\Languages;
+use Linguator\Includes\Capabilities\Capabilities;
 use Linguator\Includes\Options\Options;
 use Linguator\Includes\Other\Linguator_Model;
 use Linguator\Includes\Helpers\Linguator_Cache;
@@ -134,12 +137,32 @@ abstract class Linguator_Translatable_Object {
 				'label'     => false,
 				'public'    => false,
 				'query_var' => false,
-				'rewrite'   => false,
-				'_lmat'      => true,
+				'rewrite'      => false,
+				'_lmat'        => true,
+				'capabilities' => $this->get_taxonomy_capabilities(),
 			)
 		);
 
 		$this->add_sanitization_hooks( $this->tax_language );
+	}
+
+	/**
+	 * Returns the capabilities used when registering a Linguator internal taxonomy.
+	 *
+	 * WordPress assigns `tax_input` only when the current user has `assign_terms` (`wp_insert_post()`).
+	 * Mapping every term capability to `manage_languages` makes core skip `tax_input` for these taxonomies,
+	 * and also blocks the taxonomy screens and the REST terms API. Linguator's own APIs (`set_language()`,
+	 * `save_translations()`, languages model) use `wp_insert_term()` and `wp_set_object_terms()`, which do not check these capabilities.
+	 *
+	 * @return string[]
+	 */
+	protected function get_taxonomy_capabilities(): array {
+		return array(
+			'manage_terms' => Capabilities::LANGUAGES,
+			'edit_terms'   => Capabilities::LANGUAGES,
+			'delete_terms' => Capabilities::LANGUAGES,
+			'assign_terms' => Capabilities::LANGUAGES,
+		);
 	}
 
 	/**
@@ -243,7 +266,7 @@ abstract class Linguator_Translatable_Object {
 	public function set_language( $id, $lang ) {
 		$id = linguator_sanitize_id( $id );
 
-		if ( empty( $id ) ) {
+		if ( empty( $id ) || WooCommerce_Translation::locked_object( $id, 'terms' === $this->cache_type ) ) {
 			return false;
 		}
 

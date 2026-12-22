@@ -2,6 +2,8 @@
 
 namespace Linguator\Modules\REST\V1;
 
+use Linguator\Includes\Core\WooCommerce_Translation;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -403,6 +405,9 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 				if ( ! $term || is_wp_error( $term ) ) {
 					return new WP_Error( 'rest_forbidden', __( 'You are not authorized to perform this action.', 'translate-words' ), array( 'status' => 403 ) );
 				}
+				if ( WooCommerce_Translation::locked( $term->taxonomy, true ) ) {
+					return WooCommerce_Translation::error();
+				}
 				if ( ! current_user_can( 'edit_term', $object_id ) ) {
 					return new WP_Error( 'rest_forbidden', __( 'You are not authorized to edit this term.', 'translate-words' ), array( 'status' => 403 ) );
 				}
@@ -412,6 +417,9 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 			$post = get_post( $object_id );
 			if ( ! $post ) {
 				return new WP_Error( 'rest_forbidden', __( 'You are not authorized to perform this action.', 'translate-words' ), array( 'status' => 403 ) );
+			}
+			if ( WooCommerce_Translation::locked( $post->post_type ) ) {
+				return WooCommerce_Translation::error();
 			}
 			if ( ! current_user_can( 'edit_post', $object_id ) ) {
 				return new WP_Error( 'rest_forbidden', __( 'You are not allowed to edit this content.', 'translate-words' ), array( 'status' => 403 ) );
@@ -751,7 +759,9 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 			// WP 7's builder returns failures as WP_Error instead of throwing. Map them to the same
 			// friendly messages, but keep timeouts intact so the split-and-retry logic still sees them.
 			if ( is_wp_error( $text ) && ! $this->ai_translate_is_timeout_error( $text ) ) {
-				return $this->ai_translate_map_generate_text_exception( new \RuntimeException( $text->get_error_message() ) );
+				$data = $text->get_error_data();
+				$status = is_array( $data ) ? (int) ( $data['status'] ?? 0 ) : 0;
+				return $this->ai_translate_map_generate_text_exception( new \RuntimeException( $text->get_error_message(), $status ) );
 			}
 
 			return $text;
@@ -966,8 +976,11 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 				);
 			}
 			if (
+				429 === (int) $e->getCode() ||
 				false !== stripos( $msg, '429' ) ||
-				false !== stripos( $msg, 'quota exceeded' ) ||
+				false !== stripos( $msg, 'quota' ) ||
+				false !== stripos( $msg, 'resource_exhausted' ) ||
+				false !== stripos( $msg, 'rate_limit' ) ||
 				false !== stripos( $msg, 'rate limit' ) ||
 				false !== stripos( $msg, 'too many requests' )
 			) {
@@ -1062,6 +1075,9 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 			$taxonomy = $request->get_param( 'taxonomy' );
 			if ( ! empty( $taxonomy ) ) {
 				$taxonomy = sanitize_key( $taxonomy );
+				if ( WooCommerce_Translation::locked( $taxonomy, true ) ) {
+					return WooCommerce_Translation::error();
+				}
 				$tax_obj  = get_taxonomy( $taxonomy );
 				if ( ! $tax_obj || empty( $tax_obj->cap ) || empty( $tax_obj->cap->manage_terms ) ) {
 					return new \WP_Error( 'rest_invalid_param', __( 'Invalid taxonomy.', 'translate-words' ), array( 'status' => 400 ) );
@@ -1115,6 +1131,9 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 					return new \WP_Error( 'rest_invalid_param', __( 'Invalid post ID.', 'translate-words' ), array( 'status' => 400 ) );
 				}
 				$post = get_post( $post_id );
+				if ( $post && WooCommerce_Translation::locked( $post->post_type ) ) {
+					return WooCommerce_Translation::error();
+				}
 				if ( ! $post ) {
 					return new \WP_Error( 'rest_forbidden', __( 'You are not authorized to perform this action.', 'translate-words' ), array( 'status' => 403 ) );
 				}
@@ -1150,6 +1169,9 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 					}
 
 					$post = get_post( $post_id );
+					if ( $post && WooCommerce_Translation::locked( $post->post_type ) ) {
+						return WooCommerce_Translation::error();
+					}
 					if ( ! $post ) {
 						continue;
 					}
@@ -1579,7 +1601,48 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 				$lmat_langs           = $linguator->model->get_languages_list();
 				$lmat_langs_slugs     = array_column( $lmat_langs, 'slug' );
 				
-				foreach ( $post_ids as $postId ) {
+				// What each selected post is translated into. An add-on may send a selected post through another one,
+				// e.g. a selected translation through its source; the languages of posts sent the same way are merged.
+				$jobs = array();
+				foreach ( $post_ids as $selected_id ) {
+					/**
+					 * Filters the post a selected post is bulk translated from, and into which languages.
+					 *
+					 * @since 2.3.0
+					 *
+					 * @param array{post_id:int,languages:string[]} $job         Default: the selected post, into every chosen language.
+					 * @param int                                   $selected_id Selected post ID.
+					 * @param string[]                              $languages   Languages chosen in the popup.
+					 * @param array                                 $params      Entries request.
+					 */
+					$job = apply_filters(
+						'lmat_bulk_translate_selected_post',
+						array(
+							'post_id'   => $selected_id,
+							'languages' => $translate_lang,
+						),
+						$selected_id,
+						$translate_lang,
+						$params
+					);
+
+					$job_id    = is_array( $job ) && isset( $job['post_id'] ) ? absint( $job['post_id'] ) : 0;
+					$job_langs = is_array( $job ) && isset( $job['languages'] ) && is_array( $job['languages'] )
+						? array_values( array_intersect( $translate_lang, array_map( 'sanitize_key', $job['languages'] ) ) )
+						: array();
+					if ( 0 === $job_id || array() === $job_langs ) {
+						continue;
+					}
+
+					$jobs[ $job_id ] = isset( $jobs[ $job_id ] ) ? array_values( array_unique( array_merge( $jobs[ $job_id ], $job_langs ) ) ) : $job_langs;
+				}
+
+				foreach ( $jobs as $postId => $post_langs ) {
+					if ( WooCommerce_Translation::locked( get_post_type( $postId ) ) ) {
+						return WooCommerce_Translation::error();
+					}
+					// Languages in the order they were chosen.
+					$post_langs = array_values( array_intersect( $translate_lang, $post_langs ) );
 
 					if ( ! current_user_can( 'edit_post', $postId ) ) {
 						continue;
@@ -1674,14 +1737,34 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 					$gutenberg_block = true;
 				}
 				$term_service = new Post_Term_Translation_Service( LMAT() );
-				foreach ( $term_service->get_pending_names( $postId, $translate_lang ) as $key => $name ) {
+				foreach ( $term_service->get_pending_names( $postId, $post_langs ) as $key => $name ) {
 					$posts_translate[ $postId ]['metaFields'][ $key ] = $name;
 					$allowed_meta_fields[ $key ] = array( 'type' => 'string', 'status' => true );
 				}
 
-					foreach ( $translate_lang as $lang ) {
+					foreach ( $post_langs as $lang ) {
 						if ( in_array( $lang, $lmat_langs_slugs ) ) {
 							$post_translate_status = $linguator->model->post->get_translation( $postId, $lang );
+
+							/**
+							 * Filters whether bulk translation translates an existing translation again instead of skipping it.
+							 *
+							 * The translation is then updated in place when it is written (see `lmat_bulk_translate_allow_update`).
+							 *
+							 * @since 2.3.0
+							 *
+							 * @param bool            $include        Default false: existing translations are skipped.
+							 * @param int             $post_id        Source post ID.
+							 * @param string          $lang           Target language slug.
+							 * @param int             $translation_id Existing translation post ID.
+							 * @param WP_REST_Request $request        Entries request.
+							 */
+							if ( $post_translate_status && apply_filters( 'lmat_bulk_translate_include_existing', false, (int) $postId, $lang, (int) $post_translate_status, $params ) ) {
+								$posts_translate[ $postId ]['languages'][]       = $lang;
+								$posts_translate[ $postId ]['existing'][ $lang ] = (int) $post_translate_status;
+								continue;
+							}
+
 							if ( ! $post_translate_status ) {
 								$posts_translate[ $postId ]['languages'][] = $lang;
 							} else {
@@ -1792,6 +1875,9 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 			}
 
 			$source_post_id   = absint( $params['post_id'] );
+			if ( WooCommerce_Translation::locked( get_post_type( $source_post_id ) ) ) {
+				return WooCommerce_Translation::error();
+			}
 			$target_language  = sanitize_text_field( $params['target_language'] );
 			$editor_type      = isset( $params['editor_type'] ) ? sanitize_text_field( $params['editor_type'] ) : '';
 			$source_language  = sanitize_text_field( $params['source_language'] );
@@ -1912,6 +1998,38 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 
 			global $linguator;
 			$post_clone   = new \Linguator_Sync_Post_Model( $linguator );
+
+			// An existing translation is only overwritten when an add-on allows it for this request.
+			$target_lang_object = $linguator->model->get_language( $target_language );
+			$existing_id        = $target_lang_object ? (int) $linguator->model->post->get( $source_post_id, $target_lang_object ) : 0;
+			if ( $existing_id > 0 ) {
+				/**
+				 * Filters whether bulk translation may update an existing translation in place.
+				 *
+				 * @since 2.3.0
+				 *
+				 * @param bool            $allow          Default false: the request is refused.
+				 * @param int             $post_id        Source post ID.
+				 * @param int             $translation_id Existing translation post ID.
+				 * @param string          $lang           Target language slug.
+				 * @param WP_REST_Request $request        Request.
+				 */
+				if ( ! apply_filters( 'lmat_bulk_translate_allow_update', false, $source_post_id, $existing_id, $target_language, $request ) ) {
+					return new WP_Error( 'translation_exists', __( 'This post already has a translation in this language.', 'translate-words' ), array( 'status' => 409 ) );
+				}
+
+				/**
+				 * Fires before bulk translation updates an existing translation in place.
+				 *
+				 * @since 2.3.0
+				 *
+				 * @param int    $post_id        Source post ID.
+				 * @param int    $translation_id Translation post ID.
+				 * @param string $lang           Target language slug.
+				 */
+				do_action( 'lmat_before_update_translation', $source_post_id, $existing_id, $target_language );
+			}
+
 			try {
 				// AI-supplied content must keep inline media text while IDs/URLs remap.
 				if ( isset( $post_data['post_content'] ) ) {
@@ -1947,6 +2065,20 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 				}
 			}
 
+			if ( $existing_id > 0 ) {
+				/**
+				 * Fires after bulk translation updated an existing translation in place.
+				 *
+				 * @since 2.3.0
+				 *
+				 * @param int    $post_id        Source post ID.
+				 * @param int    $translation_id Translation post ID.
+				 * @param string $lang           Target language slug.
+				 * @param string $context        Where the update came from: 'bulk'.
+				 */
+				do_action( 'lmat_translation_updated', $source_post_id, (int) $new_post_id, $target_language, 'bulk' );
+			}
+
 			$post_link      = html_entity_decode( get_the_permalink( $new_post_id ) );
 			$post_title_out = html_entity_decode( get_the_title( $new_post_id ) );
 			$post_edit_link = html_entity_decode( get_edit_post_link( $new_post_id ) );
@@ -1972,6 +2104,8 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 					'post_edit_link'              => $post_edit_link,
 					'elementor_edit_link'         => $elementor_edit_link,
 					'update_translate_data_nonce' => wp_create_nonce( 'lmat_update_translate_data_nonce' ),
+					// Whether an existing translation was updated rather than a new one created.
+					'updated'                     => $existing_id > 0,
 				)
 			);
 		}
@@ -1998,6 +2132,7 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 				wp_send_json_error( 'You are not authorized to perform this action.' );
 			}
 
+			$request                 = $params;
 			$params                  = $params->get_params();
 			$taxonomy = sanitize_key( (string) ( $params['taxonomy'] ?? '' ) );
 			if ( ! LMAT()->model->is_translated_taxonomy( $taxonomy ) ) {
@@ -2028,7 +2163,52 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 				$taxonomy     = sanitize_text_field( $params['taxonomy'] );
 				$taxonomy_ids = json_decode( $params['ids'] );
 
-				foreach ( $taxonomy_ids as $taxonomy_id ) {
+				// What each selected term is translated into (see `lmat_bulk_translate_selected_term`).
+				$term_jobs = array();
+				foreach ( (array) $taxonomy_ids as $selected_id ) {
+					$selected_id = absint( $selected_id );
+					if ( 0 === $selected_id ) {
+						continue;
+					}
+
+					/**
+					 * Filters the term a selected term is bulk translated from, and into which languages.
+					 *
+					 * @since 2.3.0
+					 *
+					 * @param array{post_id:int,languages:string[]} $job         Default: the selected term, into every chosen language.
+					 * @param int                                   $selected_id Selected term ID.
+					 * @param string[]                              $languages   Languages chosen in the popup.
+					 * @param string                                $taxonomy    Taxonomy.
+					 * @param WP_REST_Request                       $request     Entries request.
+					 */
+					$job = apply_filters(
+						'lmat_bulk_translate_selected_term',
+						array(
+							'post_id'   => $selected_id,
+							'languages' => (array) $translate_lang,
+						),
+						$selected_id,
+						(array) $translate_lang,
+						$taxonomy,
+						$request
+					);
+
+					$job_id    = is_array( $job ) && isset( $job['post_id'] ) ? absint( $job['post_id'] ) : 0;
+					$job_langs = is_array( $job ) && isset( $job['languages'] ) && is_array( $job['languages'] )
+						? array_values( array_intersect( (array) $translate_lang, array_map( 'sanitize_key', $job['languages'] ) ) )
+						: array();
+					if ( 0 === $job_id || array() === $job_langs ) {
+						continue;
+					}
+
+					$term_jobs[ $job_id ] = isset( $term_jobs[ $job_id ] ) ? array_values( array_unique( array_merge( $term_jobs[ $job_id ], $job_langs ) ) ) : $job_langs;
+				}
+
+				foreach ( $term_jobs as $taxonomy_id => $term_langs ) {
+					// Languages in the order they were chosen.
+					$term_langs = array_values( array_intersect( (array) $translate_lang, $term_langs ) );
+
 					$taxonomy_translate[ $taxonomy_id ]['sourceLanguage'] = linguator_get_term_language( $taxonomy_id );
 					$taxonomy_data                                        = get_term( $taxonomy_id, $taxonomy );
 
@@ -2052,9 +2232,29 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 						$taxonomy_translate[ $taxonomy_id ]['content'] = $taxonomy_data->description;
 					}
 
-					foreach ( $translate_lang as $lang ) {
+					foreach ( $term_langs as $lang ) {
 						if ( in_array( $lang, $lmat_langs_slugs ) ) {
 							$post_translate_status = linguator_get_term( $taxonomy_id, $lang );
+
+							/**
+							 * Filters whether bulk translation translates an existing term translation again instead of skipping it.
+							 *
+							 * The translation is then updated in place (name and description; the slug is kept) when it is written
+							 * (see `lmat_bulk_translate_allow_term_update`).
+							 *
+							 * @since 2.3.0
+							 *
+							 * @param bool            $include        Default false: existing translations are skipped.
+							 * @param int             $term_id        Source term ID.
+							 * @param string          $lang           Target language slug.
+							 * @param int             $translation_id Existing translated term ID.
+							 * @param WP_REST_Request $request        Entries request.
+							 */
+							if ( $post_translate_status && apply_filters( 'lmat_bulk_translate_include_existing_term', false, (int) $taxonomy_id, $lang, (int) $post_translate_status, $request ) ) {
+								$taxonomy_translate[ $taxonomy_id ]['languages'][]       = $lang;
+								$taxonomy_translate[ $taxonomy_id ]['existing'][ $lang ] = (int) $post_translate_status;
+								continue;
+							}
 
 							if ( ! $post_translate_status ) {
 								$taxonomy_translate[ $taxonomy_id ]['languages'][] = $lang;
@@ -2108,7 +2308,8 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 				wp_send_json_error( 'You are not authorized to perform this action.' );
 			}
 
-			$params = $params->get_params();
+			$params_request = $params;
+			$params         = $params->get_params();
 			$taxonomy = sanitize_key( (string) ( $params['taxonomy'] ?? '' ) );
 			if ( ! LMAT()->model->is_translated_taxonomy( $taxonomy ) ) {
 				wp_send_json_error( __( 'This taxonomy is not enabled for translation.', 'translate-words' ), 400 );
@@ -2166,6 +2367,26 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 
 			$target_language_object = $linguator->model->get_language( $target_language );
 			$term_clone             = new Translation_Term_Model( $linguator );
+			$source_term_id         = $term_id;
+
+			// An existing translation is only overwritten when an add-on allows it for this request.
+			$existing_term_id = (int) $linguator->model->term->get( $source_term_id, $target_language_object );
+			if ( $existing_term_id > 0 ) {
+				/**
+				 * Filters whether bulk translation may update an existing term translation in place.
+				 *
+				 * @since 2.3.0
+				 *
+				 * @param bool            $allow          Default false: the request is refused.
+				 * @param int             $term_id        Source term ID.
+				 * @param int             $translation_id Existing translated term ID.
+				 * @param string          $lang           Target language slug.
+				 * @param WP_REST_Request $request        Request.
+				 */
+				if ( ! apply_filters( 'lmat_bulk_translate_allow_term_update', false, $source_term_id, $existing_term_id, $target_language, $params_request ) ) {
+					wp_send_json_error( __( 'This term already has a translation in this language.', 'translate-words' ), 409 );
+				}
+			}
 
 			$term_id = $term_clone->translate(
 				array(
@@ -2177,6 +2398,20 @@ if ( ! class_exists( 'Bulk_Translation' ) ) :
 
 			if ( is_wp_error( $term_id ) ) {
 				wp_send_json_error( $term_id->get_error_message(), 400 );
+			}
+
+			if ( $existing_term_id > 0 && $term_id ) {
+				/**
+				 * Fires after bulk translation updated an existing term translation in place.
+				 *
+				 * @since 2.3.0
+				 *
+				 * @param int    $term_id        Source term ID.
+				 * @param int    $translation_id Translated term ID.
+				 * @param string $lang           Target language slug.
+				 * @param string $context        Where the update came from: 'bulk'.
+				 */
+				do_action( 'lmat_term_translation_updated', $source_term_id, (int) $term_id, $target_language, 'bulk' );
 			}
 			if ( ! $term_id ) {
 				wp_send_json_error( 'Unable to create the translated post for parent post ID ' . $term_id . ' in ' . $target_language_object . '.' );

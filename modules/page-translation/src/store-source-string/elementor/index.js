@@ -178,13 +178,15 @@ const ElementorSaveSource = (content) => {
         if(currentPostId){
             const existingTitle=elementor?.settings?.page?.model?.get('post_title');
 
-            if(existingTitle && '' !== existingTitle && existingTitle === `Elementor #${currentPostId}`){
+            // A new page still has Elementor's default title; an existing translation gets its title translated again.
+            if(lmatPageTranslationGlobal.retranslate || (existingTitle && '' !== existingTitle && existingTitle === `Elementor #${currentPostId}`)){
                 dispatch('block-lmatPageTranslation/translate').titleSaveSource(content.title);
             }
         }
     }
 
-    if(lmatPageTranslationGlobal.slug_translation_option === 'slug_translate'){
+    // An existing translation keeps its slug.
+    if(lmatPageTranslationGlobal.slug_translation_option === 'slug_translate' && !lmatPageTranslationGlobal.retranslate){
         dispatch('block-lmatPageTranslation/translate').slugSaveSource(content.slug_name);
     }
 

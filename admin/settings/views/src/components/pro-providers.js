@@ -35,6 +35,25 @@ export const getProProviderActionLabel = () =>
     getProLicenseUrl() ? __('Activate License', 'translate-words') : __('Get Pro', 'translate-words');
 
 /**
+ * Text link shown under a locked Pro setting: "Get Pro", or "Activate License" while Pro is installed unlicensed.
+ *
+ * @param {Object} props      Component props.
+ * @param {string} props.href Link URL (Pro page or License tab).
+ * @return {JSX.Element}
+ */
+export const ProUpgradeLink = ({ href }) => (
+    <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="lmat-get-pro-link"
+        style={{ color: '#1da867', fontWeight: 600, textDecoration: 'none' }}
+    >
+        {getProProviderActionLabel()} &rarr;
+    </a>
+);
+
+/**
  * Providers added by Linguator Pro. Without Pro they are listed locked, linking to the Pro page.
  *
  * @return {Array<{key: string, label: string, description: string, docsUrl: string}>}
@@ -44,13 +63,13 @@ export const getProProviders = () => [
         key: 'chatgpt',
         label: 'ChatGPT',
         description: __('Translate with your ChatGPT account. No API key needed: usage counts against your ChatGPT plan.', 'translate-words'),
-        docsUrl: 'https://linguator.com/docs/automatic-translation-via-chatgpt/',
+        docsUrl: 'https://linguator.com/docs/automatic-translation-via-chatgpt/?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=docs&utm_content=settings_provider_chatgpt',
     },
     {
         key: 'openai',
         label: 'OpenAI',
         description: __('Translate with OpenAI models using your own OpenAI API key. Usage is billed to your OpenAI account.', 'translate-words'),
-        docsUrl: 'https://linguator.com/docs/automatic-translation-via-open-ai/',
+        docsUrl: 'https://linguator.com/docs/automatic-translation-via-open-ai/?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=docs&utm_content=settings_provider_openai',
     },
 ];
 

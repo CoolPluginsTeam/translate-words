@@ -5,6 +5,8 @@
 
 namespace Linguator\Modules\REST\V1;
 
+use Linguator\Includes\Core\WooCommerce_Translation;
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
@@ -757,6 +759,10 @@ class Languages extends Abstract_Controller {
 			return new WP_Error( 'lmat_link_invalid_posts', __( 'Invalid source or target.', 'translate-words' ), array( 'status' => 404 ) );
 		}
 
+		if ( WooCommerce_Translation::locked( $source->post_type ) || WooCommerce_Translation::locked( $target->post_type ) ) {
+			return WooCommerce_Translation::error();
+		}
+
 		// Validate target language
 		$target_lang = $this->model->get_language( $target_lang_slug );
 		if ( ! $target_lang ) {
@@ -821,6 +827,9 @@ class Languages extends Abstract_Controller {
 		$target_lang_slug = sanitize_key( $request['target_lang'] );
 		$title           = sanitize_text_field( (string) $request['title'] );
 		$post_type       = sanitize_key( $request['post_type'] ?: 'page' );
+		if ( WooCommerce_Translation::locked( $post_type ) || WooCommerce_Translation::locked( get_post_type( $source_id ) ) ) {
+			return WooCommerce_Translation::error();
+		}
 
 		if ( ! $source_id || ! $target_lang_slug || '' === $title ) {
 			return new WP_Error( 'lmat_create_tr_invalid_params', __( 'Missing required parameters.', 'translate-words' ), array( 'status' => 400 ) );

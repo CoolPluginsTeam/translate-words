@@ -13,7 +13,7 @@ import { EdgeIcon } from '../../../../assets/js/src/icons/edge';
 import { GeminiIcon } from '../../../../assets/js/src/icons/gemini';
 import { GoogleIcon } from '../../../../assets/js/src/icons/google';
 import { ChromeLocalAINotice } from '../../../../admin/settings/views/src/components/chrome-local-ai-notice.jsx';
-import { getLockedProProviders, getProProviderUrl } from '../../../../admin/settings/views/src/components/pro-providers.js';
+import { getLockedProProviders, getProProviderUrl, ProUpgradeLink } from '../../../../admin/settings/views/src/components/pro-providers.js';
 import ExternalProviderPanel, { saveDirtyPanels } from '../../../../admin/settings/views/src/components/external-provider-panel.jsx';
 
 // Providers added by other plugins (see lmat_external_ai_providers), keyed by provider key.
@@ -408,7 +408,7 @@ const AiTranslation = () => {
 									{pro.iconUrl ? <img src={pro.iconUrl} alt="" className="w-4 h-4" /> : null}
 									<p className="text-sm/6">{pro.label}</p>
 									<a href={proUrl} target="_blank" rel="noreferrer noopener" className="no-underline">
-										<Badge label={__('Pro', 'translate-words')} size="xs" variant="blue" />
+										<Badge label={__('Pro', 'translate-words')} size="xs" variant="green" />
 									</a>
 								</div>
 								<Switch
@@ -425,6 +425,7 @@ const AiTranslation = () => {
 							</div>
 							<p className="text-sm/6 text-gray-600 m-0 mt-3">
 								{pro.description}{' '}
+								<ProUpgradeLink href={proUrl} />
 							</p>
 						</div>
 					);

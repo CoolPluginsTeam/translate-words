@@ -1,0 +1,141 @@
+.wp-core-ui:has(.lmat-woo-pro-notice) .tablenav .button.lmat-woo-translate {
+    display: none;
+}
+
+.wp-core-ui .tablenav .button.lmat-woo-translate,
+#lmat-woo-dialog {
+    --lmat-dialog-padding: clamp(20px, 4vw, 28px);
+    --lmat-accent: #30b230;
+    --lmat-accent-dark: #187a32;
+    --lmat-tint: #efffef;
+}
+
+.wp-core-ui .tablenav .button.lmat-woo-translate {
+    background: var(--lmat-accent);
+    border-color: var(--lmat-accent);
+    color: #fff;
+    margin-inline-start: 8px;
+    font-weight: 600;
+}
+
+.wp-core-ui .tablenav .button.lmat-woo-translate:is(:hover,:focus) {
+    background: var(--lmat-accent-dark);
+    border-color: var(--lmat-accent-dark);
+    color: white;
+}
+
+#lmat-woo-dialog {
+    box-sizing: border-box;
+    width: min(560px, calc(100% - 32px));
+    max-height: 90vh;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    color: #20232f;
+    box-shadow: 0 16px 50px #10182830;
+}
+
+#lmat-woo-dialog::backdrop {
+    background: rgb(0 0 0 / 52%);
+}
+
+#lmat-woo-dialog header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px var(--lmat-dialog-padding);
+    text-transform: uppercase;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+#lmat-woo-dialog header .dashicons {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    color: var(--lmat-accent-dark);
+    background: var(--lmat-tint);
+}
+
+#lmat-woo-dialog .lmat-woo-close {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 6px;
+    margin-inline-start: auto;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font-size: 26px;
+    color: inherit;
+}
+
+#lmat-woo-dialog .lmat-woo-close:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+#lmat-woo-dialog .lmat-woo-close:is(:hover, :focus-visible) {
+    background: var(--lmat-tint);
+    color: var(--lmat-accent-dark);
+}
+
+#lmat-woo-dialog section {
+    text-align: center;
+    padding: min(24px, var(--lmat-dialog-padding)) var(--lmat-dialog-padding) var(--lmat-dialog-padding);
+    overflow-wrap: anywhere;
+}
+
+#lmat-woo-dialog h2 {
+    margin: 0;
+    font-size: clamp(20px, 4vw, 22px);
+    font-weight: 650;
+    line-height: 1.3;
+    text-wrap: balance;
+}
+
+#lmat-woo-dialog h2 .dashicons-cart {
+    color: var(--lmat-accent-dark);
+    font-size: 1em;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.12em;
+}
+
+#lmat-woo-dialog p {
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: #50575e;
+}
+
+#lmat-woo-dialog .lmat-woo-action {
+    display: block;
+    margin-top: min(24px, var(--lmat-dialog-padding));
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: var(--lmat-accent);
+    color: white;
+    text-align: center;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+#lmat-woo-dialog .lmat-woo-action:is(:hover,:focus-visible) {
+    background: var(--lmat-accent-dark);
+}
+
+.wp-core-ui .tablenav .button.lmat-woo-translate:focus-visible,
+#lmat-woo-dialog :focus-visible {
+    box-shadow: none;
+    outline: 2px solid var(--lmat-accent-dark);
+    outline-offset: 3px;
+}

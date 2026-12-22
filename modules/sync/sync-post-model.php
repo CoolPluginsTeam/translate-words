@@ -9,6 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 
 use Linguator\Custom_Fields\Custom_Fields;
+use Linguator\Includes\Core\WooCommerce_Translation;
 use Linguator\Includes\Services\Media\Media_Translation_Service;
 
 /**
@@ -132,6 +133,10 @@ class Linguator_Sync_Post_Model {
 	 */
 	public function copy_post( $post_id, $source_language, $target_language, $save_group = true, $post_data = array() ) {
 		global $wpdb;
+
+		if ( WooCommerce_Translation::locked( get_post_type( $post_id ) ) || WooCommerce_Translation::locked( $post_data['post_type'] ?? '' ) ) {
+			return 0;
+		}
 
 		$elementor_post_data = null;
 		if ( isset( $post_data['meta_fields']['_elementor_data'] ) ) {

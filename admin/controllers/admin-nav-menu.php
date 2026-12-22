@@ -142,7 +142,7 @@ class Linguator_Admin_Nav_Menu extends Linguator_Nav_Menu {
 
 		$suffix = '.min';
 		wp_enqueue_script( 'lmat_nav_menu', plugins_url( "admin/assets/js/build/nav-menu{$suffix}.js", LINGUATOR_ROOT_FILE ), array(), LINGUATOR_VERSION, false );
-		wp_enqueue_style( 'lmat_nav_menu_filter', plugins_url( "admin/assets/css/admin-nav-menu-filter.css", LINGUATOR_ROOT_FILE ), array(), LINGUATOR_VERSION );
+		wp_enqueue_style( 'lmat-admin-language-tabs', plugins_url( 'admin/assets/css/admin-language-tabs.css', LINGUATOR_ROOT_FILE ), array(), LINGUATOR_VERSION );
 		wp_enqueue_script( 'lmat_nav_menu_filter_js', plugins_url( "admin/assets/js/admin-nav-menu-filter.js", LINGUATOR_ROOT_FILE ), array(), LINGUATOR_VERSION, false );
 		
 		// Pass current language filter to JavaScript
@@ -171,7 +171,7 @@ class Linguator_Admin_Nav_Menu extends Linguator_Nav_Menu {
 				'nopaging'    => true,
 				'post_type'   => 'nav_menu_item',
 				'fields'      => 'ids',
-				'meta_key'    => '_lmat_menu_item',
+				'meta_key'    => '_lmat_menu_item', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Only menu items, ids only.
 			)
 		);
 

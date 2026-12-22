@@ -5,7 +5,7 @@ Tags: automatic translation, google translate,elementor translation, multilingua
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.2
-Stable tag: 2.2.5
+Stable tag: 2.3.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -43,7 +43,7 @@ https://youtu.be/20MbjUb6AnM?si=-1qipV1fFH89KtgT
 
 * **Gutenberg Block Compatibility:** Automatically translate content within Gutenberg blocks, including core blocks and popular third-party blocks like Spectra, Kadence, Stackable, Otter, and Essential.
 
-* **Bulk Translation:** Instantly translate multiple posts, pages, or products at once with a single click, saving time and effort.
+* **Bulk Translation:** Translate multiple posts and pages at once. WooCommerce product translation requires Linguator Pro.
 
 * **Inline Translation:** Translate specific widgets or blocks of content directly within the editor, without translating the entire page, using advanced AI-powered translation tools.
 
@@ -251,6 +251,14 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 **Legacy Version:** If you need the previous implementation of Translate Words, you can download the legacy code that was removed in version 2.1.10 from our [GitHub repository](https://github.com/CoolPluginsTeam/translate-words/tree/translate-words-legacy).
 
 == Changelog ==
+
+= Version 2.3.0 | 23 December 2026 =
+* **Added:** MCP integration to translate and manage your multilingual site from AI assistants.
+* **Added:** Compatibility with Linguator Pro Retranslation.
+* **Added:** Free vs Pro tab in the plugin dashboard.
+* **Improved:** Plugin dashboard, settings and setup wizard UI.
+* **Fixed:** Security improvements.
+* **Fixed:** Minor bugs and UI issues.
 
 = Version 2.2.5 | 09 December 2026 =
 * **Added:** Compatibility with Linguator Pro: OpenAI provider, Glossary and License settings tabs.

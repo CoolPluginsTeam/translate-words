@@ -21,9 +21,9 @@ const getAvailableLanguages = () => Object.entries(getChromeAiSetupData().all_la
  *
  * @param {'chrome'|'edge'} type        Built-in AI provider.
  * @param {string}          browserType Chrome | Edge | Other.
- * @return {'unsupported'|'checking'|'ready'|'setup'}
+ * @param {boolean} enabled Whether the live setup card owns the provider status.
  */
-const useBuiltInAiStatus = (type, browserType) => {
+const useBuiltInAiStatus = (type, browserType, enabled) => {
     const requiredBrowser = 'edge' === type ? 'Edge' : 'Chrome';
     const unsupported = requiredBrowser !== browserType;
     const [status, setStatus] = useState(unsupported ? 'unsupported' : 'checking');
@@ -39,6 +39,11 @@ const useBuiltInAiStatus = (type, browserType) => {
 
         if (!Framework) {
             setStatus('setup');
+            return undefined;
+        }
+
+        // Avoid a second availability check racing the setup card's live result.
+        if (enabled) {
             return undefined;
         }
 
@@ -63,15 +68,15 @@ const useBuiltInAiStatus = (type, browserType) => {
         return () => {
             cancelled = true;
         };
-    }, [unsupported]);
+    }, [unsupported, enabled]);
 
-    return status;
+    return [status, setStatus];
 };
 
 /**
  * Chrome / Edge AI setup card (detects what the browser needs and offers a live preview).
  */
-export const ChromeAiSetupCard = ({ browserType, chromeEnabled, edgeEnabled }) => {
+export const ChromeAiSetupCard = ({ browserType, chromeEnabled, edgeEnabled, onStatusChange }) => {
     const containerRef = useRef(null);
     let forceProvider = 'chrome';
 
@@ -91,7 +96,18 @@ export const ChromeAiSetupCard = ({ browserType, chromeEnabled, edgeEnabled }) =
 
         const data = getChromeAiSetupData();
 
+        let active = true;
         new Framework(container, {
+            onStatusChange: (state) => {
+                if (!active || !onStatusChange) return;
+                if (state === 'available') {
+                    onStatusChange('ready');
+                } else if (state === 'checking' || state === 'downloading') {
+                    onStatusChange('checking');
+                } else {
+                    onStatusChange('setup');
+                }
+            },
             sourceLanguage: data.source_language || 'en',
             sourceLanguageLabel: data.source_language_label || 'English',
             availableLanguages: getAvailableLanguages(),
@@ -103,12 +119,15 @@ export const ChromeAiSetupCard = ({ browserType, chromeEnabled, edgeEnabled }) =
             forceProvider,
             primaryBtnClass: 'lmat-engine-btn primary',
             secondaryBtnClass: 'lmat-engine-btn',
+            // The Chrome or Edge provider row above already shows the name and icon.
+            hideHeader: true,
         });
 
         return () => {
+            active = false;
             container.innerHTML = '';
         };
-    }, [forceProvider]);
+    }, [forceProvider, onStatusChange]);
 
     return <div className="lmat-chrome-ai-setup" ref={containerRef} />;
 };
@@ -116,6 +135,7 @@ export const ChromeAiSetupCard = ({ browserType, chromeEnabled, edgeEnabled }) =
 const ProviderRow = ({
     icon,
     name,
+    description,
     docsUrl,
     enabled,
     onToggle,
@@ -160,8 +180,13 @@ const ProviderRow = ({
         <li className={rowClasses.join(' ')}>
             <div className="lmat-engine-meta">
                 <span className="lmat-engine-logo" aria-hidden="true">{icon}</span>
-                <span className="lmat-engine-name">{name}</span>
-                <span className={`lmat-engine-status ${statusClass}`.trim()}>{statusLabel}</span>
+                <div className="lmat-engine-copy">
+                    <div className="lmat-engine-title">
+                        <span className="lmat-engine-name">{name}</span>
+                        <span className={`lmat-engine-status ${statusClass}`.trim()}>{statusLabel}</span>
+                    </div>
+                    {description && <span className="lmat-engine-description">{description}</span>}
+                </div>
             </div>
 
             {unsupported && unsupportedMessage && (
@@ -176,19 +201,20 @@ const ProviderRow = ({
                     type="radio"
                     name="lmat-default-provider"
                     className="lmat-engine-default-input"
+                    aria-label={sprintf(__('Set %s as default provider', 'translate-words'), name)}
                     checked={isDefault}
                     disabled={defaultDisabled}
                     onChange={onDefault}
                 />
                 <span className="lmat-engine-default-mark" aria-hidden="true"></span>
-                <span className="lmat-engine-default-text">{__('Set as default', 'translate-words')}</span>
-                <span className="lmat-engine-default-active">{__('Default provider', 'translate-words')}</span>
+                <span className="lmat-engine-default-text">{__('Set default', 'translate-words')}</span>
+                <span className="lmat-engine-default-active">{__('Default', 'translate-words')}</span>
             </label>
 
             <div className="lmat-engine-actions">
                 {onTest ? <button type="button" className="lmat-engine-btn" onClick={onTest}>{__('Test Connection', 'translate-words')}</button> : null}
                 {docsUrl ? (
-                    <a className="lmat-engine-docs" href={docsUrl} target="_blank" rel="noopener noreferrer">
+                    <a className="lmat-engine-docs" href={docsUrl} target="_blank" rel="noopener noreferrer" aria-label={sprintf(__('%s documentation (opens in a new tab)', 'translate-words'), name)}>
                         {__('Docs', 'translate-words')}
                     </a>
                 ) : null}
@@ -199,7 +225,7 @@ const ProviderRow = ({
                         </a>
                     )}
                     {actionLabel && !actionHref && (
-                        <button type="button" className="lmat-engine-btn primary" onClick={onAction}>
+                        <button type="button" className="lmat-engine-btn primary" onClick={onAction} aria-label={sprintf(__('%1$s: %2$s', 'translate-words'), actionLabel, name)}>
                             {actionLabel}
                         </button>
                     )}
@@ -250,12 +276,12 @@ const ProviderList = ({
     externalConfigured = {},
     onExternalStatus = () => {},
 }) => {
-    const chromeStatus = useBuiltInAiStatus('chrome', browserType);
-    const edgeStatus = useBuiltInAiStatus('edge', browserType);
     const showChromeRow = 'Edge' !== browserType;
     const showEdgeRow = 'Chrome' !== browserType;
     const chromeEnabled = Boolean(providers.chrome_local_ai.enabled);
     const edgeEnabled = Boolean(providers.edge_local_ai.enabled);
+    const [chromeStatus, setChromeStatus] = useBuiltInAiStatus('chrome', browserType, chromeEnabled);
+    const [edgeStatus, setEdgeStatus] = useBuiltInAiStatus('edge', browserType, edgeEnabled);
     const showSetupCard = (showChromeRow && 'Chrome' === browserType && chromeEnabled)
         || (showEdgeRow && 'Edge' === browserType && edgeEnabled)
         || ('Other' === browserType && (chromeEnabled || edgeEnabled));
@@ -300,41 +326,27 @@ const ProviderList = ({
 
     const toggle = (key) => () => providers[key].setEnabled(!providers[key].enabled);
 
+    // The built-in AI setup card sits under the row of the browser in use. On another browser it goes
+    // under Chrome when Chrome is on, else under Edge.
+    const setupCard = showSetupCard ? (
+        <ChromeAiSetupCard
+            browserType={browserType}
+            chromeEnabled={chromeEnabled}
+            edgeEnabled={edgeEnabled}
+            onStatusChange={browserType === 'Chrome' ? setChromeStatus : browserType === 'Edge' ? setEdgeStatus : undefined}
+        />
+    ) : null;
+    const setupCardRow = 'Edge' === browserType || ('Other' === browserType && !chromeEnabled) ? 'edge' : 'chrome';
+
     return (
         <div className="lmat-engines">
             <ConnectionTests />
-            {showSetupCard && (
-                <ChromeAiSetupCard browserType={browserType} chromeEnabled={chromeEnabled} edgeEnabled={edgeEnabled} />
-            )}
-
-            {/* Setup cards of external providers (such as an account connection), shown while the provider is on.
-                A provider whose panel is inline (such as an API key) shows it inside its row instead. */}
-            {Object.entries(externalProviders).map(([key, external]) => (
-                providers[key]?.enabled && external?.settings_panel && !external?.settings_panel_inline ? (
-                    <div key={key} className="lmat-external-setup-card" data-provider={key}>
-                        <ExternalProviderPanel
-                            providerKey={key}
-                            onStatusChange={(isConfigured) => onExternalStatus(key, isConfigured)}
-                        />
-                    </div>
-                ) : null
-            ))}
-
-            <div className="lmat-engine-note">
-                <span className="lmat-engine-note-icon" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <circle cx="12" cy="12" r="10" fill="currentColor" />
-                        <path d="M12 11v6" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
-                        <circle cx="12" cy="7.8" r="1.2" fill="#fff" />
-                    </svg>
-                </span>
-                <p>{__('Select your default translation provider. It is pre-selected when the translation popup opens, and you can switch providers anytime from the popup.', 'translate-words')}</p>
-            </div>
 
             <ul className="lmat-engine-list">
                 <ProviderRow
                     icon={<GoogleIcon className="icon-size" />}
                     name={__('Google Translate', 'translate-words')}
+                    description={__('Fast neural machine translation with broad language coverage.', 'translate-words')}
                     docsUrl={`https://linguator.com/docs/automatic-translation-via-google-translate-widget/${DOCS_UTM}_google`}
                     enabled={Boolean(providers.google.enabled)}
                     onToggle={toggle('google')}
@@ -348,6 +360,7 @@ const ProviderList = ({
                     <ProviderRow
                         icon={<ChromeIcon className="icon-size" />}
                         name={__('Chrome Built-in AI', 'translate-words')}
+                        description={__('On-device browser translation with zero external API calls.', 'translate-words')}
                         docsUrl={`https://linguator.com/docs/automatic-translation-via-chrome-ai/${DOCS_UTM}_chrome`}
                         enabled={chromeEnabled}
                         onToggle={toggle('chrome_local_ai')}
@@ -359,6 +372,7 @@ const ProviderList = ({
                         defaultDisabledReason={builtInDefaultReason(chromeStatus)}
                         actionLabel={'setup' === chromeStatus && chromeEnabled ? __('Configure', 'translate-words') : ''}
                         onAction={scrollToSetupCard}
+                        extra={'chrome' === setupCardRow ? setupCard : null}
                     />
                 )}
 
@@ -366,6 +380,7 @@ const ProviderList = ({
                     <ProviderRow
                         icon={<EdgeIcon className="icon-size" />}
                         name={__('Edge Built-in AI', 'translate-words')}
+                        description={__('On-device browser translation with zero external API calls.', 'translate-words')}
                         docsUrl="https://microsoftedge.github.io/Demos/built-in-ai/playgrounds/translator-api/"
                         enabled={edgeEnabled}
                         onToggle={toggle('edge_local_ai')}
@@ -378,6 +393,7 @@ const ProviderList = ({
                         actionLabel={'setup' === edgeStatus && edgeEnabled ? __('Configure', 'translate-words') : ''}
 						onTest={'ready' === edgeStatus && edgeEnabled ? () => openConnectionTest({ key: 'edge_local_ai', name: __('Edge Built-in AI', 'translate-words') }) : null}
                         onAction={scrollToSetupCard}
+                        extra={'edge' === setupCardRow ? setupCard : null}
                     />
                 )}
 
@@ -385,6 +401,7 @@ const ProviderList = ({
                     <ProviderRow
                         icon={<GeminiIcon className="icon-size" />}
                         name={__('Google Gemini', 'translate-words')}
+                        description={__('Context-aware AI translation using Gemini models.', 'translate-words')}
                         docsUrl={`https://linguator.com/docs/automatic-translation-via-google-gemini/${DOCS_UTM}_gemini`}
                         enabled={Boolean(providers.gemini.enabled)}
                         onToggle={toggle('gemini')}
@@ -455,6 +472,15 @@ const ProviderList = ({
                             onAction={() => scrollToExternalCard(key)}
 							// A provider with a setup card (such as an account connection) checks itself there.
 							onTest={configured && state.enabled && !hasPanel ? () => openConnectionTest({ key, name: external.label }) : null}
+                            // Its setup card (such as an account connection) sits under its own row while it is on.
+                            extra={state.enabled && hasPanel ? (
+                                <div className="lmat-external-setup-card" data-provider={key}>
+                                    <ExternalProviderPanel
+                                        providerKey={key}
+                                        onStatusChange={(isConfigured) => onExternalStatus(key, isConfigured)}
+                                    />
+                                </div>
+                            ) : null}
                         />
                     )
                 })}
@@ -462,7 +488,6 @@ const ProviderList = ({
                 {/* Linguator Pro providers, locked while Pro is not active. They need the WordPress AI Client, like Gemini. */}
                 {geminiAvailable && getLockedProProviders(window?.lmat_settings, externalProviders)
                     .map((pro) => {
-                        const iconUrl = pro.iconUrl;
                         const lockedReason = sprintf(
                             /* translators: %s: translation provider name */
                             __('%s is available in Linguator Pro.', 'translate-words'),
@@ -473,8 +498,9 @@ const ProviderList = ({
                             <ProviderRow
                                 key={`pro-${pro.key}`}
                                 locked
-                                icon={iconUrl ? <img src={iconUrl} alt="" className="icon-size" /> : null}
+                                icon={pro.iconUrl ? <img src={pro.iconUrl} alt="" className="icon-size" /> : null}
                                 name={pro.label}
+                                description={pro.description}
                                 docsUrl={pro.docsUrl || ''}
                                 enabled={false}
                                 onToggle={() => {}}
@@ -485,7 +511,6 @@ const ProviderList = ({
                                 defaultDisabledReason={lockedReason}
                                 actionLabel={getProProviderActionLabel()}
                                 actionHref={getProProviderUrl(pro.key, 'settings')}
-                                extra={<p className="lmat-engine-pro-msg">{pro.description}</p>}
                             />
                         );
                     })}

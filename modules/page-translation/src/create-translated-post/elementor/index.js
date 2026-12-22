@@ -1,4 +1,5 @@
 import { select } from '@wordpress/data';
+import { applyFilters } from '@wordpress/hooks';
 import YoastSeoFields from '../../component/translate-seo-fields/yoast-seo-fields.js';
 import RankMathSeo from '../../component/translate-seo-fields/rank-math-seo.js';
 import translatedMetaFields from '../meta-fields/index.js';
@@ -266,7 +267,9 @@ const updateElementorPage = ({ postContent, modalClose, service }) => {
                     ID: widgetId,
                     key: `${pathKey}_lmat_page_translation_value_lmat_page_translation_content_lmat_page_translation_value`,
                     translatedContent: translatedData,
-                    isAtomic: true
+                    isAtomic: true,
+                    uniqueKey: uniqueKey,
+                    source: element.value.content.value
                 });
             }
         } else if(element?.$$type === 'string'){
@@ -277,7 +280,9 @@ const updateElementorPage = ({ postContent, modalClose, service }) => {
                     ID: widgetId,
                     key: `${pathKey}_lmat_page_translation_value`,
                     translatedContent: translatedData,
-                    isAtomic: true
+                    isAtomic: true,
+                    uniqueKey: uniqueKey,
+                    source: element.value
                 });
             }
         } else if(element?.$$type === 'escaped-html'){
@@ -289,7 +294,9 @@ const updateElementorPage = ({ postContent, modalClose, service }) => {
                     ID: widgetId,
                     key: `${pathKey}_lmat_page_translation_value`,
                     translatedContent: translatedData,
-                    isAtomic: true
+                    isAtomic: true,
+                    uniqueKey: uniqueKey,
+                    source: element.value
                 });
             }
         }
@@ -336,7 +343,9 @@ const updateElementorPage = ({ postContent, modalClose, service }) => {
                     translations.push({
                         ID: widgetId,
                         key: key,
-                        translatedContent: translatedData
+                        translatedContent: translatedData,
+                        uniqueKey: uniqueKey,
+                        source: settings[key]
                     })
                 } else if(settings[key] && typeof settings[key] === 'object' && Object.hasOwn(settings[key], '$$type')){
                     // Atomic Widget typed object — e.g. { $$type: 'string', value: '...' }
@@ -363,7 +372,9 @@ const updateElementorPage = ({ postContent, modalClose, service }) => {
                                     translations.push({
                                         ID: widgetId,
                                         key: fieldKey,
-                                        translatedContent: translatedData
+                                        translatedContent: translatedData,
+                                        uniqueKey: uniqueKey,
+                                        source: item[repeaterKey]
                                     })
                                 } else if(item[repeaterKey] && typeof item[repeaterKey] === 'object' && Object.hasOwn(item[repeaterKey], '$$type')){
                                     // Atomic Widget typed object inside a repeater field.
@@ -387,8 +398,23 @@ const updateElementorPage = ({ postContent, modalClose, service }) => {
 
     postContent.widgetsContent.map((widget,index) => storeSourceStrings(widget,index,[]));
 
+    /**
+     * Filter: `lmat.pageTranslation.elementorTranslations`
+     *
+     * Translations about to be written into the widgets of the open Elementor editor. Each item names the widget
+     * (ID), the setting (key), the translation (translatedContent), the source text (source) and its string key
+     * (uniqueKey). Remove an item to leave that setting as it is, for example a text that did not change.
+     *
+     * @param {Array}  translations Items to write.
+     * @param {Object} context      { service, retranslate }.
+     */
+    const translationsToApply = applyFilters('lmat.pageTranslation.elementorTranslations', translations, {
+        service,
+        retranslate: lmatPageTranslationGlobal.retranslate || null,
+    });
+
     // Update widget content with translations
-    lmatUpdateWidgetContent(translations);
+    lmatUpdateWidgetContent(Array.isArray(translationsToApply) ? translationsToApply : translations);
     
     // Update Meta Fields (SEO plugins in Elementor panel)
     lmatUpdateMetaFields(postContent.metaFields, service);
@@ -438,6 +464,27 @@ const updateElementorPage = ({ postContent, modalClose, service }) => {
     }
 
     
+    /**
+     * Saves meta fields, terms and media once the widgets are updated.
+     */
+    const saveExtraData = async () => {
+        if (lmatPageTranslationGlobal.postMetaSync === 'false') {
+            await updatePostMetaFields(postContent, service);
+        }
+
+        // Save translated attachment metadata.
+        await saveTermTranslations( service );
+        await saveMediaTranslations( service, postContent );
+    };
+
+    // An existing translation keeps its own layout: the open editor is updated, and the user saves the page.
+    if (lmatPageTranslationGlobal.retranslate) {
+        saveExtraData()
+            .catch(error => console.error('Error saving translated data:', error))
+            .finally(() => modalClose());
+        return;
+    }
+
     const elementorData = replaceSourceString();
 
     const requestBody={
@@ -476,13 +523,7 @@ const updateElementorPage = ({ postContent, modalClose, service }) => {
                 console.error('Failed to update Elementor data:', data.data);
             }
 
-            if (lmatPageTranslationGlobal.postMetaSync === 'false') {
-                await updatePostMetaFields(postContent, service);
-            }
-
-            // Save translated attachment metadata.
-            await saveTermTranslations( service );
-            await saveMediaTranslations( service, postContent );
+            await saveExtraData();
 
             modalClose();
         })

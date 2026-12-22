@@ -511,6 +511,7 @@ if ( ! class_exists( 'Linguator_Page_Translation_Helper' ) ) {
 
 		// Optional hardening: enforce valid JSON if not using Elementor Document API
 		if ( isset( $_POST['elementor_data'] ) && is_string( $_POST['elementor_data'] ) ) {
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Elementor JSON; sanitizing would break it. Rejected below if it is not valid JSON.
 			$decoded = json_decode( wp_unslash( $_POST['elementor_data'] ), true );
 				if ( json_last_error() !== JSON_ERROR_NONE ) {
 					wp_send_json_error( __( 'Invalid data.', 'translate-words' ), 400 );
@@ -527,6 +528,7 @@ if ( ! class_exists( 'Linguator_Page_Translation_Helper' ) ) {
 				$slug_translation_option = LMAT()->options['ai_translation_configuration']['slug_translation_option'];
 			}
 
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Elementor JSON, validated above; only checked for emptiness here.
 			$elementor_data = ! empty( $_POST['elementor_data'] ) ? wp_unslash( $_POST['elementor_data'] ) : '';
 
 			if ( '' === $current_slug ) {
@@ -543,6 +545,7 @@ if ( ! class_exists( 'Linguator_Page_Translation_Helper' ) ) {
 					$plugin   = \Elementor\Plugin::$instance;
 					$document = $plugin->documents->get( $post_id );
 
+					// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Elementor JSON, saved through the Elementor document API.
 					$elementor_data = json_decode( wp_unslash( $_POST['elementor_data'] ), true );
 
 					if ( json_last_error() !== JSON_ERROR_NONE ) {

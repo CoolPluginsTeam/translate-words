@@ -5,6 +5,8 @@
 
 namespace Linguator\Includes\Models\Translated;
 
+use Linguator\Includes\Core\WooCommerce_Translation;
+
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -367,6 +369,9 @@ class Linguator_Translated_Term extends Linguator_Translated_Object implements L
 	 * }
 	 */
 	public function insert( string $term, string $taxonomy, Linguator_Language $language, $args = array() ) {
+		if ( WooCommerce_Translation::locked( $taxonomy, true ) ) {
+			return WooCommerce_Translation::error();
+		}
 		$parent = $args['parent'] ?? 0;
 		$this->toggle_inserted_term_filters( $language, $parent );
 		$term = wp_insert_term( $term, $taxonomy, $args );
@@ -408,6 +413,9 @@ class Linguator_Translated_Term extends Linguator_Translated_Object implements L
 	 */
 	public function update( int $term_id, array $args = array() ) {
 		$term = get_term( $term_id );
+		if ( $term instanceof WP_Term && WooCommerce_Translation::locked( $term->taxonomy, true ) ) {
+			return WooCommerce_Translation::error();
+		}
 		if ( ! $term instanceof WP_Term ) {
 			return new WP_Error( 'invalid_term', __( 'Empty Term.', 'translate-words' ) );
 		}

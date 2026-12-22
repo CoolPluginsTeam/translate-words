@@ -1,8 +1,23 @@
 import SettingModalLanguages from "./languages.js";
 import SettingModalEngines from "./engines.js";
+import { applyFilters } from "@wordpress/hooks";
 
 const SettingModalBody = (props) => {
     const { prefix } = props;
+
+    /**
+     * Filter: `lmat.bulkTranslation.settingsSections`
+     *
+     * Extra sections shown across the bulk translation popup, under the languages and providers, for example
+     * options for posts that already have a translation. Each item is a React element with a key.
+     *
+     * @param {Array}  sections Elements.
+     * @param {Object} context  { prefix, taxonomy } (taxonomy is '' on posts lists).
+     */
+    const extraSections = applyFilters('lmat.bulkTranslation.settingsSections', [], {
+        prefix,
+        taxonomy: window.lmatBulkTranslationGlobal?.taxonomy_page || '',
+    });
 
     return (
         <div className={`${prefix}-setting-modal-body`}>
@@ -31,6 +46,9 @@ const SettingModalBody = (props) => {
                     edgeLocalAiModalError={props.edgeLocalAiModalError}
                 />
             </div>
+            {Array.isArray(extraSections) && extraSections.length > 0 && (
+                <div className={`${prefix}-setting-modal-extra`}>{extraSections}</div>
+            )}
         </div>
     );
 }

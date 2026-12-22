@@ -157,11 +157,10 @@ class Linguator_Links_Directory extends Linguator_Links_Permalinks {
 	 */
 	public function prepare_rewrite_rules() {
 		/*
-		 * Don't modify the rules if there is no languages created yet and make sure
-		 * to add the filters only once and if all custom post types and taxonomies
-		 * have been registered.
+		 * Attaches filters once custom post types and taxonomies are registered.
+		 * Does not depend on languages existing yet; `rewrite_rules()` is a no-op until they do.
 		 */
-		if ( ! $this->model->has_languages() || ! did_action( 'wp_loaded' ) || ! self::$can_filter_rewrite_rules ) {
+		if ( ! did_action( 'wp_loaded' ) || ! self::$can_filter_rewrite_rules ) {
 			return;
 		}
 
@@ -224,7 +223,11 @@ class Linguator_Links_Directory extends Linguator_Links_Permalinks {
 	 * @return string[] Modified rewrite rules.
 	 */
 	public function rewrite_rules( $rules ) {
-		$filter = str_replace( '_rewrite_rules', '', current_filter() );
+		if ( ! $this->model->has_languages() ) {
+			return $rules;
+		}
+
+		$filter = str_replace( '_rewrite_rules', '', (string) current_filter() );
 
 		global $wp_rewrite;
 		$newrules = array();

@@ -444,7 +444,7 @@ class ChromeAISetupFramework {
                     <div class="cais-status-row">
                         <div class="cais-status-copy">
                             <div class="cais-title-row">
-                                <span class="cais-status-dot checking" id="cais-dot"></span>
+                                <span class="cais-status-dot cais-status-checking" id="cais-dot"></span>
                                 <strong id="cais-title">${this.texts.statusChecking}</strong>
                             </div>
                             <span id="cais-desc" class="cais-muted">${this.texts.statusCheckingDesc}</span>
@@ -1259,19 +1259,19 @@ class ChromeAISetupFramework {
         this.currentState = state;
 
         // Reset layout elements
-        this.elDot.className = `cais-status-dot ${state}`;
+        this.elDot.className = `cais-status-dot cais-status-${state}`;
         this.elActionBtn.style.display = 'none';
         this.elDlWrap.style.display = 'none';
         this.elTestUi.style.display = 'none';
 
         // Apply visual state transitions
         if (state === 'checking') {
-            this.elDot.className = 'cais-status-dot checking';
+            this.elDot.className = 'cais-status-dot cais-status-checking';
             this.elTitle.textContent = customTitle || this.texts.statusChecking;
             this.elDesc.textContent = customDesc || this.texts.statusCheckingDesc;
         }
         else if (state === 'unavailable') {
-            this.elDot.className = 'cais-status-dot error';
+            this.elDot.className = 'cais-status-dot cais-status-error';
             this.elTitle.textContent = customTitle || this.texts.unsupportedBrowser;
             this.elDesc.textContent = customDesc || `Please use Google Chrome or Microsoft Edge on desktop (v138+).`;
 
@@ -1286,7 +1286,7 @@ class ChromeAISetupFramework {
             this.elAccordion.open = true;
         }
         else if (state === 'secure-error') {
-            this.elDot.className = 'cais-status-dot error';
+            this.elDot.className = 'cais-status-dot cais-status-error';
             this.elTitle.textContent = this.texts.statusHttpError;
             this.elDesc.textContent = this.texts.statusHttpErrorDesc;
 
@@ -1304,7 +1304,7 @@ class ChromeAISetupFramework {
                 return (lang.code || '').toLowerCase() !== this.options.sourceLanguage.toLowerCase();
             });
 
-            this.elDot.className = 'cais-status-dot action';
+            this.elDot.className = 'cais-status-dot cais-status-action';
             this.elTitle.textContent = customTitle || this.texts.statusDownloadable || 'Language pack required';
 
             if (customDesc) {
@@ -1327,13 +1327,13 @@ class ChromeAISetupFramework {
             this.checkPairSupport();
         }
         else if (state === 'downloading') {
-            this.elDot.className = 'cais-status-dot checking';
+            this.elDot.className = 'cais-status-dot cais-status-checking';
             this.elTitle.textContent = customTitle || this.texts.statusDownloading;
             this.elDesc.textContent = customDesc || this.texts.statusDownloadingDesc;
             this.elDlWrap.style.display = 'block';
         }
         else if (state === 'available') {
-            this.elDot.className = 'cais-status-dot ready';
+            this.elDot.className = 'cais-status-dot cais-status-ready';
             this.elTitle.textContent = customTitle || this.texts.statusReady;
             this.elDesc.textContent = customDesc || this.texts.statusReadyDesc;
 
@@ -1343,7 +1343,7 @@ class ChromeAISetupFramework {
             this.checkPairSupport();
         }
         else if (state === 'error') {
-            this.elDot.className = 'cais-status-dot error';
+            this.elDot.className = 'cais-status-dot cais-status-error';
             this.elTitle.textContent = customTitle || this.texts.statusError;
             this.elDesc.textContent = customDesc || this.texts.statusErrorDesc;
             this.elAccordion.open = true;

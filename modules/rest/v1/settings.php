@@ -5,6 +5,8 @@
 
 namespace Linguator\Modules\REST\V1;
 
+use Linguator\Includes\Core\WooCommerce_Translation;
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
@@ -718,6 +720,16 @@ class Settings extends Abstract_Controller {
 				array_push($disabled_post_types,["post_type_name"=>$pt->labels->name,"post_type_key"=>$pt->name]);
 			}
 		}
+		// Keep Pro previews separate so Select All and other settings consumers cannot enable them.
+		if ( WooCommerce_Translation::locked( 'product' ) && isset( $public_post_types['product'] ) ) {
+			$response['locked_post_types'] = array( 'product' => get_post_type_object( 'product' )->labels->name );
+			foreach ( get_object_taxonomies( 'product', 'objects' ) as $taxonomy ) {
+				if ( $taxonomy->show_ui && WooCommerce_Translation::locked( $taxonomy->name, true ) ) {
+					$response['locked_taxonomies'][ $taxonomy->name ] = $taxonomy->labels->name;
+				}
+			}
+		}
+
 		$response['available_post_types'] = $available_post_types;
 		$response['available_taxonomies'] = $available_taxonomies;
 		$response['disabled_post_types'] = $disabled_post_types;
@@ -863,7 +875,7 @@ class Settings extends Abstract_Controller {
 		if ( get_transient( $rate_limit_key ) ) {
 			return new WP_Error(
 				'lmat_ai_provider_rate_limited',
-				__( 'Gemini free tier rate limit exceeded. Please wait and try again.', 'translate-words' ),
+				__( 'Gemini API limit reached. Check the quota for your project and retry after the limit resets.', 'translate-words' ),
 				array( 'status' => 429 )
 			);
 		}
@@ -924,17 +936,20 @@ class Settings extends Abstract_Controller {
 		} catch ( \Exception $e ) {
 			$msg = strtolower( (string) $e->getMessage() );
 			$is_rate_limited =
+				429 === (int) $e->getCode() ||
 				( false !== strpos( $msg, '429' ) ) ||
 				( false !== strpos( $msg, 'too many requests' ) ) ||
 				( false !== strpos( $msg, 'rate limit' ) ) ||
-				( false !== strpos( $msg, 'ratelimit' ) );
+				( false !== strpos( $msg, 'ratelimit' ) ) ||
+				( false !== strpos( $msg, 'quota' ) ) ||
+				( false !== strpos( $msg, 'resource_exhausted' ) );
 
 			if ( $is_rate_limited ) {
 				delete_transient( $debounce_key );
 				set_transient( $rate_limit_key, 1, 60 );
 				return new WP_Error(
 					'lmat_ai_provider_rate_limited',
-					__( 'Gemini free tier rate limit exceeded. Please wait and try again.', 'translate-words' ),
+					__( 'Gemini API limit reached. Check the quota for your project and retry after the limit resets.', 'translate-words' ),
 					array( 'status' => 429 )
 				);
 			}
@@ -1068,6 +1083,14 @@ class Settings extends Abstract_Controller {
 
 		foreach ( $options as $option_name => $new_value ) {
 			$previous_value = $this->options->get( $option_name );
+
+			// Keep previously enabled product types dormant while Pro is unavailable.
+			if ( in_array( $option_name, array( 'post_types', 'taxonomies' ), true ) && is_array( $new_value ) && ! linguator_pro_features_active() ) {
+				$filter = 'post_types' === $option_name ? 'filter_posts' : 'filter_taxonomies';
+				$stored = (array) $previous_value;
+				$hidden = array_diff( $stored, WooCommerce_Translation::$filter( $stored ) );
+				$new_value = array_values( array_merge( WooCommerce_Translation::$filter( $new_value ), $hidden ) );
+			}
 
 			if ( 'default_lang' === $option_name ) {
 				$result = $this->languages->update_default( $new_value );

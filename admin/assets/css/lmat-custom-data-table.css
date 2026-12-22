@@ -103,7 +103,7 @@
   font-size: 1.1rem;
 }
 .lmat-custom-data-table-wrapper .lmat-custom-table-lists .lmat-custom-data-table-table tbody tr td a {
-  color: #0073aa;
+  color: #30b230;
   text-decoration: none;
 }
 .lmat-custom-data-table-wrapper .lmat-custom-table-lists .lmat-custom-data-table-table tbody tr td a:hover {
@@ -168,16 +168,16 @@
   margin: 0 0.2em;
   border: 1px solid #ddd;
   border-radius: 3px;
-  color: #0073aa;
+  color: #30b230;
   text-decoration: none;
   background-color: #fff;
   transition: background-color 0.3s;
   cursor: pointer;
 }
 #lmat-custom-datatable_wrapper .dt-paging .dt-paging-button.current {
-  background-color: #0073aa;
+  background-color: #30b230;
   color: #fff;
-  border: 1px solid #0073aa;
+  border: 1px solid #30b230;
 }
 #lmat-custom-datatable_wrapper .dt-paging .dt-paging-button:hover:not(.current) {
   background-color: #f0f0f0;

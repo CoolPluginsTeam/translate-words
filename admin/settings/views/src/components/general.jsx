@@ -1,3 +1,4 @@
+import SettingsHeading from './settings-heading';
 //Genral Tab Body
 
 import { Badge, Accordion, Button, Checkbox, Container, Input, Label, RadioButton, Switch } from '@bsf/force-ui'
@@ -6,9 +7,10 @@ import React, { useEffect, useState } from 'react'
 import { toast } from 'sonner'; // importing toaster and toast for notification purpose
 import { synchronizations } from '../utils'
 import { getNonce } from '../utils'
-import { Link, Globe, Focus, Milestone, RefreshCcw, Share2, Settings2, Menu } from 'lucide-react';
+import { Link, Globe, Focus, ListTodo, Shapes, RefreshCcw, Share2, Settings2, Menu } from 'lucide-react';
 import { __, sprintf } from '@wordpress/i18n';
 import { applyFilters } from '@wordpress/hooks';
+import { ProUpgradeLink } from './pro-providers.js';
 
 // Boolean settings added by Linguator Pro. Each one is shown only when its key is in the settings response.
 // `requiresUrlLanguage`: the setting cannot work when the language is set from the content (force_lang 0).
@@ -16,13 +18,13 @@ const PRO_TOGGLES = [
     {
         key: 'share_slugs',
         title: __('Same Slug in Every Language', 'translate-words'),
-        description: __('Let translations use the same URL slug in every language, for example /about/ and /fr/about/, instead of adding -2 or a language code. Each URL opens the version in its own language.', 'translate-words'),
+        description: __('Use the same slug across languages (e.g., /about/ and /fr/about/) without extra suffixes or language codes.', 'translate-words'),
         requiresUrlLanguage: true,
     },
     {
         key: 'translate_url_bases',
         title: __('Translate URL Bases', 'translate-words'),
-        description: __('Translate the base of post type, category and tag URLs in each language, for example /fr/categorie/news/ instead of /fr/category/news/. Leave a field empty to keep the original base.', 'translate-words'),
+        description: __('Translate post type, category, and tag URL bases, e.g., /category/ to /categorie/', 'translate-words'),
     },
 ];
 
@@ -53,7 +55,7 @@ const sameExtraValue = (field, a, b) => JSON.stringify(normalizeExtraValue(field
 
 // Linguator Pro pricing page, shown on the locked Pro settings when Pro is not active.
 const PRO_PRODUCT_URL = 'https://linguator.com/pricing/';
-const getProUrl = (settingKey) => `${PRO_PRODUCT_URL}?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=get_pro&utm_content=settings_${settingKey}`;
+const getProUrl = (content) => `${PRO_PRODUCT_URL}?utm_source=twlmat_plugin&utm_medium=inside&utm_campaign=get_pro&utm_content=${content}`;
 
 // Reads the current boolean value of each available Pro switch.
 const getProToggleValues = (toggles, data) => toggles.reduce((values, toggle) => {
@@ -67,7 +69,39 @@ const getProTogglesToSave = (toggles, values, forceLang) => toggles.reduce((body
     return body;
 }, {});
 
-const General = ({ data, setData }) => {
+const LockedTypes = ({ items }) => Object.entries(items).map(([slug, name]) => (
+    <Checkbox
+        key={slug}
+        value={slug}
+        size="sm"
+        checked={false}
+        disabled
+        className="cursor-not-allowed"
+        label={{
+            description: '',
+            heading: (
+                <span className="lmat-content-type-label">
+                    <span>{name}</span>
+                    <a className="lmat-type-pro" href={getProUrl('setting_woocommerce_translate')}
+                        target="_blank" rel="noopener noreferrer"
+                        aria-label={sprintf(__('Get Linguator Pro to translate %s', 'translate-words'), name)}>
+                        <Badge label={__('Pro', 'translate-words')} size="xs" variant="green" />
+                    </a>
+                    <code>{slug}</code>
+                </span>
+            ),
+        }}
+    />
+));
+
+const syncGroups = [
+    { title: __('Content & media', 'translate-words'), keys: ['taxonomies', 'post_meta', 'post_format', '_thumbnail_id'] },
+    { title: __('Page structure', 'translate-words'), keys: ['post_parent', 'menu_order', '_wp_page_template'] },
+    { title: __('Publishing', 'translate-words'), keys: ['comment_status', 'ping_status', 'sticky_posts', 'post_date'] },
+];
+const syncOptions = new Map(synchronizations.map(option => [option.value, option]));
+
+const General =  ({ data, setData }) => {
 
     const [browser, setBrowser] = useState(data.browser); //For Detect Browser Language
     const [mediaSupport, setMediaSupport] = useState(data.media_support); // For Media
@@ -77,7 +111,9 @@ const General = ({ data, setData }) => {
     const [redirectLang, setRedirectLang] = useState(data.redirect_lang); // Front page URL contains the language code
     const redirectLangExample = window.lmat_settings.redirect_lang_example || {}; // Example URLs for the front page option
     const [domains, setDomains] = useState([]) // if 3rd option is selected then for that url inputs
-    const currentDomain = window.lmat_settings.home_url; // Fetch the current domain of website
+    const currentDomain = 'https://example.com'; // Fixed example domain for the URL option previews
+    const lockedPosts = data.locked_post_types || {};
+    const lockedTerms = data.locked_taxonomies || {};
     const [AvailablePostTypes, setAvailablePostTypes] = useState([]); // Available Custom Post Types
     const [AvailableTaxonomies, setAvailableTaxonomies] = useState([]); // Available Custom Taxonomies
     const [selectedSynchronization, setSelectedSyncronization] = useState(data.sync); // Selected Synchronization options
@@ -86,7 +122,8 @@ const General = ({ data, setData }) => {
     const disabledPostTypes= data.disabled_post_types || []; //Disabled Post Types (programmatically active)
     const [handleButtonDisabled, setHandleButtonDisabled] = useState(true)
     const [isSaving, setIsSaving] = useState(false)
-    const [selectAllSync,setSelectAllSync] = useState(false);
+    const selectedCount = synchronizations.filter(({ value }) => selectedSynchronization.includes(value)).length;
+    const selectAllSync = selectedCount > 0 && selectedCount === synchronizations.length;
     const [selectAllPostTypes, setSelectAllPostTypes] = useState(false);
     const [selectAllTaxonomies, setSelectAllTaxonomies] = useState(false);
     const previousDomains = React.useRef([])
@@ -116,7 +153,8 @@ const General = ({ data, setData }) => {
             const code = item.slug;
             return {
                 value: data.domains[code] || "",
-                name: `${item.name}-${item.locale}`,
+                name: item.name,
+                locale: item.locale,
                 code: code
             };
         });
@@ -124,7 +162,7 @@ const General = ({ data, setData }) => {
         previousDomains.current = newDomains;
     }, []);
 
-   
+
 
     //Check if any changes happen to enable or disable the save button
     useEffect(() => {
@@ -315,30 +353,13 @@ const General = ({ data, setData }) => {
 
 
 
-    //Handle Select All Sync
     const handleSelectAllSync = () => {
         setHandleButtonDisabled(false);
-        if (selectAllSync) {
-            // Deselect all
-            setSelectedSyncronization([]);
-            setSelectAllSync(false);
-        } else {
-            // Select all
-            const allSyncValues = synchronizations.map(sync => sync.value);
-            setSelectedSyncronization(allSyncValues);
-            setSelectAllSync(true);
-        }
+        setSelectedSyncronization(selectAllSync ? [] : synchronizations.map(({ value }) => value));
     };
 
-    // Update selectAllSync state when individual sync items change
-    React.useEffect(() => {
-        const allSyncValues = synchronizations.map(sync => sync.value);
-        const allSelected = allSyncValues.every(value => selectedSynchronization.includes(value));
-        setSelectAllSync(allSelected && selectedSynchronization.length > 0);
-    }, [selectedSynchronization]);
-
     //Handle Select All Post Types
-    
+
     const handleSelectAllPostTypes = () => {
         setHandleButtonDisabled(false);
         if (selectAllPostTypes) {
@@ -425,20 +446,20 @@ const General = ({ data, setData }) => {
             if (forceLang === 3) {
                 let final_domain = {};
                 let used_hosts = [];
-                
+
                 // Validate domains before processing
                 for (const domain of domains) {
                     // Check if domain is empty
                     if (!domain.value || domain.value.trim() === '') {
                         throw new Error(__("Domain URL is required for all languages", "translate-words"));
                     }
-                    
+
                     // Check if domain has proper protocol
                     if (!domain.value.includes("http://") && !domain.value.includes("https://")) {
                         throw new Error(__("Please enter valid URLs with http:// or https://", "translate-words"));
                     }
                     final_domain[domain.code] = domain.value;
-                    
+
                 }
                 //API Body
                 apiBody = {
@@ -454,9 +475,9 @@ const General = ({ data, setData }) => {
                     taxonomies: selectedTaxonomies,
                     menu_sync_visibility: menuSyncVisibility,
                 }
-                
-                
-                
+
+
+
                 // Only include lmat_feedback_data if the setting is available
                 if (data.lmat_feedback_data !== undefined) {
                     apiBody.lmat_feedback_data = lmatFeedbackData;
@@ -474,7 +495,7 @@ const General = ({ data, setData }) => {
                     taxonomies: selectedTaxonomies,
                     menu_sync_visibility: menuSyncVisibility,
                 }
-                
+
                 // Only include lmat_feedback_data if the setting is available
                 if (data.lmat_feedback_data !== undefined) {
                     apiBody.lmat_feedback_data = lmatFeedbackData;
@@ -542,7 +563,7 @@ const General = ({ data, setData }) => {
                 .finally(() => {
                     setIsSaving(false)
                 })
-            
+
         } catch (error) {
             setIsSaving(false)
             // Handle domain validation errors
@@ -564,38 +585,38 @@ const General = ({ data, setData }) => {
 
     //label and descriptions of URL modifications
     const urlCheckboxes = [{
-        description: sprintf(__('Example1: %s/en/my-post', 'translate-words'), currentDomain),
-        description2: sprintf(__('Example2: %s/hi/my-post', 'translate-words'), currentDomain),
+        description: sprintf(__('%s/en/my-post', 'translate-words'), currentDomain),
+        description2: sprintf(__('%s/hi/my-post', 'translate-words'), currentDomain),
         heading: __("Different languages in directories", 'translate-words'),
         value: 1
     }, {
-        
-        description: sprintf(__('Example1: %sen.%s/my-post', 'translate-words'), currentDomain.match(/^https?:\/\//)[0], currentDomain.replace(/^https?:\/\//, '')),
-        description2: sprintf(__('Example2: %shi.%s/my-post', 'translate-words'), currentDomain.match(/^https?:\/\//)[0], currentDomain.replace(/^https?:\/\//, '')),
-        heading: __("The language is set from the subdomain name ", 'translate-words'),
+
+        description: sprintf(__('%sen.%s/my-post', 'translate-words'), currentDomain.match(/^https?:\/\//)[0], currentDomain.replace(/^https?:\/\//, '')),
+        description2: sprintf(__('%shi.%s/my-post', 'translate-words'), currentDomain.match(/^https?:\/\//)[0], currentDomain.replace(/^https?:\/\//, '')),
+        heading: __("Subdomain per language", 'translate-words'),
         value: 2
     }, {
-        description: '',
+        description: __('Map separate top-level domains to each language.', 'translate-words'),
         description2: '',
         heading: __("A different domain per language", 'translate-words'),
         value: 3
     }]
 
     const directoryNamesLinks = [{
-        description: sprintf(__('Example: %s/en/', 'translate-words'), currentDomain),
+        description: sprintf(__('%s/en/', 'translate-words'), currentDomain),
         heading: __("Remove /language/ in pretty permalinks", 'translate-words'),
         value: true
     }, {
-        description: sprintf(__('Example: %s/language/en', 'translate-words'), currentDomain),
+        description: sprintf(__('%s/language/en', 'translate-words'), currentDomain),
         heading: __("Keep /language/ in pretty permalinks", 'translate-words'),
         value: false
     },]
     return (
         <>
-            <Container className='bg-white p-10 rounded-lg shadow-sm' cols="1" containerType='grid'>
-                <Container className='flex items-center'>
-                    <Container.Item className='flex flex-wrap items-center w-full justify-between px-4 gap-6'>
-                        <h1 className='font-bold'>General Settings</h1>
+            <Container className='lmat-page-panel lmat-general' cols="1" containerType='grid'>
+                <SettingsHeading description={__('Configure URL routing, translatable content types, and automatic synchronization across languages.', 'translate-words')}>
+
+                        <h1 className='font-bold'>{__('General Settings', 'translate-words')}</h1>
                         <Button
                             disabled={handleButtonDisabled || isSaving}
                             className=""
@@ -608,20 +629,20 @@ const General = ({ data, setData }) => {
                         >
                             {__('Save Settings', 'translate-words')}
                         </Button>
-                    </Container.Item>
-                </Container>
+
+                </SettingsHeading>
                 <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
                 {/* URL modifications section */}
-                <Container cols="1" containerType='grid' className='border border-b-2' >
+                <Container cols="1" containerType='grid' className='lmat-card lmat-url-card' >
                     <Container.Item>
-                        <Label size='md' className='font-bold flex items-center gap-2'>
+                        <div className="lmat-icon-copy"><Label size='md' className='font-bold flex items-center gap-2'>
                             <Link className="flex-shrink-0 size-5 text-icon-secondary" />
-                            {__('Language URL format', 'translate-words')}
-                        </Label>
-                        <Label variant='help'>{__('Decide how your website’s URLs will display different languages for visitors.', 'translate-words')}</Label>
+                            {__('Language URL Format', 'translate-words')}
+                        </Label></div>
                     </Container.Item>
-                    <Container containerType='grid' className='grid-cols-1 xl:grid-cols-2 gap-4'>
+                    <Container containerType='grid' className='lmat-url-columns'>
                         <Container.Item >
+                            <p className='lmat-field-caption'>{__('Routing Structure', 'translate-words')}</p>
                             <RadioButton.Group
                                 columns={1}
                                 size="sm">
@@ -654,17 +675,26 @@ const General = ({ data, setData }) => {
                                     ))
                                 }
                             </RadioButton.Group>
+                        </Container.Item>
+                        {/* Each setting in this column gets its own caption, so the checkboxes do not read as options of the radio group. */}
+                        <Container.Item>
                             {
                                 forceLang === 3 &&
-                                <div className='flex flex-col gap-4'>
+                                <p className='lmat-field-caption'>{__('Language Domains', 'translate-words')}</p>
+                            }
+                            {
+                                forceLang === 3 &&
+                                <div className='lmat-domain-fields'>
                                     {
                                         domains.map((domain, index) => (
-                                            <Container.Item key={index}>
-                                                <Label size='sm' className='font-semibold'>
-                                                    {domain.name}<span style={{ color: "red" }}>*</span>
-                                                </Label>
+                                            <div className="lmat-domain-field" key={domain.code}>
+                                                <label htmlFor={`input-element-${index}`}>
+                                                    <span>{domain.name} <span className="lmat-domain-required" aria-hidden="true">*</span></span>
+                                                    <span className="lmat-domain-locale">{domain.locale}</span>
+                                                </label>
                                                 <Input
-                                                    aria-label="Text Input"
+                                                    aria-required="true"
+                                                    placeholder="https://example.com"
                                                     id={`input-element-${index}`}
                                                     size="sm"
                                                     type="text"
@@ -679,19 +709,22 @@ const General = ({ data, setData }) => {
                                                         setDomains(updatedDomains);
                                                     }}
                                                 />
-                                            </Container.Item>
+                                            </div>
                                         ))
                                     }
                                 </div>
                             }
-                        </Container.Item>
-                        {/* Hide URL language information for default language */}
-                        <Container.Item>
+                            {/* Hide URL language info for default language */}
+                            {
+                                forceLang !== 3 &&
+                                <p className='lmat-field-caption'>{__('Default Language URL', 'translate-words')}</p>
+                            }
                             {
                                 forceLang !== 3 &&
                                 <Checkbox
                                     label={{
-                                        heading: __('Hide URL language information for default language', 'translate-words')
+                                        heading: __('Hide URL language info for default language', 'translate-words'),
+                                        description: __('Keep default language URLs clean without a prefix.', 'translate-words')
                                     }}
                                     size="sm"
                                     className='cursor-pointer'
@@ -702,7 +735,11 @@ const General = ({ data, setData }) => {
                                 />
                             }
                             {/* Remove or Keep /language/ in pretty permalinks */}
-                            {  
+                            {
+                                forceLang === 1 &&
+                                <p className='lmat-field-caption'>{__('Permalink Prefix', 'translate-words')}</p>
+                            }
+                            {
                                 forceLang === 1 &&
                                 <RadioButton.Group
                                     columns={1}
@@ -731,6 +768,10 @@ const General = ({ data, setData }) => {
                             {/* Front page URL contains the language code */}
                             {
                                 forceLang < 2 && redirectLangExample.home &&
+                                <p className='lmat-field-caption'>{__('Front Page URL', 'translate-words')}</p>
+                            }
+                            {
+                                forceLang < 2 && redirectLangExample.home &&
                                 <Checkbox
                                     label={{
                                         heading: __('The front page URL contains the language code instead of the page name or page id', 'translate-words'),
@@ -747,18 +788,19 @@ const General = ({ data, setData }) => {
 
                         </Container.Item>
                     </Container>
-
+                    <p className='lmat-section-note'>{__('Decide how your website’s URLs will display different languages for visitors.', 'translate-words')}</p>
                 </Container>
                 <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
+                <div className='lmat-card lmat-content-card'>
                 {/* Custom Post Types section */}
                 <Container cols="1" containerType='grid' >
                     <Container.Item className='switcher'>
                        <div>
-                         <Label size='md' className='font-bold flex items-center gap-2'>
-                            <Milestone className="flex-shrink-0 size-5 text-icon-secondary" />
+                         <div className="lmat-icon-copy"><Label size='md' className='font-bold flex items-center gap-2'>
+                            <ListTodo className="flex-shrink-0 size-5 text-icon-secondary" />
                             {__('Custom Post Types', 'translate-words')}
                         </Label>
-                        <p>{__("Choose the custom post types you want to enable for translation. For example, if you have a 'Portfolio' post type, check the box to enable it for translation.", 'translate-words')}</p>
+                        </div>
                        </div>
                         {AvailablePostTypes.length > 0 && (
                             <div className='flex justify-end gap-2 pr-0 lg:pr-[30%]'>
@@ -775,13 +817,13 @@ const General = ({ data, setData }) => {
                             </div>
                         )}
                     </Container.Item>
-                    <Container.Item className='flex gap-4 flex-wrap'>
+                    <Container.Item className='lmat-check-grid'>
                         {
-                            AvailablePostTypes.length == 0 ?
+                            AvailablePostTypes.length === 0 && !Object.keys(lockedPosts).length ?
                                 <div style={{ color: "red" }}>
                                     {__('No Custom Post Types Available', 'translate-words')}
                                 </div> :
-                                <div className='flex gap-4 flex-wrap'>
+                                <div className='lmat-check-grid'>
                                     {
                                         AvailablePostTypes.map((postType, index) => {
                                             const isDisabled = Array.isArray(disabledPostTypes) && disabledPostTypes.some(disabledType => {
@@ -793,7 +835,7 @@ const General = ({ data, setData }) => {
                                                 <Checkbox
                                                     label={{
                                                         description: '',
-                                                        heading: postType.label + (isDisabled ? ' (Programmatically Active)' : '')
+                                                        heading: <span className="lmat-content-type-label"><span>{postType.label.replace(/\s*\([^)]*\)\s*$/, '')}{isDisabled && <small title={__('This post type is enabled automatically by Linguator or another plugin/theme, so it cannot be turned off here.', 'translate-words')}>{__('Always enabled ', 'translate-words')}</small>}</span><code>{postType.value}</code></span>
                                                     }}
                                                     className={isDisabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}
                                                     value={postType.value}
@@ -806,23 +848,27 @@ const General = ({ data, setData }) => {
                                             );
                                         })
                                     }
+                                    <LockedTypes items={lockedPosts} />
                                 </div>
                         }
                     </Container.Item>
+                    {AvailablePostTypes.length > 0 && (
+                        <p className='lmat-section-note'>{__("Enable translation for custom post types such as products or events.", 'translate-words')}</p>
+                    )}
                 </Container>
                 <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
                 {/* Custom Taxonomies section */}
                 <Container cols="1" containerType='grid' >
                     <Container.Item className='switcher'>
                         <div>
-                            <Label size='md' className='font-bold flex items-center gap-2'>
-                            <Milestone className="flex-shrink-0 size-5 text-icon-secondary" />
+                            <div className="lmat-icon-copy"><Label size='md' className='font-bold flex items-center gap-2'>
+                            <Shapes className="flex-shrink-0 size-5 text-icon-secondary" />
                             {__('Custom Taxonomies', 'translate-words')}
                         </Label>
-                        <p>{__('Choose the Custom Taxonomies you want to enable for translation', 'translate-words')}</p>
+                        </div>
                         </div>
                         {AvailableTaxonomies.length > 0 && (
-                            <div className='flex justify-end gap-2' style={{paddingRight: '30%'}}>
+                            <div className='flex justify-end gap-2' >
                                 <Label size='sm' className='cursor-pointer items-start' htmlFor="select-all-taxonomies">
                                     {__('Select All', 'translate-words')}
                                 </Label>
@@ -836,19 +882,19 @@ const General = ({ data, setData }) => {
                             </div>
                         )}
                     </Container.Item>
-                    <Container.Item className='flex gap-4 flex-wrap'>
+                    <Container.Item className='lmat-check-grid'>
                         {
-                            AvailableTaxonomies.length == 0 ?
+                            AvailableTaxonomies.length === 0 && !Object.keys(lockedTerms).length ?
                                 <div style={{ color: "red" }}>
                                     {__('No Custom Taxonomies Available', 'translate-words')}
                                 </div> :
-                                <div className='flex gap-4 flex-wrap'>
+                                <div className='lmat-check-grid'>
                                     {
                                         AvailableTaxonomies.map((taxonomy, index) => (
                                             <Checkbox
                                                 label={{
                                                     description: '',
-                                                    heading: taxonomy.label
+                                                    heading: <span className="lmat-content-type-label"><span>{taxonomy.label.replace(/\s*\([^)]*\)\s*$/, '')}</span><code>{taxonomy.value}</code></span>
                                                 }}
                                                 className='cursor-pointer'
                                                 value={taxonomy.value}
@@ -859,56 +905,56 @@ const General = ({ data, setData }) => {
                                             />
                                         ))
                                     }
+                                    <LockedTypes items={lockedTerms} />
                                 </div>
                         }
                     </Container.Item>
+                    {AvailableTaxonomies.length > 0 && (
+                        <p className='lmat-section-note'>{__('Choose which custom taxonomies are available for translation.', 'translate-words')}</p>
+                    )}
                 </Container>
-                <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
-                {/* Synchronization section */}
-                <Container cols="1" containerType='grid' >
-                    <Container.Item className='switcher'>
-                        <div>
-                        <Label size='md' className='font-bold flex items-center gap-2'>
-                            <RefreshCcw className="flex-shrink-0 size-5 text-icon-secondary" />
+                </div>
+                <section className="lmat-card lmat-sync-card" aria-labelledby="lmat-sync-title">
+                    <div className="lmat-sync-header">
+                        <div className="lmat-icon-copy"><Label size='md' className='font-bold flex items-center gap-2' id="lmat-sync-title">
+                            <RefreshCcw className="flex-shrink-0 size-5 text-icon-secondary" aria-hidden="true" />
                             {__('Synchronization', 'translate-words')}
                         </Label>
-                        <p>{__('Choose synchronization options for translated content.', 'translate-words')}</p>
                         </div>
-                        <div className='flex  justify-end  gap-2' style={{paddingRight: '30%'}}>
+                        <div className='flex justify-end gap-2' >
                             <Label size='sm' className='cursor-pointer items-start' htmlFor="select-all-sync">
                                 {__('Select All', 'translate-words')}
                             </Label>
-
                             <Switch
-                                        aria-label="Select All Synchronization"
-                                        id="select-all-sync"
-                                        value={selectAllSync}
-                                        onChange={handleSelectAllSync}
-                                        size="sm"
-                                    />
-                            
+                                aria-label="Select All Synchronization Options"
+                                id="select-all-sync"
+                                value={selectAllSync}
+                                onChange={handleSelectAllSync}
+                                size="sm"
+                            />
                         </div>
-                    </Container.Item>
-                    <Container.Item className='flex gap-6 flex-wrap'>
-                        {
-                            synchronizations.map((synchronization, index) => (
-                                <Checkbox
-                                    label={{
-                                        description: '',
-                                        heading: synchronization.label
-                                    }}
-                                    className='cursor-pointer'
-                                    value={synchronization.value}
-                                    key={index}
-                                    checked={selectedSynchronization.includes(synchronization.value)}
-                                    size="sm"
-                                    onChange={() => handleSynchronizationChange(synchronization.value)}
-                                />
-                            ))
-                        }
-                    </Container.Item>
-                </Container>
-                <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
+                    </div>
+                    <div className="lmat-sync-grid">
+                        {syncGroups.map(({ title, keys }) => (
+                            <fieldset key={keys[0]}>
+                                <legend>{title}</legend>
+                                {keys.map(key => syncOptions.get(key)).filter(Boolean).map(({ label, value }) => (
+                                    <Checkbox
+                                        key={value}
+                                        label={{ heading: label, description: '' }}
+                                        className='cursor-pointer'
+                                        value={value}
+                                        checked={selectedSynchronization.includes(value)}
+                                        size="sm"
+                                        onChange={() => handleSynchronizationChange(value)}
+                                    />
+                                ))}
+                            </fieldset>
+                        ))}
+                    </div>
+                    <p>{__('Keep metadata and structural properties synced across translated content.', 'translate-words')}</p>
+                </section>
+                <div className='lmat-card lmat-toggles-card'>
                 {/* Detect Browser Language section */}
                 <div className='switcher'>
                     <Container.Item >
@@ -917,10 +963,10 @@ const General = ({ data, setData }) => {
                             {__('Detect Browser Language', 'translate-words')}
                         </h3>
                         <p>
-                            {__('When visitors open your homepage, Linguator displays it in their preferred language. To avoid issues, homepage caching is turned off for supported cache plugins.', 'translate-words')}
+                            {__("Display the homepage in the visitor's preferred browser language.", 'translate-words')}
                         </p>
                     </Container.Item>
-                    <Container.Item className='flex items-center justify-end' style={{paddingRight: '30%'}}>
+                    <Container.Item className='flex items-center justify-end' >
                         {
                             forceLang === 3 ?
                                 <Switch
@@ -946,20 +992,20 @@ const General = ({ data, setData }) => {
                         }
                     </Container.Item>
                 </div>
-                
+
                 <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
                 {/* Media section */}
                 <div className='switcher'>
                     <Container.Item>
                         <h3 className='flex items-center gap-2'>
                             <Focus className="flex-shrink-0 size-5 text-icon-secondary" />
-                            {__('Media', 'translate-words')}
+                            {__('Media Translation', 'translate-words')}
                         </h3>
                         <p>
-                            {__('Turn on media translation only if you need to translate titles, alt text, captions, or descriptions. The original file stays the same.', 'translate-words')}
+                            {__('Translate media titles, alt text, captions, and descriptions without changing the original files.', 'translate-words')}
                         </p>
                     </Container.Item>
-                    <Container.Item className='flex items-center justify-end' style={{paddingRight: '30%'}}>
+                    <Container.Item className='flex items-center justify-end' >
                         <Switch
                             aria-label="Switch Element"
                             id="media-support"
@@ -981,10 +1027,10 @@ const General = ({ data, setData }) => {
                             {__('Menu Sync', 'translate-words')}
                         </h3>
                         <p>
-                            {__('Enable or disable the Menu Sync feature. This feature allows you to synchronize menu structures across different language versions of your site.', 'translate-words')}
+                            {__('Automatically sync navigation menu structures across languages.', 'translate-words')}
                         </p>
                     </Container.Item>
-                    <Container.Item className='flex items-center justify-end' style={{paddingRight: '30%'}}>
+                    <Container.Item className='flex items-center justify-end' >
                         <Switch
                             aria-label="Switch Element"
                             id="menu-sync-visibility"
@@ -1003,7 +1049,7 @@ const General = ({ data, setData }) => {
                     // With Pro installed but unlicensed, it is locked too and links to the License tab.
                     const locked = data[toggle.key] === undefined || '' !== proLicenseUrl;
                     const unavailable = !locked && toggle.requiresUrlLanguage && 0 === forceLang;
-                    const proUrl = proLicenseUrl || getProUrl(toggle.key);
+                    const proUrl = proLicenseUrl || getProUrl(`settings_${toggle.key}`);
                     return (
                         <React.Fragment key={toggle.key}>
                             <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
@@ -1014,18 +1060,26 @@ const General = ({ data, setData }) => {
                                         {toggle.title}
                                         {locked && (
                                             <a href={proUrl} target='_blank' rel='noopener noreferrer' className='no-underline'>
-                                                <Badge label={__('Pro', 'translate-words')} size="xs" variant="blue" />
+                                                <Badge label={__('Pro', 'translate-words')} size="xs" variant="green" />
                                             </a>
                                         )}
                                     </h3>
-                                    <p>{toggle.description}</p>
+                                    <p>
+                                        {toggle.description}
+                                        {locked && (
+                                            <>
+                                                {' '}
+                                                <ProUpgradeLink href={proUrl} />
+                                            </>
+                                        )}
+                                    </p>
                                     {unavailable && (
                                         <p className='text-red-600'>
                                             {__('Not available while the language is set from the content. Choose a URL format that includes the language to use it.', 'translate-words')}
                                         </p>
                                     )}
                                 </Container.Item>
-                                <Container.Item className='flex items-center justify-end' style={{paddingRight: '30%'}}>
+                                <Container.Item className='flex items-center justify-end' >
                                     {locked ? (
                                         <Switch
                                             aria-label={sprintf(
@@ -1056,7 +1110,7 @@ const General = ({ data, setData }) => {
                             {!locked && !unavailable && proToggles[toggle.key] && extraFields
                                 .filter((field) => field.parentToggle === toggle.key)
                                 .map((field) => (
-                                    <Container.Item key={field.key} className='mt-4' style={{ paddingRight: '30%' }}>
+                                    <Container.Item key={field.key} className='mt-4' >
                                         {field.render({
                                             value: extraValues[field.key],
                                             onChange: (value) => setExtraValues(prev => ({ ...prev, [field.key]: value })),
@@ -1091,12 +1145,12 @@ const General = ({ data, setData }) => {
                                     </div>
                                 </div>
                             </Container.Item>
-                            <Container.Item className='flex items-center justify-end' style={{paddingRight: '30%'}}>
+                            <Container.Item className='flex items-center justify-end' >
                                 <Switch
                                     aria-label="Switch Element"
                                     id="lmat_feedback_data"
                                     onChange={() => {
-                                        
+
                                         setLmatFeedbackData(!lmatFeedbackData)
                                     }}
                                     size="sm"
@@ -1107,7 +1161,8 @@ const General = ({ data, setData }) => {
                     </>
                 )}
                 <hr className="w-full border-b-0 border-x-0 border-t border-solid border-t-border-subtle" />
-                <Container className='flex items-center justify-end'>
+                </div>
+                <Container className='lmat-secondary-save flex items-center justify-end'>
                     <Container.Item className='flex gap-6'>
                         <Button
                             disabled={handleButtonDisabled || isSaving}
