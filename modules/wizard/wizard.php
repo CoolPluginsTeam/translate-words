@@ -144,13 +144,16 @@ class Linguator_Wizard
 		if (get_transient('lmat_activation_redirect')) {
 			$do_redirect = true;
 			if ( ( isset( $_GET['page'] ) && 'lmat_wizard' === sanitize_key( wp_unslash( $_GET['page'] ) ) ) || isset( $_GET['activate-multi'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				// Clear both activation flags, so the wizard does not open on a later Plugins visit after a bulk activation.
 				delete_transient('lmat_activation_redirect');
+				delete_option('lmat_needs_setup');
 				$do_redirect = false;
 			}
 
 			if ($do_redirect) {
-				// Delete transient before redirecting to prevent repeated checks
+				// Delete both activation flags before redirecting, so the activation redirect in translate-wp-words.php does not open the wizard again.
 				delete_transient('lmat_activation_redirect');
+				delete_option('lmat_needs_setup');
 				wp_safe_redirect(
 					sanitize_url(
 						add_query_arg(

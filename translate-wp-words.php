@@ -164,10 +164,19 @@ add_action('admin_init', function() {
 	if ( $is_plugins_page ) {
         if ( get_option( 'lmat_needs_setup' ) === 'yes' ) {
 
-            // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-            if ( ! is_network_admin() && ! isset( $_GET['activate-multi'] ) ) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only check of the core bulk-activation flag.
+            if ( isset( $_GET['activate-multi'] ) && ! is_network_admin() ) {
+                // Bulk activation: skip the wizard and clear both flags, so it does not open on a later Plugins visit.
+                delete_option( 'lmat_needs_setup' );
+                delete_transient( 'lmat_activation_redirect' );
+                return;
+            }
+
+            if ( ! is_network_admin() ) {
 
                 delete_option( 'lmat_needs_setup' );
+                // Linguator_Wizard::start_wizard() sets this flag on the same activation; clear it so the wizard opens only once.
+                delete_transient( 'lmat_activation_redirect' );
 
                 wp_safe_redirect( admin_url( 'admin.php?page=lmat_wizard' ) );
                 exit;
