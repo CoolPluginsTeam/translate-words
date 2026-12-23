@@ -3481,6 +3481,11 @@ body:has(#lmat-settings-header) #wpbody-content > .notice + .notice {
 		border: 1px solid var(--lmat-line);
 		box-shadow: 0 8px 24px rgba(15, 23, 42, .12);
 		padding: 4px 0;
+		min-width: anchor-size(width);
+	}
+	#wpbody-content .lmat-filter-tab select:not([multiple]):not([size]) {
+		min-width: 180px;
+		justify-content: space-between;
 	}
 	/* Hover and keyboard focus: light green, no black focus ring. The selected option keeps the solid green. */
 	#wpbody-content :is(.lmat-custom-data-table-wrapper,.lmat-glossary,.linguator-mcp) option:is(:hover,:focus,:focus-visible) {
@@ -3619,6 +3624,66 @@ body:has(#lmat-settings-header) #wpbody-content > .notice + .notice {
 
 #lmat-custom-datatable tbody tr:is([data-block-status="supported"], :has(input:checked)) td:nth-child(4)::before {
 	background: var(--lmat-accent);
+}
+
+#lmat-custom-datatable tbody tr[data-block-status="no-text"] td:nth-child(4) {
+	color: var(--lmat-secondary);
+}
+
+#lmat-custom-datatable tbody tr[data-block-status="no-text"] td:nth-child(4)::before {
+	background: transparent;
+	box-shadow: inset 0 0 0 1.5px #9ca3af;
+}
+
+#lmat-custom-datatable .lmat-block-no-text-note {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 4px 10px;
+	border: 1px dashed #d1d5db;
+	border-radius: 7px;
+	background: #f9fafb;
+	color: var(--lmat-secondary);
+	font-size: 12px;
+	font-weight: 500;
+	white-space: nowrap;
+	cursor: help;
+}
+
+#lmat-custom-datatable .lmat-block-no-text-note .dashicons {
+	width: 14px;
+	height: 14px;
+	font-size: 14px;
+	color: #9ca3af;
+}
+
+#lmat-custom-datatable .lmat-block-no-text-note::after {
+	content: attr(data-tip);
+	position: absolute;
+	z-index: 10;
+	top: 50%;
+	right: calc(100% + 8px);
+	transform: translateY(-50%);
+	width: 240px;
+	padding: 8px 10px;
+	border-radius: 7px;
+	background: #1f2937;
+	color: white;
+	font-size: 11px;
+	font-weight: 400;
+	line-height: 1.45;
+	white-space: normal;
+	text-align: left;
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transition: opacity 0.15s;
+}
+
+#lmat-custom-datatable .lmat-block-no-text-note:is(:hover, :focus-visible)::after {
+	opacity: 1;
+	visibility: visible;
 }
 
 #lmat-custom-datatable input[type=checkbox] {

@@ -50,6 +50,9 @@ class BlockFilterSorter {
     if (this.tableBody) {
       this.lmatDataTableObj = new DataTable('#lmat-custom-datatable', {
         pageLength: 25,
+        language: {
+          lengthMenu: '_MENU_ Entries per page'
+        },
         infoCallback: function (settings, start, end, total, max) {
           return `Showing ${start} to ${end} of ${max} records`;
         }
