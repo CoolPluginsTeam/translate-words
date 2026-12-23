@@ -43,7 +43,7 @@ https://youtu.be/20MbjUb6AnM?si=-1qipV1fFH89KtgT
 
 * **Gutenberg Block Compatibility:** Automatically translate content within Gutenberg blocks, including core blocks and popular third-party blocks like Spectra, Kadence, Stackable, Otter, and Essential.
 
-* **Bulk Translation:** Translate multiple posts and pages at once. WooCommerce product translation requires Linguator Pro.
+* **Bulk Translation:** Translate multiple posts and pages at once.
 
 * **Inline Translation:** Translate specific widgets or blocks of content directly within the editor, without translating the entire page, using advanced AI-powered translation tools.
 
@@ -76,6 +76,8 @@ https://youtu.be/20MbjUb6AnM?si=-1qipV1fFH89KtgT
 * **Multilingual URL Management:** Keep the same URL slug across languages or translate base URLs for better control over your multilingual website structure.
 
 * **Elementor Translation Checks:** Identify multilingual issues in Elementor headers, footers, templates, and display conditions.
+
+* **Re-translation:** Re-translate only the new or updated content sections either directly inside the editor or in bulk, saving time and manual efforts.
 
 * **Multilingual Site Scan:** Scan your WordPress website to identify missing translations, outdated content, 404 errors, broken URLs, and more multilingual configuration issues.
 
@@ -209,10 +211,13 @@ There is no limit. You can add as many languages as you want to your website usi
 
 = What is the difference between Linguator Free and Pro? =
 Linguator Free lets you create multilingual WordPress websites with advanced AI translators, bulk translation, language switchers, and multilingual SEO features.
-Linguator Pro adds advanced Multilingual Site Scan, Frontend Untranslated Inspector, WooCommerce translation support, ChatGPT and OpenAI translation providers, Glossary feature, AI context prompt, MCP integration, and additional multilingual URL management options. These features help you translate, manage, and maintain your multilingual website more efficiently.
+Linguator Pro adds advanced Multilingual Site Scan, Frontend Untranslated Inspector, Retranslation of outdated content, WooCommerce translation support, ChatGPT and OpenAI translation providers, Glossary feature, AI context prompt, MCP integration, and additional multilingual URL management options. These features help you translate, manage, and maintain your multilingual website more efficiently.
 
 = Can Linguator Pro find missing translations on my website? =
 Yes. Linguator Pro scans your website to identify posts, pages, and other supported content that haven't been translated into your selected languages, helping you find translation gaps without manually checking every page.
+
+= What happens to my translations when I update the original content? =
+Linguator Pro detects when the original post, page, or term changes and marks its translations as outdated, so you can find them in the posts list. You can then retranslate only the new or updated text sections inside the editor individually or in bulk according to your preference.
 
 = Can Linguator Pro detect multilingual SEO issues? =
 Yes. Linguator Pro checks supported language-specific URLs and multilingual configurations to help identify potential issues that could affect how search engines understand your translated website.
