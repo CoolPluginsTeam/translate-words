@@ -133,23 +133,19 @@ const filterTranslateAttr = (block, blockParseRules, service) => {
  * @returns {Object} The newly created translated block.
  */
 const createTranslatedBlock = (block, childBlock, blockRules, service) => {
-    const { createBlock } = wp.blocks;
-    const { name: blockName, attributes } = block;
+    const { createBlock, cloneBlock } = wp.blocks;
+    const { name: blockName } = block;
     const blockTranslateName = Object.keys(blockRules.LmatBlockParseRules);
 
-    let attribute = { ...attributes };
-    let translatedBlock = block;
-    let newBlock = '';
-
-    if (blockTranslateName.includes(block.name)) {
-        translatedBlock = filterTranslateAttr(block, blockRules['LmatBlockParseRules'][block.name], service);
-
-        attribute = translatedBlock.attributes;
+    // A block without rules keeps its attributes, so clone it: this also keeps the
+    // saved markup of blocks that store it outside their attributes (core/html in WP 7.2+).
+    if (!blockTranslateName.includes(blockName)) {
+        return cloneBlock(block, {}, childBlock);
     }
 
-    newBlock = createBlock(blockName, attribute, childBlock);
+    const translatedBlock = filterTranslateAttr(block, blockRules['LmatBlockParseRules'][blockName], service);
 
-    return newBlock;
+    return createBlock(blockName, translatedBlock.attributes, childBlock);
 }
 
 /**

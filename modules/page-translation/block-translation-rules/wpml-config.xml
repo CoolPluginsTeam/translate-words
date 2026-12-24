@@ -139,6 +139,7 @@
     </gutenberg-block>
     <gutenberg-block type="core/social-link" translate="1">
       <key name="url" type="link"/>
+      <key name="label"/>
     </gutenberg-block>
     <gutenberg-block type="core/query-pagination-previous" translate="1">
       <key name="label"/>
@@ -803,5 +804,588 @@
     <gutenberg-block type="rank-math/toc-block" translate="1">
       <key name="title"/>
     </gutenberg-block>
+    <!-- More core blocks: not in WPML's config; each rule was tested against WordPress 7.2 (attribute type in the editor and value printed on the frontend). -->
+    <gutenberg-block type="core/categories" translate="1">
+      <key name="label"/>
+    </gutenberg-block>
+    <gutenberg-block type="core/comments-pagination-next" translate="1">
+      <key name="label"/>
+    </gutenberg-block>
+    <gutenberg-block type="core/comments-pagination-previous" translate="1">
+      <key name="label"/>
+    </gutenberg-block>
+    <gutenberg-block type="core/home-link" translate="1">
+      <key name="label"/>
+      <key name="description"/>
+    </gutenberg-block>
+    <gutenberg-block type="core/navigation-overlay-close" translate="1">
+      <key name="text"/>
+    </gutenberg-block>
+    <gutenberg-block type="core/post-author" translate="1">
+      <key name="byline"/>
+    </gutenberg-block>
+    <gutenberg-block type="core/post-navigation-link" translate="1">
+      <key name="label"/>
+    </gutenberg-block>
+    <gutenberg-block type="core/widget-group" translate="1">
+      <key name="title"/>
+    </gutenberg-block>
+    <gutenberg-block type="core/embed" translate="1">
+      <xpath>//figure/figcaption</xpath>
+    </gutenberg-block>
+    <gutenberg-block type="core/playlist" translate="1">
+      <key name="caption"/>
+      <xpath>//figure/figcaption</xpath>
+    </gutenberg-block>
+    <gutenberg-block type="core/playlist-track" translate="1">
+      <key name="title"/>
+      <key name="artist"/>
+      <key name="album"/>
+      <key name="imageAlt"/>
+    </gutenberg-block>
+    <gutenberg-block type="core/tab-list" translate="1">
+      <key name="ariaLabel"/>
+      <xpath>//button</xpath>
+    </gutenberg-block>
+    <!-- Same text as the tab button, kept in step with it. -->
+    <gutenberg-block type="core/tab-panel" translate="1">
+      <key name="label"/>
+    </gutenberg-block>
+    <!-- Widget settings are stored encoded with a hash; changing them breaks the widget. -->
+    <gutenberg-block type="core/legacy-widget" translate="0"/>
+    <!-- WooCommerce blocks: taken from WPML's WooCommerce Multilingual config, checked against WooCommerce 11.4.1. -->
+    <gutenberg-block type="woocommerce/checkout-contact-information-block" translate="1">
+      <key name="title"/>
+      <key name="description"/>
+    </gutenberg-block>
+    <gutenberg-block type="woocommerce/checkout-shipping-address-block" translate="1">
+      <key name="title"/>
+      <key name="description"/>
+    </gutenberg-block>
+    <gutenberg-block type="woocommerce/checkout-shipping-methods-block" translate="1">
+      <key name="title"/>
+      <key name="description"/>
+    </gutenberg-block>
+    <gutenberg-block type="woocommerce/checkout-payment-block" translate="1">
+      <key name="title"/>
+      <key name="description"/>
+    </gutenberg-block>
+    <gutenberg-block type="woocommerce/checkout-terms-block" translate="1">
+      <key name="text"/>
+    </gutenberg-block>
+    <gutenberg-block type="woocommerce/cart-order-summary-heading-block" translate="1">
+      <key name="content"/>
+    </gutenberg-block>
+    <gutenberg-block type="woocommerce/proceed-to-checkout-block" translate="1">
+      <key name="buttonLabel"/>
+    </gutenberg-block>
+    <gutenberg-block type="woocommerce/product-search" translate="1">
+      <key name="label"/>
+      <key name="placeholder"/>
+    </gutenberg-block>
+    <gutenberg-block type="woocommerce/all-products" translate="0"/>
+    <gutenberg-block type="woocommerce/all-reviews" translate="0"/>
+    <gutenberg-block type="woocommerce/reviews-by-product" translate="0"/>
+    <gutenberg-block type="woocommerce/reviews-by-category" translate="0"/>
+    <!-- More WooCommerce blocks: not in WPML's config; each rule was tested against WooCommerce 11.4.1 (attribute type in the editor and value printed on the frontend). -->
+    <gutenberg-block type="woocommerce/mini-cart-cart-button-block" translate="1">
+      <key name="cartButtonLabel"/>
+    </gutenberg-block>
+    <gutenberg-block type="woocommerce/mini-cart-checkout-button-block" translate="1">
+      <key name="checkoutButtonLabel"/>
+    </gutenberg-block>
+    <gutenberg-block type="woocommerce/mini-cart-shopping-button-block" translate="1">
+      <key name="startShoppingButtonLabel"/>
+    </gutenberg-block>
+    <gutenberg-block type="woocommerce/cart-link" translate="1">
+      <key name="content"/>
+    </gutenberg-block>
+    <gutenberg-block type="woocommerce/product-sku" translate="1">
+      <key name="prefix"/>
+      <key name="suffix"/>
+    </gutenberg-block>
+    <gutenberg-block type="woocommerce/product-sale-badge" translate="1">
+      <key name="saleText"/>
+      <key name="prefix"/>
+      <key name="suffix"/>
+    </gutenberg-block>
+    <gutenberg-block type="woocommerce/product-summary" translate="1">
+      <key name="linkText"/>
+    </gutenberg-block>
+    <gutenberg-block type="woocommerce/accordion-header" translate="1">
+      <key name="title"/>
+    </gutenberg-block>
+    <gutenberg-block type="woocommerce/product-reviews-pagination-next" translate="1">
+      <key name="label"/>
+    </gutenberg-block>
+    <gutenberg-block type="woocommerce/product-reviews-pagination-previous" translate="1">
+      <key name="label"/>
+    </gutenberg-block>
+    <gutenberg-block type="woocommerce/featured-product" translate="1">
+      <key name="alt"/>
+    </gutenberg-block>
+    <gutenberg-block type="woocommerce/featured-category" translate="1">
+      <key name="alt"/>
+    </gutenberg-block>
+    <!-- No text of their own: colour or query settings, or a heading attribute that only seeds the inner core/heading block. -->
+    <gutenberg-block type="woocommerce/product-filter-chips" translate="0"/>
+    <gutenberg-block type="woocommerce/product-filter-removable-chips" translate="0"/>
+    <gutenberg-block type="woocommerce/handpicked-products" translate="0"/>
+    <gutenberg-block type="woocommerce/product-best-sellers" translate="0"/>
+    <gutenberg-block type="woocommerce/product-category" translate="0"/>
+    <gutenberg-block type="woocommerce/product-collection" translate="0"/>
+    <gutenberg-block type="woocommerce/product-new" translate="0"/>
+    <gutenberg-block type="woocommerce/product-on-sale" translate="0"/>
+    <gutenberg-block type="woocommerce/product-tag" translate="0"/>
+    <gutenberg-block type="woocommerce/product-top-rated" translate="0"/>
+    <gutenberg-block type="woocommerce/products-by-attribute" translate="0"/>
+    <gutenberg-block type="woocommerce/filter-wrapper" translate="0"/>
+    <gutenberg-block type="woocommerce/order-confirmation-totals-wrapper" translate="0"/>
+    <gutenberg-block type="woocommerce/order-confirmation-billing-wrapper" translate="0"/>
+    <gutenberg-block type="woocommerce/order-confirmation-shipping-wrapper" translate="0"/>
+    <gutenberg-block type="woocommerce/order-confirmation-downloads-wrapper" translate="0"/>
+    <gutenberg-block type="woocommerce/order-confirmation-additional-fields-wrapper" translate="0"/>
+    <!-- Popular block plugins: not in their own wpml-config.xml; each rule was tested (attribute type in the editor and value printed on the frontend). Numbers, icons, SVG markup and separators are left out. -->
+    <!-- Otter Blocks 3.2.16 (atomic-wind blocks) -->
+    <gutenberg-block type="atomic-wind/image" translate="1">
+      <key name="alt"/>
+    </gutenberg-block>
+    <gutenberg-block type="atomic-wind/link" translate="1">
+      <key name="text"/>
+    </gutenberg-block>
+    <gutenberg-block type="atomic-wind/text" translate="1">
+      <key name="content"/>
+    </gutenberg-block>
+    <!-- Ultimate Blocks 3.7.1 -->
+    <gutenberg-block type="ub/social-share" translate="1">
+      <key name="facebookCaption"/>
+      <key name="twitterCaption"/>
+      <key name="linkedInCaption"/>
+      <key name="pinterestCaption"/>
+      <key name="redditCaption"/>
+      <key name="tumblrCaption"/>
+    </gutenberg-block>
+    <gutenberg-block type="ub/countdown" translate="1">
+      <key name="expiryMessage"/>
+    </gutenberg-block>
+    <gutenberg-block type="ub/feature-box-block" translate="1">
+      <key name="columnOneTitle"/>
+      <key name="columnTwoTitle"/>
+      <key name="columnOneBody"/>
+      <key name="columnTwoBody"/>
+      <key name="imgOneAlt"/>
+      <key name="imgTwoAlt"/>
+    </gutenberg-block>
+    <gutenberg-block type="ub/notification-box-block" translate="1">
+      <key name="ub_notify_info"/>
+    </gutenberg-block>
+    <gutenberg-block type="ub/number-box-block" translate="1">
+      <key name="columnOneTitle"/>
+      <key name="columnTwoTitle"/>
+      <key name="columnOneBody"/>
+      <key name="columnTwoBody"/>
+    </gutenberg-block>
+    <gutenberg-block type="ub/post-grid" translate="1">
+      <key name="readMoreText"/>
+    </gutenberg-block>
+    <gutenberg-block type="ub/styled-box-numbered-box-column" translate="1">
+      <key name="title"/>
+    </gutenberg-block>
+    <gutenberg-block type="ub/styled-list-item" translate="1">
+      <key name="itemText"/>
+    </gutenberg-block>
+    <gutenberg-block type="ub/image" translate="1">
+      <key name="alt"/>
+      <key name="caption"/>
+    </gutenberg-block>
+    <gutenberg-block type="ub/author-bio" translate="1">
+      <key name="headingText"/>
+      <key name="postsLinkText"/>
+    </gutenberg-block>
+    <!-- Essential Blocks 6.6.1 -->
+    <gutenberg-block type="essential-blocks/form-radio-field" translate="1">
+      <key name="labelText"/>
+      <key name="options">
+        <key name="*">
+          <key name="name"/>
+        </key>
+      </key>
+      <key name="validationMessage"/>
+    </gutenberg-block>
+    <gutenberg-block type="essential-blocks/breadcrumbs" translate="1">
+      <key name="homePageLabel"/>
+    </gutenberg-block>
+    <gutenberg-block type="essential-blocks/image-hotspots" translate="1">
+      <key name="imageAlt"/>
+    </gutenberg-block>
+    <!-- GenerateBlocks 2.5.2 -->
+    <gutenberg-block type="generateblocks/headline" translate="1">
+      <key name="content"/>
+    </gutenberg-block>
+    <gutenberg-block type="generateblocks/button" translate="1">
+      <key name="text"/>
+      <key name="ariaLabel"/>
+    </gutenberg-block>
+    <gutenberg-block type="generateblocks/text" translate="1">
+      <key name="content"/>
+    </gutenberg-block>
+    <!-- Stackable 3.20.5 -->
+    <gutenberg-block type="stackable/carousel" translate="1">
+      <key name="ariaLabelPrev"/>
+      <key name="ariaLabelNext"/>
+    </gutenberg-block>
+    <gutenberg-block type="stackable/icon" translate="1">
+      <key name="ariaLabel"/>
+    </gutenberg-block>
+    <gutenberg-block type="stackable/icon-button" translate="1">
+      <key name="linkTitle"/>
+    </gutenberg-block>
+    <gutenberg-block type="stackable/progress-circle" translate="1">
+      <key name="progressAriaValueText"/>
+      <key name="progressValuePrefix"/>
+      <key name="progressValueSuffix"/>
+    </gutenberg-block>
+    <gutenberg-block type="stackable/video-popup" translate="1">
+      <key name="ariaLabel"/>
+    </gutenberg-block>
+    <!-- Getwid 3.0.5 -->
+    <gutenberg-block type="getwid/accordion-item" translate="1">
+      <key name="title"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/advanced-heading" translate="1">
+      <key name="content"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/counter" translate="1">
+      <key name="prefix"/>
+      <key name="suffix"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/price-box" translate="1">
+      <key name="title"/>
+      <key name="period"/>
+      <key name="features"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/price-list" translate="1">
+      <key name="title"/>
+      <key name="description"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/progress-bar" translate="1">
+      <key name="title"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/tabs-item" translate="1">
+      <key name="title"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/testimonial" translate="1">
+      <key name="content"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/toggle-item" translate="1">
+      <key name="title"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/video-popup" translate="1">
+      <key name="title"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/contact-form" translate="1">
+      <key name="text"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/field-name" translate="1">
+      <key name="label"/>
+      <key name="placeholder"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/field-email" translate="1">
+      <key name="label"/>
+      <key name="placeholder"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/field-textarea" translate="1">
+      <key name="label"/>
+      <key name="placeholder"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/mailchimp" translate="1">
+      <key name="text"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/mailchimp-field-email" translate="1">
+      <key name="label"/>
+      <key name="placeholder"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/mailchimp-field-first-name" translate="1">
+      <key name="label"/>
+      <key name="placeholder"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/mailchimp-field-last-name" translate="1">
+      <key name="label"/>
+      <key name="placeholder"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/content-timeline-item" translate="1">
+      <key name="meta"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/table" translate="1">
+      <key name="caption"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/template-post-link" translate="1">
+      <key name="buttonText"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/template-post-button" translate="1">
+      <key name="buttonText"/>
+    </gutenberg-block>
+    <!-- Kadence Blocks 3.9.5 -->
+    <gutenberg-block type="kadence/videopopup" translate="1">
+      <key name="playBtn">
+        <key name="*">
+          <key name="title"/>
+        </key>
+      </key>
+      <key name="background">
+        <key name="*">
+          <key name="imgAlt"/>
+        </key>
+      </key>
+      <key name="ariaLabel"/>
+    </gutenberg-block>
+    <!-- CoBlocks 3.1.17 -->
+    <gutenberg-block type="coblocks/click-to-tweet" translate="1">
+      <key name="content"/>
+      <key name="buttonText"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/counter" translate="1">
+      <key name="counterDescription"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/gallery-masonry" translate="1">
+      <key name="caption"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/gif" translate="1">
+      <key name="alt"/>
+      <key name="caption"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/highlight" translate="1">
+      <key name="content"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/accordion-item" translate="1">
+      <key name="title"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/event-item" translate="1">
+      <key name="title"/>
+      <key name="description"/>
+      <key name="eventMonth"/>
+      <key name="eventLocation"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/faq-item" translate="1">
+      <key name="question"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/food-item" translate="1">
+      <key name="title"/>
+      <key name="description"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/field-date" translate="1">
+      <key name="label"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/field-email" translate="1">
+      <key name="label"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/field-name" translate="1">
+      <key name="label"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/field-phone" translate="1">
+      <key name="label"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/field-submit-button" translate="1">
+      <key name="submitButtonText"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/field-text" translate="1">
+      <key name="label"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/field-textarea" translate="1">
+      <key name="label"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/field-website" translate="1">
+      <key name="label"/>
+    </gutenberg-block>
+    <!-- More popular plugin blocks: tested with the settings they need to render (image url, uniqueID, parent form). -->
+    <gutenberg-block type="ub/image-comparison" translate="1">
+      <key name="beforeLabel"/>
+      <key name="afterLabel"/>
+    </gutenberg-block>
+    <gutenberg-block type="ub/styled-box" translate="1">
+      <key name="title">
+        <key name="*"/>
+      </key>
+      <key name="text">
+        <key name="*"/>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/banner" translate="1">
+      <key name="title"/>
+      <key name="text"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/image-box" translate="1">
+      <key name="alt"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/images-slider" translate="1">
+      <key name="images">
+        <key name="*">
+          <key name="alt"/>
+          <key name="caption"/>
+        </key>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/images-stack" translate="1">
+      <key name="images">
+        <key name="*">
+          <key name="alt"/>
+        </key>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/media-text-slider-slide-content" translate="1">
+      <key name="mediaAlt"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/person" translate="1">
+      <key name="title"/>
+      <key name="subtitle"/>
+      <key name="content"/>
+      <key name="imgAlt"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/image-hotspot" translate="1">
+      <key name="alt"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/table-of-contents" translate="1">
+      <key name="headings">
+        <key name="*">
+          <key name="content"/>
+        </key>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="themeisle-blocks/timeline-item" translate="1">
+      <key name="iconAlt"/>
+    </gutenberg-block>
+    <gutenberg-block type="kadence/search" translate="1">
+      <key name="label"/>
+      <key name="inputPlaceholder"/>
+    </gutenberg-block>
+    <gutenberg-block type="kadence/table" translate="1">
+      <key name="caption"/>
+    </gutenberg-block>
+    <gutenberg-block type="kadence/off-canvas" translate="1">
+      <key name="closeLabel"/>
+    </gutenberg-block>
+    <gutenberg-block type="kadence/off-canvas-trigger" translate="1">
+      <key name="label"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/gallery-stacked" translate="1">
+      <key name="images">
+        <key name="*">
+          <key name="alt"/>
+          <key name="caption"/>
+        </key>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/gallery-carousel" translate="1">
+      <key name="images">
+        <key name="*">
+          <key name="alt"/>
+          <key name="caption"/>
+        </key>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/logos" translate="1">
+      <key name="images">
+        <key name="*">
+          <key name="alt"/>
+        </key>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/media-card" translate="1">
+      <key name="mediaAlt"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/service" translate="1">
+      <key name="imageAlt"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/form" translate="1">
+      <key name="successText"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/field-checkbox" translate="1">
+      <key name="label"/>
+      <key name="options">
+        <key name="*"/>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/field-radio" translate="1">
+      <key name="label"/>
+      <key name="options">
+        <key name="*"/>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/field-select" translate="1">
+      <key name="label"/>
+      <key name="options">
+        <key name="*"/>
+      </key>
+    </gutenberg-block>
+    <!-- No text of their own. -->
+    <!-- generateblocks/shape: SVG markup. -->
+    <gutenberg-block type="generateblocks/shape" translate="0"/>
+    <!-- getwid/social-links: icon and link only. -->
+    <gutenberg-block type="getwid/social-links" translate="0"/>
+    <!-- getwid/template-post-content: shows the post content or excerpt. -->
+    <gutenberg-block type="getwid/template-post-content" translate="0"/>
+    <!-- themeisle-blocks/font-awesome-icons: icon settings. -->
+    <gutenberg-block type="themeisle-blocks/font-awesome-icons" translate="0"/>
+    <!-- themeisle-blocks/sharing-icons: on or off per network. -->
+    <gutenberg-block type="themeisle-blocks/sharing-icons" translate="0"/>
+    <!-- coblocks/map: the address sets the map location. -->
+    <gutenberg-block type="coblocks/map" translate="0"/>
+    <!-- coblocks/field-hidden: hidden field value. -->
+    <gutenberg-block type="coblocks/field-hidden" translate="0"/>
+    <!-- kadence/advanced-form-hidden: hidden field value. -->
+    <gutenberg-block type="kadence/advanced-form-hidden" translate="0"/>
+    <!-- Yoast SEO 29.1 blocks: the plugin XML has no block rules. XPath picks the shown text and the engine maps it back to the rich text arrays; the json keys feed the Yoast schema output. -->
+    <gutenberg-block type="yoast/faq-block" translate="1">
+      <xpath>//*[contains(@class, 'schema-faq-question')]</xpath>
+      <xpath>//*[contains(@class, 'schema-faq-answer')]</xpath>
+      <key name="questions">
+        <key name="*">
+          <key name="jsonQuestion"/>
+          <key name="jsonAnswer"/>
+        </key>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="yoast/how-to-block" translate="1">
+      <xpath>//*[contains(@class, 'schema-how-to-duration-time-text')]</xpath>
+      <xpath>//*[contains(@class, 'schema-how-to-description')]</xpath>
+      <xpath>//*[contains(@class, 'schema-how-to-step-name')]</xpath>
+      <xpath>//*[contains(@class, 'schema-how-to-step-text')]</xpath>
+      <key name="durationText"/>
+      <key name="defaultDurationText"/>
+      <key name="jsonDescription"/>
+      <key name="steps">
+        <key name="*">
+          <key name="jsonName"/>
+          <key name="jsonText"/>
+        </key>
+      </key>
+    </gutenberg-block>
+    <!-- Third pass, tested in the editor (save and parse) and with do_blocks(). Kadence own XML names kadence/image with link keys only; these keys add its shown text. -->
+    <gutenberg-block type="kadence/image" translate="1">
+      <key name="alt"/>
+      <key name="caption"/>
+      <key name="title"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/pricing-table-item" translate="1">
+      <xpath>//*[contains(@class, 'wp-block-coblocks-pricing-table-item__title')]</xpath>
+    </gutenberg-block>
+    <gutenberg-block type="ub/image-slider" translate="1">
+      <key name="pics">
+        <key name="*">
+          <key name="alt"/>
+        </key>
+      </key>
+      <key name="descriptions">
+        <key name="*">
+          <key name="text"/>
+        </key>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="ub/styled-list" translate="1">
+      <key name="list"/>
+    </gutenberg-block>
+    <!-- No text of their own: countdown labels come from Otter translations, icon list items hold the text. -->
+    <gutenberg-block type="themeisle-blocks/countdown" translate="0"/>
+    <gutenberg-block type="themeisle-blocks/icon-list" translate="0"/>
   </gutenberg-blocks>
 </wpml-config>

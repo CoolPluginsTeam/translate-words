@@ -77,6 +77,13 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 		private $parent_block_names = null;
 
 		/**
+		 * Same as $parent_block_names, but also counting children people cannot insert, for this request.
+		 *
+		 * @var array|null
+		 */
+		private $all_parent_block_names = null;
+
+		/**
 		 * Get the singleton instance of the class.
 		 *
 		 * @return Supported_Blocks
@@ -177,7 +184,7 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 					<label for="lmat-blocks-category"><?php esc_html_e( 'Block category', 'translate-words' ); ?></label>
 					<select id="lmat-blocks-category" name="lmat_blocks_category">
 						<option value="all"><?php esc_html_e( 'All', 'translate-words' ); ?></option>
-						<option value="core">Core</option>
+						<option value="core/">Core</option>
 						<?php $this->linguator_get_blocks_category(); ?>
 					</select>
 				</div>
@@ -224,22 +231,28 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 			$filter_blocks_data = array_filter( $blocks_data, function( $block ) {
 				return !in_array($block->category, array( 'media', 'reusable' ));
 			} );
+			// Namespaces that share a label (one plugin, several namespaces) become one option.
+			$labels = array();
 			foreach ( $filter_blocks_data as $block ) {
-				$plugin_name = explode('/', $block->name);
-				$plugin_name = isset($plugin_name[0]) ? $plugin_name[0] : '';
+				$plugin_name = explode( '/', $block->name );
+				$plugin_name = isset( $plugin_name[0] ) ? $plugin_name[0] : '';
 
-				if(!empty($plugin_name)){
-					$filter_plugin_name = $this->linguator_supported_block_name($plugin_name);
-					$filter_plugin_name=str_replace('-',' ',$filter_plugin_name);
-					$filter_plugin_name=ucwords($filter_plugin_name);
-
-					if(in_array($plugin_name, $this->linguator_plugin_category) || $plugin_name === 'core'){
-						continue;
-					}
-
-					$this->linguator_plugin_category[] = $plugin_name;
-					echo '<option value="' . esc_attr( $plugin_name ) . '">' . esc_html( $filter_plugin_name ) . '</option>';
+				if ( '' === $plugin_name || 'core' === $plugin_name || in_array( $plugin_name, $this->linguator_plugin_category, true ) ) {
+					continue;
 				}
+
+				$filter_plugin_name = $this->linguator_supported_block_name( $plugin_name );
+				$filter_plugin_name = ucwords( str_replace( '-', ' ', $filter_plugin_name ) );
+
+				$this->linguator_plugin_category[]  = $plugin_name;
+				$labels[ $filter_plugin_name ][] = $plugin_name;
+			}
+
+			foreach ( $labels as $label => $namespaces ) {
+				// The table filter matches the start of the block name, so the value ends with a slash
+				// to match whole namespaces only. Namespaces hold only a-z, 0-9 and hyphens.
+				$value = 1 === count( $namespaces ) ? $namespaces[0] . '/' : '(' . implode( '|', $namespaces ) . ')/';
+				echo '<option value="' . esc_attr( $value ) . '">' . esc_html( $label ) . '</option>';
 			}
 		}
 
@@ -334,6 +347,11 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 				return 'no-text';
 			}
 
+			// Named in XML without a text key, and detection found a reason it holds no text.
+			if ( 'xml_no_rules' === $classification['status'] && '' !== $classification['reason'] ) {
+				return 'no-text';
+			}
+
 			return 'unsupported';
 		}
 
@@ -392,7 +410,7 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 				),
 				'dynamic'     => array(
 					'label' => __( 'Shows site data', 'translate-words' ),
-					'tip'   => __( 'This block shows posts, comments or site settings. Its text is not saved in the block.', 'translate-words' ),
+					'tip'   => __( 'This block is built when the page loads. It has no text of its own to translate.', 'translate-words' ),
 				),
 				'formula'     => array(
 					'label' => __( 'Formula only', 'translate-words' ),
@@ -472,6 +490,16 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 
 				// Saved custom rules are merged into the engine rules, so they keep working.
 				$result['translated'] = 'xml_rules' === $result['status'] || $result['has_custom'];
+
+				// XML names the block but gives it no text key. Show why it has no text (holds other
+				// blocks, server rendered, saved elsewhere...) unless one of its attributes can hold text.
+				// This only changes the table; the engine rules stay as the XML says.
+				if ( 'xml_no_rules' === $result['status'] && ! $result['translated'] && $block ) {
+					$no_text_blocks   = $this->linguator_get_no_text_blocks();
+					$result['reason'] = array_key_exists( $block_name, $no_text_blocks )
+						? (string) $no_text_blocks[ $block_name ]
+						: $this->linguator_detect_no_text_reason( $block, $this->linguator_get_cached_parent_block_names( true ) );
+				}
 
 				return $result;
 			}
@@ -652,7 +680,7 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 				$types = isset( $attribute['type'] ) ? (array) $attribute['type'] : array();
 
 				// Objects and arrays with no schema may hold text (FAQ items, slides, tabs), so a person decides.
-				if ( array_intersect( $types, array( 'array', 'object' ) ) && ! preg_match( '/(style|styles|layout|settings|options|config|lock|metadata|ids?|columns|rows|breakpoints|responsive|animation|visibility|query|taxonomy|terms|categories|tags|colors?|gradients?|spacing|border|typography|dimensions|position|media|images?|gallery|icons?|links?|urls?|sizes?|attributes|context)$/i', $key ) ) {
+				if ( array_intersect( $types, array( 'array', 'object' ) ) && ! preg_match( '/(style|styles|layout|settings|options|config|lock|metadata|ids?|columns|rows|breakpoints|responsive|animation|visibility|query|taxonomy|terms|categories|tags|colors?|gradients?|spacing|border|typography|dimensions|position|media|images?|gallery|icons?|links?|urls?|sizes?|attributes|context|conditions?|rules?|css|padding|margin|radius|shadow|classes|filters|center|space|gap|align|appearance|template|types|parent|background|transparent|tablet|mobile|desktop|synced|width|height|exclude|(padding|margin|border|radius)[a-z]*)$/i', $key ) ) {
 					$found['review'][] = $label;
 				}
 			}
@@ -663,14 +691,17 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 		/**
 		 * Parent block names of all registered blocks, computed once per request.
 		 *
+		 * @param bool $include_hidden Also count children people cannot insert (a row filled with its own columns).
 		 * @return array<string, true>
 		 */
-		private function linguator_get_cached_parent_block_names() {
-			if ( null === $this->parent_block_names ) {
-				$this->parent_block_names = $this->linguator_get_parent_block_names( WP_Block_Type_Registry::get_instance()->get_all_registered() );
+		private function linguator_get_cached_parent_block_names( $include_hidden = false ) {
+			$property = $include_hidden ? 'all_parent_block_names' : 'parent_block_names';
+
+			if ( null === $this->$property ) {
+				$this->$property = $this->linguator_get_parent_block_names( WP_Block_Type_Registry::get_instance()->get_all_registered(), $include_hidden );
 			}
 
-			return $this->parent_block_names;
+			return $this->$property;
 		}
 
 		/**
@@ -779,15 +810,16 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 		 *
 		 * @since 2.3.0
 		 *
-		 * @param \WP_Block_Type[] $blocks_data Registered block types.
+		 * @param \WP_Block_Type[] $blocks_data    Registered block types.
+		 * @param bool             $include_hidden Also count children people cannot insert.
 		 * @return array<string, true>
 		 */
-		private function linguator_get_parent_block_names( $blocks_data ) {
+		private function linguator_get_parent_block_names( $blocks_data, $include_hidden = false ) {
 			$parents = array();
 
 			foreach ( $blocks_data as $block ) {
 				// A child people cannot insert is filled in by its parent (Page List Item), not held content.
-				if ( is_array( $block->supports ) && isset( $block->supports['inserter'] ) && false === $block->supports['inserter'] ) {
+				if ( ! $include_hidden && is_array( $block->supports ) && isset( $block->supports['inserter'] ) && false === $block->supports['inserter'] ) {
 					continue;
 				}
 
@@ -990,7 +1022,7 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 				return '';
 			}
 
-			if ( preg_match( '/(color|gradient|url|href|link|src|ids?|slug|size|width|height|unit|align|alignment|position|style|class|classname|tag|tagname|type|kind|icon|image|anchor|rel|target|format|order|orderby|layout|mode|theme|shadow|border|radius|spacing|opacity|ratio|scale|focal|lock|level|variant|direction|location|area|service|taxonomy|preload|blob|destination|namespace|datetime|separator|placeholder|visibility|ref|hash|key|uuid|version|value|font|weight|transform|animation|effect|speed|delay|duration)$/i', $key ) ) {
+			if ( preg_match( '/(color|gradient|url|href|link|src|ids?|slug|size|width|height|unit|align|alignment|position|style|class|classname|tag|tagname|type|kind|icon|image|anchor|rel|target|format|order|orderby|layout|mode|theme|shadow|border|radius|spacing|opacity|ratio|scale|focal|lock|level|variant|direction|location|area|service|taxonomy|preload|blob|destination|namespace|datetime|separator|placeholder|visibility|ref|hash|key|uuid|version|value|font|weight|transform|animation|effect|speed|delay|duration|css|conditions?|padding|margin|gap|gutter|space|tablet|mobile|desktop|hover|background|transparent|attachment|repeat|blend|behaviou?r|interval|timer|trigger|disableon|lat|lng|skin|language|date|prompt|synced|collapse|arrows|dots|haserror|exclude|iconopen|iconclose|context|parent|center|appearance|classes|filters?|(padding|margin|radius|columnsheight)[a-z]*|onendaction|timer)$/i', $key ) ) {
 				return '';
 			}
 
@@ -1016,7 +1048,9 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 			$predfined_blocks = array(
 				'ub' => 'Ultimate Blocks',
 				'uagb' => 'Spectra',
-				'themeisle-blocks' => 'Otter Blocks'
+				'themeisle-blocks' => 'Otter Blocks',
+				'yoast' => 'Yoast SEO',
+				'yoast-seo' => 'Yoast SEO',
 			);
 			
 			if(array_key_exists($block_name, $predfined_blocks)){
