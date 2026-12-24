@@ -30,6 +30,15 @@ class Linguator_Frontend_Nav_Menu extends Linguator_Nav_Menu {
 	public $curlang;
 
 	/**
+	 * Whether core may be converting a classic menu to a stored `wp_navigation` post.
+	 *
+	 * @since 2.3.1
+	 *
+	 * @var bool
+	 */
+	private $creating_navigation_fallback = false;
+
+	/**
 	 * Constructor
 	 *
 	 *  
@@ -46,6 +55,18 @@ class Linguator_Frontend_Nav_Menu extends Linguator_Nav_Menu {
 		add_filter( 'wp_nav_menu_objects', array( $this, 'linguator_wp_nav_menu_objects' ) );
 		add_filter( 'nav_menu_link_attributes', array( $this, 'linguator_nav_menu_link_attributes' ), 10, 2 );
 
+		// Classic menu switcher items rendered by the core Navigation block.
+		add_filter( 'render_block_core/navigation-link', array( $this, 'linguator_encode_switcher_block_links' ), 20, 2 );
+		add_filter( 'render_block_core/navigation-submenu', array( $this, 'linguator_encode_switcher_block_links' ), 20, 2 );
+
+		/*
+		 * Core may save a classic menu as a `wp_navigation` post while it renders the front end.
+		 * The switcher must not be expanded with the visitor's URL into that stored post.
+		 */
+		add_filter( 'wp_navigation_should_create_fallback', array( $this, 'linguator_start_navigation_fallback' ), PHP_INT_MAX, 1 );
+		add_action( 'save_post_wp_navigation', array( $this, 'linguator_end_navigation_fallback' ), 10, 0 );
+		add_filter( 'render_block_core/navigation', array( $this, 'linguator_end_navigation_fallback_after_render' ), 10, 1 );
+
 		// Filters menus by language
 		add_filter( 'theme_mod_nav_menu_locations', array( $this, 'nav_menu_locations' ), 20 );
 		add_filter( 'wp_nav_menu_args', array( $this, 'linguator_wp_nav_menu_args' ) );
@@ -55,6 +76,68 @@ class Linguator_Frontend_Nav_Menu extends Linguator_Nav_Menu {
 			add_filter( 'wp_nav_menu_args', array( $this, 'linguator_filter_args_before_customizer' ) );
 			add_filter( 'wp_nav_menu_args', array( $this, 'linguator_filter_args_after_customizer' ), 2000 );
 		}
+	}
+
+	/**
+	 * Re-encodes square brackets in the links of language switcher menu items rendered by the core Navigation block.
+	 *
+	 * Core converts classic menu items to `core/navigation-link` blocks and may rawurldecode their URL
+	 * (`block_core_navigation_link_maybe_urldecode()`), which would expose shortcode brackets to `do_shortcode()`.
+	 *
+	 * @since 2.3.1
+	 *
+	 * @param string $block_content Rendered block content.
+	 * @param array  $block         Parsed block.
+	 * @return string
+	 */
+	public function linguator_encode_switcher_block_links( $block_content, $block ) {
+		$class_name = isset( $block['attrs']['className'] ) && is_string( $block['attrs']['className'] ) ? $block['attrs']['className'] : '';
+
+		if ( ! in_array( 'linguator-item', explode( ' ', $class_name ), true ) ) {
+			return $block_content;
+		}
+
+		return \linguator_encode_links_brackets( $block_content );
+	}
+
+	/**
+	 * Flags that core may now convert a classic menu to a stored `wp_navigation` post.
+	 *
+	 * Core applies `wp_navigation_should_create_fallback` in `WP_Navigation_Fallback::get_fallback()`
+	 * right before it reads the classic menu items with `wp_get_nav_menu_items()`.
+	 *
+	 * @since 2.3.1
+	 *
+	 * @param bool $create Whether core should create a fallback navigation menu.
+	 * @return bool Unchanged value.
+	 */
+	public function linguator_start_navigation_fallback( $create ) {
+		$this->creating_navigation_fallback = (bool) $create;
+		return $create;
+	}
+
+	/**
+	 * Clears the fallback flag once core saved a `wp_navigation` post.
+	 *
+	 * @since 2.3.1
+	 *
+	 * @return void
+	 */
+	public function linguator_end_navigation_fallback() {
+		$this->creating_navigation_fallback = false;
+	}
+
+	/**
+	 * Clears the fallback flag once a Navigation block is rendered, even when core created no post.
+	 *
+	 * @since 2.3.1
+	 *
+	 * @param string $block_content Rendered block content.
+	 * @return string Unchanged block content.
+	 */
+	public function linguator_end_navigation_fallback_after_render( $block_content ) {
+		$this->creating_navigation_fallback = false;
+		return $block_content;
 	}
 
 	/**
@@ -81,6 +164,11 @@ class Linguator_Frontend_Nav_Menu extends Linguator_Nav_Menu {
 	 */
 	public function wp_get_nav_menu_items( $items ) {
 		if ( empty( $this->curlang ) || empty( LMAT()->links ) ) {
+			return $items;
+		}
+
+		// Keep the `#lmat_switcher` item as is when core stores the menu as a `wp_navigation` post.
+		if ( $this->creating_navigation_fallback ) {
 			return $items;
 		}
 

@@ -289,7 +289,11 @@ class Linguator_Navigation_Language_Switcher_Block extends Linguator_Abstract_La
 			$content_tags->set_attribute( 'lang', $snapshot['locale'] );
 		}
 
-		$overridden_block_content = $content_tags->get_updated_html();
+		/*
+		 * Security: core's `block_core_navigation_link_maybe_urldecode()` may decode `%5B` / `%5D`
+		 * back to raw brackets, which `do_shortcode()` would then parse. Re-encode them in every link.
+		 */
+		$overridden_block_content = \linguator_encode_links_brackets( $content_tags->get_updated_html() );
 
 		return wp_kses(
 			str_replace(

@@ -22,7 +22,7 @@ class Select extends Abstract_Element {
 		$item_atts = sprintf(
 			'lang="%1$s" value="%2$s"%3$s',
 			esc_attr( $this->locale ),
-			esc_url( $this->url ),
+			\linguator_encode_url_brackets( esc_url( $this->url ) ),
 			selected( $this->is_current, true, false )
 		);
 

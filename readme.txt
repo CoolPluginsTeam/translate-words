@@ -5,7 +5,7 @@ Tags: automatic translation, google translate,elementor translation, multilingua
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.2
-Stable tag: 2.3.0
+Stable tag: 2.3.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -256,6 +256,10 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 **Legacy Version:** If you need the previous implementation of Translate Words, you can download the legacy code that was removed in version 2.1.10 from our [GitHub repository](https://github.com/CoolPluginsTeam/translate-words/tree/translate-words-legacy).
 
 == Changelog ==
+
+= Version 2.3.1 | 24 December 2026 =
+* **Fixed:** Improved URL handling in the Language Switcher to prevent unintended shortcode execution.
+* **Fixed:** Security improvements.
 
 = Version 2.3.0 | 23 December 2026 =
 * **Added:** MCP integration to translate and manage your multilingual site from AI assistants.

@@ -256,6 +256,9 @@ abstract class Abstract_Element {
 		} else {
 			$this->url = $url;
 		}
+
+		// Security: every switcher (menu, Elementor, raw API) must get a URL without raw shortcode brackets.
+		$this->url = \linguator_encode_url_brackets( $this->url );
 	}
 
 	/**

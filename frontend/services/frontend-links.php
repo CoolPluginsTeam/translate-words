@@ -216,6 +216,9 @@ class Linguator_Frontend_Links extends Linguator_Links {
 		$url = $this->links_model->switch_language_in_link( $url, $language );
 		$url = $this->links_model->remove_paged_from_link( $url );
 
+		// Security: `add_query_arg()` / `remove_query_arg()` decode query keys, so re-encode brackets.
+		$url = \linguator_encode_url_brackets( $url );
+
 		/**
 		 * Filter the archive url
 		 *
