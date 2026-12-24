@@ -380,7 +380,12 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 				);
 			}
 
-			$reason = 'xml_excluded' === $classification['status'] ? 'excluded' : $classification['reason'];
+			$reason = $classification['reason'];
+
+			// Kept as written by XML and no other reason found.
+			if ( 'xml_excluded' === $classification['status'] && '' === $reason ) {
+				$reason = 'excluded';
+			}
 
 			return array( 'type' => 'note' ) + ( isset( $no_text_messages[ $reason ] ) ? $no_text_messages[ $reason ] : $no_text_messages['auto'] );
 		}
@@ -491,10 +496,10 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 				// Saved custom rules are merged into the engine rules, so they keep working.
 				$result['translated'] = 'xml_rules' === $result['status'] || $result['has_custom'];
 
-				// XML names the block but gives it no text key. Show why it has no text (holds other
-				// blocks, server rendered, saved elsewhere...) unless one of its attributes can hold text.
-				// This only changes the table; the engine rules stay as the XML says.
-				if ( 'xml_no_rules' === $result['status'] && ! $result['translated'] && $block ) {
+				// XML names the block but gives it no text key, or keeps it as written. Show why it has
+				// no text (holds other blocks, server rendered, saved elsewhere...) unless one of its
+				// attributes can hold text. This only changes the table; the engine rules stay as the XML says.
+				if ( in_array( $result['status'], array( 'xml_no_rules', 'xml_excluded' ), true ) && ! $result['translated'] && $block ) {
 					$no_text_blocks   = $this->linguator_get_no_text_blocks();
 					$result['reason'] = array_key_exists( $block_name, $no_text_blocks )
 						? (string) $no_text_blocks[ $block_name ]

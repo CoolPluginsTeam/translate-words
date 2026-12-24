@@ -1387,5 +1387,165 @@
     <!-- No text of their own: countdown labels come from Otter translations, icon list items hold the text. -->
     <gutenberg-block type="themeisle-blocks/countdown" translate="0"/>
     <gutenberg-block type="themeisle-blocks/icon-list" translate="0"/>
+    <!-- Fourth pass, automatic test: every string attribute got a unique test value, the block was saved in the editor and rendered with do_blocks(), then the page text and alt, title, aria-label, placeholder and value attributes were searched for the test values. These blocks showed them. -->
+    <gutenberg-block type="core/accordion" translate="1">
+      <key name="ariaLabel"/>
+    </gutenberg-block>
+    <gutenberg-block type="core/group" translate="1">
+      <key name="ariaLabel"/>
+    </gutenberg-block>
+    <gutenberg-block type="core/navigation" translate="1">
+      <key name="ariaLabel"/>
+    </gutenberg-block>
+    <gutenberg-block type="generateblocks/image" translate="1">
+      <key name="alt"/>
+      <key name="title"/>
+    </gutenberg-block>
+    <gutenberg-block type="stackable/call-to-action" translate="1">
+      <key name="blockLinkTitle"/>
+    </gutenberg-block>
+    <gutenberg-block type="stackable/card" translate="1">
+      <key name="imageAlt"/>
+      <key name="blockLinkTitle"/>
+    </gutenberg-block>
+    <gutenberg-block type="stackable/icon-box" translate="1">
+      <key name="blockLinkTitle"/>
+    </gutenberg-block>
+    <gutenberg-block type="stackable/image-box" translate="1">
+      <key name="blockLinkTitle"/>
+    </gutenberg-block>
+    <gutenberg-block type="stackable/notification" translate="1">
+      <key name="blockLinkTitle"/>
+    </gutenberg-block>
+    <gutenberg-block type="stackable/pricing-box" translate="1">
+      <key name="blockLinkTitle"/>
+    </gutenberg-block>
+    <gutenberg-block type="stackable/team-member" translate="1">
+      <key name="blockLinkTitle"/>
+    </gutenberg-block>
+    <gutenberg-block type="stackable/testimonial" translate="1">
+      <key name="blockLinkTitle"/>
+    </gutenberg-block>
+    <!-- Same test, run twice (default settings, then every on or off setting turned on): the block rendered markup but none of the test values showed as text. -->
+    <gutenberg-block type="coblocks/accordion" translate="0"/>
+    <gutenberg-block type="coblocks/buttons" translate="0"/>
+    <gutenberg-block type="coblocks/column" translate="0"/>
+    <gutenberg-block type="coblocks/dynamic-separator" translate="0"/>
+    <gutenberg-block type="coblocks/faq" translate="0"/>
+    <gutenberg-block type="coblocks/feature" translate="0"/>
+    <gutenberg-block type="coblocks/features" translate="0"/>
+    <gutenberg-block type="coblocks/food-and-drinks" translate="0"/>
+    <gutenberg-block type="coblocks/hero" translate="0"/>
+    <gutenberg-block type="coblocks/icon" translate="0"/>
+    <gutenberg-block type="coblocks/pricing-table" translate="0"/>
+    <gutenberg-block type="coblocks/row" translate="0"/>
+    <gutenberg-block type="coblocks/services" translate="0"/>
+    <gutenberg-block type="coblocks/shape-divider" translate="0"/>
+    <gutenberg-block type="coblocks/social" translate="0"/>
+    <gutenberg-block type="coblocks/social-profiles" translate="0"/>
+    <gutenberg-block type="core/accordion-item" translate="0"/>
+    <gutenberg-block type="core/accordion-panel" translate="0"/>
+    <gutenberg-block type="core/archives" translate="0"/>
+    <gutenberg-block type="core/avatar" translate="0"/>
+    <gutenberg-block type="core/breadcrumbs" translate="0"/>
+    <gutenberg-block type="core/buttons" translate="0"/>
+    <gutenberg-block type="core/calendar" translate="0"/>
+    <gutenberg-block type="core/comments" translate="0"/>
+    <gutenberg-block type="core/latest-comments" translate="0"/>
+    <gutenberg-block type="core/latest-posts" translate="0"/>
+    <gutenberg-block type="core/loginout" translate="0"/>
+    <gutenberg-block type="core/post-author-biography" translate="0"/>
+    <gutenberg-block type="core/post-author-name" translate="0"/>
+    <gutenberg-block type="core/post-comments" translate="0"/>
+    <gutenberg-block type="core/post-comments-count" translate="0"/>
+    <gutenberg-block type="core/post-comments-form" translate="0"/>
+    <gutenberg-block type="core/post-comments-link" translate="0"/>
+    <gutenberg-block type="core/post-content" translate="0"/>
+    <gutenberg-block type="core/post-date" translate="0"/>
+    <gutenberg-block type="core/post-template" translate="0"/>
+    <gutenberg-block type="core/post-time-to-read" translate="0"/>
+    <gutenberg-block type="core/post-title" translate="0"/>
+    <gutenberg-block type="core/query" translate="0"/>
+    <gutenberg-block type="core/query-title" translate="0"/>
+    <gutenberg-block type="core/query-total" translate="0"/>
+    <gutenberg-block type="core/rss" translate="0"/>
+    <gutenberg-block type="core/site-logo" translate="0"/>
+    <gutenberg-block type="core/site-title" translate="0"/>
+    <gutenberg-block type="core/social-links" translate="0"/>
+    <gutenberg-block type="core/tab-panels" translate="0"/>
+    <gutenberg-block type="core/tabs" translate="0"/>
+    <gutenberg-block type="core/terms-query" translate="0"/>
+    <gutenberg-block type="essential-blocks/advanced-navigation" translate="0"/>
+    <gutenberg-block type="essential-blocks/lottie-animation" translate="0"/>
+    <gutenberg-block type="essential-blocks/nft-gallery" translate="0"/>
+    <gutenberg-block type="essential-blocks/tab" translate="0"/>
+    <gutenberg-block type="getwid/accordion" translate="0"/>
+    <gutenberg-block type="getwid/advanced-spacer" translate="0"/>
+    <gutenberg-block type="getwid/anchor" translate="0"/>
+    <gutenberg-block type="getwid/button-group" translate="0"/>
+    <gutenberg-block type="getwid/circle-progress-bar" translate="0"/>
+    <gutenberg-block type="getwid/content-slider" translate="0"/>
+    <gutenberg-block type="getwid/content-slider-slide" translate="0"/>
+    <gutenberg-block type="getwid/content-timeline" translate="0"/>
+    <gutenberg-block type="getwid/countdown" translate="0"/>
+    <gutenberg-block type="getwid/custom-post-type" translate="0"/>
+    <gutenberg-block type="getwid/icon" translate="0"/>
+    <gutenberg-block type="getwid/icon-box" translate="0"/>
+    <gutenberg-block type="getwid/map" translate="0"/>
+    <gutenberg-block type="getwid/media-text-slider" translate="0"/>
+    <gutenberg-block type="getwid/media-text-slider-slide" translate="0"/>
+    <gutenberg-block type="getwid/post-carousel" translate="0"/>
+    <gutenberg-block type="getwid/post-slider" translate="0"/>
+    <gutenberg-block type="getwid/recent-posts" translate="0"/>
+    <gutenberg-block type="getwid/section" translate="0"/>
+    <gutenberg-block type="getwid/tabs" translate="0"/>
+    <gutenberg-block type="getwid/template-post-custom-field" translate="0"/>
+    <gutenberg-block type="getwid/template-post-title" translate="0"/>
+    <gutenberg-block type="getwid/toggle" translate="0"/>
+    <gutenberg-block type="kadence/googlemaps" translate="0"/>
+    <gutenberg-block type="kadence/header-container-desktop" translate="0"/>
+    <gutenberg-block type="kadence/header-container-tablet" translate="0"/>
+    <gutenberg-block type="kadence/header-row" translate="0"/>
+    <gutenberg-block type="kadence/header-section" translate="0"/>
+    <gutenberg-block type="kadence/identity" translate="0"/>
+    <gutenberg-block type="kadence/show-more" translate="0"/>
+    <gutenberg-block type="kadence/table-data" translate="0"/>
+    <gutenberg-block type="kadence/table-row" translate="0"/>
+    <gutenberg-block type="kadence/vector" translate="0"/>
+    <gutenberg-block type="linguator/language-switcher" translate="0"/>
+    <gutenberg-block type="linguator/navigation-language-switcher" translate="0"/>
+    <gutenberg-block type="stackable/accordion" translate="0"/>
+    <gutenberg-block type="stackable/blockquote" translate="0"/>
+    <gutenberg-block type="stackable/button-group" translate="0"/>
+    <gutenberg-block type="stackable/divider" translate="0"/>
+    <gutenberg-block type="stackable/expand" translate="0"/>
+    <gutenberg-block type="stackable/horizontal-scroller" translate="0"/>
+    <gutenberg-block type="stackable/icon-label" translate="0"/>
+    <gutenberg-block type="stackable/map" translate="0"/>
+    <gutenberg-block type="stackable/price" translate="0"/>
+    <gutenberg-block type="stackable/spacer" translate="0"/>
+    <gutenberg-block type="themeisle-blocks/about-author" translate="0"/>
+    <gutenberg-block type="themeisle-blocks/accordion" translate="0"/>
+    <gutenberg-block type="themeisle-blocks/advanced-column" translate="0"/>
+    <gutenberg-block type="themeisle-blocks/advanced-columns" translate="0"/>
+    <gutenberg-block type="themeisle-blocks/button-group" translate="0"/>
+    <gutenberg-block type="themeisle-blocks/content-slider" translate="0"/>
+    <gutenberg-block type="themeisle-blocks/form-captcha" translate="0"/>
+    <gutenberg-block type="themeisle-blocks/form-nonce" translate="0"/>
+    <gutenberg-block type="themeisle-blocks/modal" translate="0"/>
+    <gutenberg-block type="themeisle-blocks/plugin-cards" translate="0"/>
+    <gutenberg-block type="themeisle-blocks/popup" translate="0"/>
+    <gutenberg-block type="themeisle-blocks/posts-grid" translate="0"/>
+    <gutenberg-block type="themeisle-blocks/pricing" translate="0"/>
+    <gutenberg-block type="themeisle-blocks/service" translate="0"/>
+    <gutenberg-block type="themeisle-blocks/tabs" translate="0"/>
+    <gutenberg-block type="themeisle-blocks/testimonials" translate="0"/>
+    <gutenberg-block type="themeisle-blocks/timeline" translate="0"/>
+    <gutenberg-block type="ub/content-filter-entry-block" translate="0"/>
+    <gutenberg-block type="ub/content-toggle-block" translate="0"/>
+    <gutenberg-block type="ub/divider" translate="0"/>
+    <gutenberg-block type="ub/expand" translate="0"/>
+    <gutenberg-block type="ub/tab-block" translate="0"/>
+    <gutenberg-block type="yoast-seo/breadcrumbs" translate="0"/>
   </gutenberg-blocks>
 </wpml-config>
