@@ -31,6 +31,46 @@ function linguator_is_cache_active() {
 }
 
 /**
+ * Encodes square brackets in a URL so it can never be parsed as a shortcode.
+ *
+ * Must be applied right before the URL is printed, after any core decoding
+ * (`add_query_arg()`, `block_core_navigation_link_maybe_urldecode()`, `esc_url()`),
+ * because those can turn `%5B` / `%5D` back into raw brackets.
+ *
+ * @since 2.3.1
+ *
+ * @param string $url URL to encode.
+ * @return string URL without raw square brackets.
+ */
+function linguator_encode_url_brackets( $url ) {
+	return str_replace( array( '[', ']' ), array( '%5B', '%5D' ), (string) $url );
+}
+
+/**
+ * Encodes square brackets in the href of every link of an HTML fragment.
+ *
+ * Used on rendered `core/navigation-link` blocks, because core may rawurldecode the link URL
+ * (`block_core_navigation_link_maybe_urldecode()`) after Linguator built it.
+ *
+ * @since 2.3.1
+ *
+ * @param string $html HTML fragment.
+ * @return string HTML fragment without raw square brackets in link hrefs.
+ */
+function linguator_encode_links_brackets( $html ) {
+	$tags = new WP_HTML_Tag_Processor( (string) $html );
+
+	while ( $tags->next_tag( array( 'tag_name' => 'a' ) ) ) {
+		$href = $tags->get_attribute( 'href' );
+		if ( is_string( $href ) ) {
+			$tags->set_attribute( 'href', linguator_encode_url_brackets( $href ) );
+		}
+	}
+
+	return $tags->get_updated_html();
+}
+
+/**
  * Get the the current requested url
  *
  *  
