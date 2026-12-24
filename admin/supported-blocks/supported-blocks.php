@@ -49,6 +49,35 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 		const WPML_CACHE_KEY = 'lmat_wpml_blocks_rules';
 
 		/**
+		 * Option that stores the block scan results (not autoloaded).
+		 *
+		 * @var string
+		 */
+		const SCAN_OPTION = 'lmat_block_scan_results';
+
+		/**
+		 * Nonce action, AJAX action and query argument of the block scan.
+		 *
+		 * @var string
+		 */
+		const SCAN_ACTION = 'lmat_scan_blocks';
+
+		/**
+		 * Query argument that limits a scan to one block.
+		 *
+		 * @since 2.3.0
+		 * @var string
+		 */
+		const SCAN_BLOCK_ARG = 'lmat_scan_block';
+
+		/**
+		 * Block scan results for this request (see linguator_get_scan_results()).
+		 *
+		 * @var array|null
+		 */
+		private $scan_results = null;
+
+		/**
 		 * Parsed WPML XML data for this request (see linguator_parse_wpml_config_blocks()).
 		 *
 		 * @var array|null
@@ -108,6 +137,8 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 			add_action( 'activated_plugin', array( $this, 'linguator_clear_wpml_blocks_cache' ) );
 			add_action( 'deactivated_plugin', array( $this, 'linguator_clear_wpml_blocks_cache' ) );
 			add_action( 'switch_theme', array( $this, 'linguator_clear_wpml_blocks_cache' ) );
+			add_action( 'admin_enqueue_scripts', array( $this, 'linguator_enqueue_block_scan' ), 20, 1 );
+			add_action( 'wp_ajax_' . self::SCAN_ACTION, array( $this, 'linguator_ajax_scan_blocks' ) );
 		}
 
 		/*
@@ -171,6 +202,11 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 		 * Render the support blocks page.
 		 */
 		public function render_supported_blocks_page() {
+			$pending_scan = count( $this->linguator_get_blocks_needing_scan() );
+
+			if ( $pending_scan > 0 ) {
+				$this->linguator_enqueue_scan_popup();
+			}
 			?>
 		<div class="lmat-custom-data-table-wrapper">
             <header class="lmat-page-heading">
@@ -194,9 +230,22 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 						<option value="all"><?php esc_html_e( 'All', 'translate-words' ); ?></option>
 						<option value="supported"><?php esc_html_e( 'Supported Blocks', 'translate-words' ); ?></option>
 						<option value="unsupported"><?php esc_html_e( 'Unsupported Blocks', 'translate-words' ); ?></option>
-						<option value="no text"><?php esc_html_e( 'No text to translate', 'translate-words' ); ?></option>
+						<option value="no-text"><?php esc_html_e( 'No text to translate', 'translate-words' ); ?></option>
+						<?php if ( $pending_scan > 0 ) : ?>
+							<option value="needs-scan"><?php esc_html_e( 'Not scanned', 'translate-words' ); ?></option>
+						<?php endif; ?>
 					</select>
 				</div>
+				<?php if ( $pending_scan > 0 ) : ?>
+					<div class="lmat-filter-tab lmat-scan-blocks-tab">
+						<a class="button button-primary" data-lmat-scan="all" href="<?php echo esc_url( $this->linguator_get_scan_url() ); ?>">
+							<?php
+							/* translators: %d: number of blocks. */
+							echo esc_html( sprintf( _n( 'Scan %d block', 'Scan %d blocks', $pending_scan, 'translate-words' ), $pending_scan ) );
+							?>
+						</a>
+					</div>
+				<?php endif; ?>
 			</div>
 			<div class="lmat-custom-table-section">
 				<div class="lmat-custom-table-lists">
@@ -277,6 +326,7 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 				'supported'   => __( 'Supported', 'translate-words' ),
 				'unsupported' => __( 'Unsupported', 'translate-words' ),
 				'no-text'     => __( 'No text', 'translate-words' ),
+				'needs-scan'  => __( 'Not scanned', 'translate-words' ),
 			);
 
 			// Blocks with nothing to translate go after the others, so the useful rows come first.
@@ -306,12 +356,15 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 				echo '<td>' . esc_html( (string) $s_no++ ) . '</td>';
 				echo '<td>' . esc_html( $row['name'] ) . '</td>';
 				echo '<td>' . esc_html( $row['title'] ) . '</td>';
-				echo '<td>' . esc_html( $row['label'] ) . '</td>';
+				// The status filter searches this fixed key, so it works in every admin language.
+				echo '<td data-search="' . esc_attr( $row['status'] ) . '">' . esc_html( $row['label'] ) . '</td>';
 
 				if ( 'note' === $row['action']['type'] ) {
 					echo '<td><span class="lmat-block-no-text-note" tabindex="0" data-tip="' . esc_attr( $row['action']['tip'] ) . '" aria-label="' . esc_attr( $row['action']['label'] . '. ' . $row['action']['tip'] ) . '">';
 					echo '<span class="dashicons dashicons-info-outline" aria-hidden="true"></span>' . esc_html( $row['action']['label'] );
 					echo '</span></td>';
+				} elseif ( 'scan' === $row['action']['type'] ) {
+					echo '<td><a data-lmat-scan="' . esc_attr( $row['name'] ) . '" href="' . esc_url( $this->linguator_get_scan_url( $row['name'] ) ) . '">' . esc_html( $row['action']['label'] ) . '</a></td>';
 				} else {
 					$modify_url = add_query_arg(
 						array(
@@ -332,22 +385,28 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 		 * Maps a classification to the row status used for the table text, filter and CSS.
 		 *
 		 * - supported: the translation engine has rules (WPML XML or saved custom rules);
-		 * - no-text: excluded with translate="0" in WPML XML, or detection found nothing to translate;
+		 * - needs-scan: no XML, no saved rule and no scan result yet;
+		 * - no-text: excluded with translate="0" in WPML XML, or the scan found nothing to translate;
 		 * - unsupported: everything else, so a rule can be added.
 		 *
 		 * @param array $classification Result of linguator_classify_block().
-		 * @return string One of supported, unsupported, no-text.
+		 * @return string One of supported, unsupported, no-text, needs-scan.
 		 */
 		private function linguator_get_row_status( array $classification ) {
-			if ( $classification['translated'] ) {
+			if ( $classification['translated'] || ! empty( $classification['xml_enabled'] ) ) {
 				return 'supported';
+			}
+
+			// Nothing decides this block yet: it has to be scanned once.
+			if ( ! empty( $classification['needs_scan'] ) ) {
+				return 'needs-scan';
 			}
 
 			if ( in_array( $classification['status'], array( 'xml_excluded', 'not_translatable' ), true ) ) {
 				return 'no-text';
 			}
 
-			// Named in XML without a text key, and detection found a reason it holds no text.
+			// Named in XML without a text key, and the scan found no text in it.
 			if ( 'xml_no_rules' === $classification['status'] && '' !== $classification['reason'] ) {
 				return 'no-text';
 			}
@@ -363,7 +422,7 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 		 * @param array  $classification   Result of linguator_classify_block().
 		 * @param string $row_status       Result of linguator_get_row_status().
 		 * @param array  $no_text_messages Messages from linguator_get_no_text_messages().
-		 * @return array{type: string, label: string, tip?: string} A link (type link) or a hint (type note).
+		 * @return array{type: string, label: string, tip?: string} A link (type link), a scan link (type scan) or a hint (type note).
 		 */
 		private function linguator_get_row_action( array $classification, $row_status, array $no_text_messages ) {
 			if ( 'supported' === $row_status ) {
@@ -377,6 +436,13 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 				return array(
 					'type'  => 'link',
 					'label' => __( 'Add', 'translate-words' ),
+				);
+			}
+
+			if ( 'needs-scan' === $row_status ) {
+				return array(
+					'type'  => 'scan',
+					'label' => __( 'Scan', 'translate-words' ),
 				);
 			}
 
@@ -423,7 +489,7 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 				),
 				'code'        => array(
 					'label' => __( 'Code only', 'translate-words' ),
-					'tip'   => __( 'This block holds code or a shortcode. It is kept as written so it keeps working.', 'translate-words' ),
+					'tip'   => __( 'This block holds code, raw HTML or a shortcode. It is kept as written so it keeps working.', 'translate-words' ),
 				),
 				'placeholder' => array(
 					'label' => __( 'Placeholder', 'translate-words' ),
@@ -455,10 +521,15 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 		 *     has_custom: bool,
 		 *     reason: string,
 		 *     attributes: string[],
+		 *     needs_scan: bool,
+		 *     xml_enabled: bool,
+		 *     scan_rule: array<string, mixed>,
 		 *     excluded_keys: string[]
-		 * } Source is wpml_xml, custom or auto. Status is xml_rules, xml_excluded, xml_no_rules, custom,
-		 *   translatable, potentially_translatable, needs_review or not_translatable. Translated tells
-		 *   whether the translation engine receives rules for the block.
+		 * } Source is wpml_xml, custom, scan (rules from the block's own text attributes) or auto. Status is xml_rules, xml_excluded, xml_no_rules, custom,
+		 *   translatable, needs_review, needs_scan or not_translatable. Translated tells whether the
+		 *   translation engine receives rules for the block. The needs_scan key is true while the block
+		 *   waits for its first scan. The xml_enabled key is true when XML sets translate="1" for the
+		 *   block without a usable text key; the list then shows it as supported.
 		 */
 		public function linguator_classify_block( $block_name, $block = null ) {
 			$block_name = (string) $block_name;
@@ -478,6 +549,9 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 				'has_custom'    => isset( $custom[ $block_name ] ),
 				'reason'        => '',
 				'attributes'    => array(),
+				'needs_scan'    => false,
+				'xml_enabled'   => false,
+				'scan_rule'     => array(),
 				'excluded_keys' => isset( $xml_data['excluded_keys'][ $block_name ] ) ? $xml_data['excluded_keys'][ $block_name ] : array(),
 			);
 
@@ -496,14 +570,35 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 				// Saved custom rules are merged into the engine rules, so they keep working.
 				$result['translated'] = 'xml_rules' === $result['status'] || $result['has_custom'];
 
-				// XML names the block but gives it no text key, or keeps it as written. Show why it has
-				// no text (holds other blocks, server rendered, saved elsewhere...) unless one of its
-				// attributes can hold text. This only changes the table; the engine rules stay as the XML says.
-				if ( in_array( $result['status'], array( 'xml_no_rules', 'xml_excluded' ), true ) && ! $result['translated'] && $block ) {
-					$no_text_blocks   = $this->linguator_get_no_text_blocks();
-					$result['reason'] = array_key_exists( $block_name, $no_text_blocks )
-						? (string) $no_text_blocks[ $block_name ]
-						: $this->linguator_detect_no_text_reason( $block, $this->linguator_get_cached_parent_block_names( true ) );
+				// The lines below only change the table; the engine rules stay as the XML says.
+				if ( ! $result['translated'] && $block ) {
+					$no_text_blocks = $this->linguator_get_no_text_blocks();
+					$parents        = $this->linguator_get_cached_parent_block_names( true );
+
+					if ( isset( $no_text_blocks[ $block_name ] ) && '' !== $no_text_blocks[ $block_name ] ) {
+						$result['reason'] = (string) $no_text_blocks[ $block_name ];
+					} elseif ( 'xml_excluded' === $result['status'] ) {
+						// Kept as written: show why it has no text, unless the block declares text of its own.
+						$result['reason'] = $this->linguator_has_declared_text( $block ) ? '' : $this->linguator_detect_no_text_reason( $block, $parents );
+					} elseif ( 'xml_no_rules' === $result['status'] && ! in_array( $block_name, $this->linguator_get_excluded_xpath_blocks(), true ) ) {
+						// XML turns translation on for the block (translate="1") without a text key the engine
+						// can use: its saved HTML is translated as it is, so the list shows it as supported.
+						$result['xml_enabled'] = true;
+					} elseif ( 'xml_no_rules' === $result['status'] ) {
+						// Its only XML rule is ignored on purpose (see linguator_get_excluded_xpath_blocks()):
+						// the scan tells whether it shows text.
+						$scan = $this->linguator_get_scan_verdict( $block );
+
+						if ( '' === $scan['verdict'] ) {
+							$result['needs_scan'] = true;
+						} elseif ( 'none' === $scan['verdict'] ) {
+							$result['reason'] = $this->linguator_detect_no_text_reason( $block, $parents );
+						} elseif ( 'unknown' === $scan['verdict'] ) {
+							$result['reason'] = $this->linguator_get_unrendered_reason( $block, $parents );
+						} else {
+							$result['attributes'] = $scan['attributes'];
+						}
+					}
 				}
 
 				return $result;
@@ -518,14 +613,98 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 				return $result;
 			}
 
-			// 3. No XML and no custom rules: automatic detection (advisory only, never sent to the engine).
+			// 3. No XML and no custom rules: the block's own data or its saved scan result.
 			if ( ! $block ) {
 				$result['status'] = 'needs_review';
 
 				return $result;
 			}
 
-			return array_merge( $result, $this->linguator_detect_block_translatability( $block ) );
+			$result = array_merge( $result, $this->linguator_detect_block_translatability( $block ) );
+
+			// Text attributes found for the block become its engine rules (see linguator_get_scan_rules()).
+			if ( 'translatable' === $result['status'] ) {
+				$result['scan_rule'] = $this->linguator_paths_to_rule( $result['attributes'] );
+
+				if ( ! empty( $result['scan_rule'] ) ) {
+					$result['source']     = 'scan';
+					$result['translated'] = true;
+				}
+			}
+
+			return $result;
+		}
+
+		/**
+		 * Turns attribute paths of a scan into the rule shape the translation engine reads.
+		 *
+		 * Paths use a slash between levels and a star in place of a list item: title or
+		 * button/label, and for a list items, star, text. A path that ends in a list item (a list of plain strings) is left out,
+		 * because the rule shape has no form for it.
+		 *
+		 * @since 2.3.0
+		 *
+		 * @param string[] $paths Attribute paths.
+		 * @return array<string, mixed> Attribute rules, e.g. title => true, items => [ [ text => true ] ].
+		 */
+		private function linguator_paths_to_rule( array $paths ) {
+			$rule = array();
+
+			foreach ( $paths as $path ) {
+				$segments = explode( '/', (string) $path );
+
+				if ( in_array( '', $segments, true ) || '*' === $segments[0] || '*' === end( $segments ) ) {
+					continue;
+				}
+
+				$node = &$rule;
+				$last = count( $segments ) - 1;
+
+				foreach ( $segments as $index => $segment ) {
+					$key = '*' === $segment ? 0 : $segment;
+
+					if ( $index === $last ) {
+						if ( ! isset( $node[ $key ] ) ) {
+							$node[ $key ] = true;
+						}
+
+						break;
+					}
+
+					if ( ! isset( $node[ $key ] ) || ! is_array( $node[ $key ] ) ) {
+						$node[ $key ] = array();
+					}
+
+					$node = &$node[ $key ];
+				}
+
+				unset( $node );
+			}
+
+			return $rule;
+		}
+
+		/**
+		 * Engine rules for blocks that no WPML XML file and no custom rule describes, taken from the
+		 * text attributes their own data declares or the block scan found.
+		 *
+		 * WPML XML and custom rules are never changed by these: a block gets a rule here only when
+		 * neither of them names it.
+		 *
+		 * @since 2.3.0
+		 *
+		 * @return array<string, array{attributes: array<string, mixed>}> Rules by block name.
+		 */
+		private function linguator_get_scan_rules() {
+			$rules = array();
+
+			foreach ( $this->linguator_get_block_classifications() as $name => $classification ) {
+				if ( 'scan' === $classification['source'] && ! empty( $classification['scan_rule'] ) ) {
+					$rules[ $name ] = array( 'attributes' => $classification['scan_rule'] );
+				}
+			}
+
+			return $rules;
 		}
 
 		/**
@@ -554,143 +733,85 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 		}
 
 		/**
-		 * Automatic detection for a block that no WPML XML file and no custom rule describes.
+		 * Result for a block that no WPML XML file and no custom rule describes.
 		 *
-		 * Results:
-		 * - translatable: an attribute is read from the block markup, has role content, or is named like text;
-		 * - potentially_translatable: only plain strings with no clear signal, or text found in nested schemas;
-		 * - needs_review: objects or arrays without a schema that may hold text, or nothing could be decided;
-		 * - not_translatable: linguator_detect_no_text_reason() found a reason (container, layout, code...).
+		 * Nothing is guessed from attribute names. The answer comes from the block's own data or from
+		 * the saved scan (see linguator_get_scan_verdict()):
+		 * - translatable: the block declares text, or the scan saw one of its attributes as text on the page;
+		 * - not_translatable: the scan saw no text, or the block has no attributes of its own;
+		 * - not_translatable also covers a block the scan could not render when it is built on the
+		 *   server or holds child blocks (see linguator_get_unrendered_reason());
+		 * - needs_review: the scan could not render the block and nothing else explains it, so a person decides;
+		 * - needs_scan: not scanned yet.
 		 *
 		 * @since 2.3.0
 		 *
 		 * @param \WP_Block_Type $block Registered block type.
-		 * @return array{status: string, reason: string, attributes: string[]}
+		 * @return array{status: string, reason: string, attributes: string[], needs_scan: bool}
 		 */
 		private function linguator_detect_block_translatability( $block ) {
 			$block_name     = (string) $block->name;
 			$no_text_blocks = $this->linguator_get_no_text_blocks();
-			$scan           = $this->linguator_scan_text_attributes( $this->linguator_get_content_attributes( $block ), $block->is_dynamic() );
-			$text           = array_merge( $scan['strong'], $scan['weak'] );
+			$result         = array(
+				'status'     => 'needs_review',
+				'reason'     => '',
+				'attributes' => array(),
+				'needs_scan' => false,
+			);
 
-			// The filter list wins; an empty reason there forces the block back to an action.
-			$reason = array_key_exists( $block_name, $no_text_blocks )
-				? (string) $no_text_blocks[ $block_name ]
-				: $this->linguator_detect_no_text_reason( $block, $this->linguator_get_cached_parent_block_names() );
-
-			if ( '' === $reason ) {
-				if ( ! empty( $scan['strong'] ) ) {
-					$status = 'translatable';
-				} elseif ( ! empty( $scan['weak'] ) ) {
-					$status = 'potentially_translatable';
-				} else {
-					$status = 'needs_review';
+			// The filter list wins; an empty reason there forces the block back to an Add action.
+			if ( array_key_exists( $block_name, $no_text_blocks ) ) {
+				if ( '' !== (string) $no_text_blocks[ $block_name ] ) {
+					$result['status'] = 'not_translatable';
+					$result['reason'] = (string) $no_text_blocks[ $block_name ];
 				}
 
-				return array(
-					'status'     => $status,
-					'reason'     => '',
-					'attributes' => ! empty( $scan['strong'] ) ? $scan['strong'] : array_merge( $scan['weak'], $scan['review'] ),
-				);
+				return $result;
 			}
 
-			// Top level attributes gave a reason, but nested schemas or untyped lists may still hold text.
-			if ( $scan['nested'] && ! empty( $text ) ) {
-				return array(
-					'status'     => 'potentially_translatable',
-					'reason'     => $reason,
-					'attributes' => $text,
-				);
+			$scan = $this->linguator_get_scan_verdict( $block );
+
+			if ( '' === $scan['verdict'] ) {
+				$result['status']     = 'needs_scan';
+				$result['needs_scan'] = true;
+			} elseif ( 'none' === $scan['verdict'] ) {
+				$result['status'] = 'not_translatable';
+				$result['reason'] = $this->linguator_detect_no_text_reason( $block, $this->linguator_get_cached_parent_block_names() );
+			} elseif ( 'text' === $scan['verdict'] ) {
+				$result['status']     = 'translatable';
+				$result['attributes'] = $scan['attributes'];
+			} elseif ( 'markup' === $scan['verdict'] ) {
+				// Shown on the page, but printed as HTML code: a person decides whether it is text.
+				$result['attributes'] = $scan['attributes'];
+			} else {
+				$reason = $this->linguator_get_unrendered_reason( $block, $this->linguator_get_cached_parent_block_names() );
+
+				if ( '' !== $reason ) {
+					$result['status'] = 'not_translatable';
+					$result['reason'] = $reason;
+				}
 			}
 
-			if ( ! empty( $scan['review'] ) && ! array_key_exists( $block_name, $no_text_blocks ) ) {
-				return array(
-					'status'     => 'needs_review',
-					'reason'     => $reason,
-					'attributes' => $scan['review'],
-				);
-			}
-
-			return array(
-				'status'     => 'not_translatable',
-				'reason'     => $reason,
-				'attributes' => array(),
-			);
+			return $result;
 		}
 
 		/**
-		 * Walks block attribute schemas, including object properties, array items and query sources.
+		 * Reason for a block the scan could not render (it printed nothing without real page data).
+		 *
+		 * Only the block's own registration data is used: a block built on the server or one that
+		 * holds child blocks gets that reason. Any other block returns an empty string, so it keeps
+		 * its Add action and a person decides.
 		 *
 		 * @since 2.3.0
 		 *
-		 * @param array    $attributes Attribute schemas keyed by name.
-		 * @param bool     $is_dynamic Whether the block is rendered on the server.
-		 * @param string[] $path       Parent path, for nested schemas.
-		 * @param int      $depth      Recursion depth.
-		 * @return array{strong: string[], weak: string[], review: string[], nested: bool} Attribute paths by
-		 *         confidence; nested tells whether text was found below the top level.
+		 * @param \WP_Block_Type      $block   Registered block type.
+		 * @param array<string, bool> $parents Block names that other blocks declare as parent or ancestor.
+		 * @return string Reason key (container or dynamic), or an empty string.
 		 */
-		private function linguator_scan_text_attributes( array $attributes, $is_dynamic, array $path = array(), $depth = 0 ) {
-			$found = array(
-				'strong' => array(),
-				'weak'   => array(),
-				'review' => array(),
-				'nested' => false,
-			);
+		private function linguator_get_unrendered_reason( $block, $parents ) {
+			$reason = $this->linguator_detect_no_text_reason( $block, $parents );
 
-			foreach ( $attributes as $key => $attribute ) {
-				if ( ! is_array( $attribute ) || ( isset( $attribute['role'] ) && 'local' === $attribute['role'] ) ) {
-					continue;
-				}
-
-				$key   = (string) $key;
-				$label = implode( '.', array_merge( $path, array( $key ) ) );
-				$type  = $this->linguator_text_attribute_signal( $key, $attribute, $is_dynamic );
-
-				if ( 'fallback' === $type ) {
-					$found['weak'][] = $label;
-				} elseif ( '' !== $type ) {
-					$found['strong'][] = $label;
-				}
-
-				if ( '' !== $type && ! empty( $path ) ) {
-					$found['nested'] = true;
-				}
-
-				// A query source is already read from markup as a whole, so it is not walked.
-				if ( '' !== $type || $depth >= 4 ) {
-					continue;
-				}
-
-				$children   = null;
-				$child_path = array_merge( $path, array( $key ) );
-
-				if ( isset( $attribute['properties'] ) && is_array( $attribute['properties'] ) ) {
-					$children = $attribute['properties'];
-				} elseif ( isset( $attribute['items']['properties'] ) && is_array( $attribute['items']['properties'] ) ) {
-					$children     = $attribute['items']['properties'];
-					$child_path[] = '*';
-				}
-
-				if ( null !== $children ) {
-					$nested = $this->linguator_scan_text_attributes( $children, $is_dynamic, $child_path, $depth + 1 );
-
-					$found['strong'] = array_merge( $found['strong'], $nested['strong'] );
-					$found['weak']   = array_merge( $found['weak'], $nested['weak'] );
-					$found['review'] = array_merge( $found['review'], $nested['review'] );
-					$found['nested'] = $found['nested'] || $nested['nested'];
-					continue;
-				}
-
-				$types = isset( $attribute['type'] ) ? (array) $attribute['type'] : array();
-
-				// Objects and arrays with no schema may hold text (FAQ items, slides, tabs), so a person decides.
-				if ( array_intersect( $types, array( 'array', 'object' ) ) && ! preg_match( '/(style|styles|layout|settings|options|config|lock|metadata|ids?|columns|rows|breakpoints|responsive|animation|visibility|query|taxonomy|terms|categories|tags|colors?|gradients?|spacing|border|typography|dimensions|position|media|images?|gallery|icons?|links?|urls?|sizes?|attributes|context|conditions?|rules?|css|padding|margin|radius|shadow|classes|filters|center|space|gap|align|appearance|template|types|parent|background|transparent|tablet|mobile|desktop|synced|width|height|exclude|(padding|margin|border|radius)[a-z]*)$/i', $key ) ) {
-					$found['review'][] = $label;
-				}
-			}
-
-			return $found;
+			return in_array( $reason, array( 'container', 'dynamic' ), true ) ? $reason : '';
 		}
 
 		/**
@@ -776,28 +897,31 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 		/**
 		 * Blocks whose "No text" reason is fixed instead of detected.
 		 *
-		 * Detection reads block attributes, so it cannot tell that a text attribute holds code,
-		 * a formula or a placeholder. Those few core blocks are listed here.
+		 * A scan cannot tell that shown text is code, a formula or a placeholder, or that a block only
+		 * points to content saved elsewhere. Those few core blocks are listed here.
 		 *
 		 * @since 2.3.0
 		 *
-		 * @return array<string, string> Block name => reason. An empty reason forces a Configure or Review action.
+		 * @return array<string, string> Block name => reason. An empty reason forces an Add action.
 		 */
 		private function linguator_get_no_text_blocks() {
 			$blocks = array(
-				'core/code'      => 'code',
-				'core/math'      => 'formula',
-				'core/missing'   => 'placeholder',
-				'core/shortcode' => 'code',
+				'core/block'         => 'separate',
+				'core/code'          => 'code',
+				'core/html'          => 'code',
+				'core/math'          => 'formula',
+				'core/missing'       => 'placeholder',
+				'core/pattern'       => 'separate',
+				'core/shortcode'     => 'code',
+				'core/template-part' => 'separate',
 			);
 
 			/**
 			 * Filters the blocks whose "No text" reason in the Supported Blocks list is fixed.
 			 *
-			 * Other blocks are sorted by linguator_detect_no_text_reason(). Reasons: `container`,
-			 * `layout`, `separate`, `dynamic`, `formula`, `code`, `placeholder`. Use an empty string to
-			 * force a Configure or Review action. Only used by automatic detection: blocks described by
-			 * WPML XML or by a saved rule never reach it.
+			 * Other blocks are decided by the block scan. Reasons: `container`, `layout`, `separate`,
+			 * `dynamic`, `formula`, `code`, `placeholder`. Use an empty string to force an Add action.
+			 * Blocks with WPML XML rules or a saved rule never reach it.
 			 *
 			 * @since 2.3.0
 			 *
@@ -841,25 +965,21 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 		}
 
 		/**
-		 * Sorts a block with no saved rule into a "No text" reason, from its registration data only.
+		 * Why a block that shows no text of its own has none, from its registration data only.
 		 *
-		 * Works for any plugin's blocks. Order of checks:
+		 * Attribute and context names are never read. Order of checks:
 		 * 1. child block people cannot insert, inside server rendered parents only: `dynamic`, the parent fills it;
-		 * 2. any attribute that can hold text: '' (keeps the Add button);
-		 * 3. points to content saved elsewhere (`ref`, `slug`, `formId`...): `separate`;
-		 * 4. reads or provides site data through block context (post, comment, term, query): `dynamic`;
-		 * 5. holds child blocks (parent of insertable blocks, or a saved block with layout support or allowed blocks): `container`;
-		 * 6. rendered on the server: `dynamic`;
-		 * 7. anything else: `layout`.
+		 * 2. holds child blocks (parent of other blocks, or a saved block with layout support or allowed blocks): `container`;
+		 * 3. rendered on the server: `dynamic`;
+		 * 4. anything else: `layout`.
 		 *
 		 * @since 2.3.0
 		 *
 		 * @param \WP_Block_Type      $block   Registered block type.
 		 * @param array<string, true> $parents Names of blocks that other blocks use as parent.
-		 * @return string Reason, or '' when the block may hold text.
+		 * @return string Reason: container, dynamic or layout.
 		 */
 		private function linguator_detect_no_text_reason( $block, $parents ) {
-			$attributes = $this->linguator_get_content_attributes( $block );
 			$is_dynamic = $block->is_dynamic();
 			$supports   = is_array( $block->supports ) ? $block->supports : array();
 
@@ -867,31 +987,8 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 				return 'dynamic';
 			}
 
-			foreach ( $attributes as $key => $attribute ) {
-				if ( $this->linguator_is_text_attribute( (string) $key, $attribute, $is_dynamic ) ) {
-					return '';
-				}
-			}
-
-			foreach ( array_keys( $attributes ) as $key ) {
-				if ( preg_match( '/^(ref|slug|(form|post|menu|template|pattern|block|reusable|popup)_?id)$/i', (string) $key ) ) {
-					return 'separate';
-				}
-			}
-
-			$context = array_merge(
-				is_array( $block->uses_context ) ? $block->uses_context : array(),
-				is_array( $block->provides_context ) ? array_keys( $block->provides_context ) : array()
-			);
-
-			foreach ( $context as $context_key ) {
-				if ( preg_match( '/^(post|comment|term|query|taxonomy)|query/i', (string) $context_key ) ) {
-					return 'dynamic';
-				}
-			}
-
 			// Server rendered blocks also use layout support or allowed blocks for output they build
-			// themselves (Latest Posts grid, Page List items), so for them only insertable child blocks count.
+			// themselves (Latest Posts grid, Page List items), so for them only child blocks count.
 			$holds = isset( $parents[ (string) $block->name ] )
 				|| ( ! $is_dynamic && (
 					! empty( $supports['layout'] )
@@ -936,19 +1033,17 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 		}
 
 		/**
-		 * Block attributes without the ones added by block supports (colors, spacing, aria label...).
+		 * Attribute names that block supports add for design and editor settings. They never hold text.
 		 *
 		 * @since 2.3.0
 		 *
-		 * @param \WP_Block_Type $block Registered block type.
-		 * @return array<string, array>
+		 * @return string[]
 		 */
-		private function linguator_get_content_attributes( $block ) {
-			$support_keys = array(
+		private function linguator_get_support_attribute_keys() {
+			return array(
 				'align',
 				'allowedBlocks',
 				'anchor',
-				'ariaLabel',
 				'backgroundColor',
 				'borderColor',
 				'className',
@@ -963,6 +1058,20 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 				'textAlign',
 				'textColor',
 			);
+		}
+
+		/**
+		 * Block attributes without the design ones added by block supports (colors, spacing, alignment...).
+		 *
+		 * The aria label stays: it is text people read, and it is scanned like any other attribute.
+		 *
+		 * @since 2.3.0
+		 *
+		 * @param \WP_Block_Type $block Registered block type.
+		 * @return array<string, array>
+		 */
+		private function linguator_get_content_attributes( $block ) {
+			$support_keys = $this->linguator_get_support_attribute_keys();
 
 			$attributes = is_array( $block->attributes ) ? $block->attributes : array();
 
@@ -976,77 +1085,676 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 		}
 
 		/**
-		 * Whether one block attribute can hold text that a person wrote.
+		 * Whether the block itself declares that one attribute holds text.
 		 *
-		 * Block data decides first; the attribute name is only a fallback for plain strings:
-		 * - Read from the block markup (`html`, `rich-text`, `text`, `query`, `raw`) or type `rich-text`: yes.
-		 * - Read from an HTML attribute: only `alt`, `title`, `aria-label`, `placeholder` style ones.
-		 * - Not a string, or a string with a fixed list of values (`enum`): no.
-		 * - Fallback, strings named like settings (color, url, size, type, slug, id, target...): no.
-		 *   `role: content` also marks links, ids and targets, so this check runs before it.
-		 * - Strings with `role: content` (WP 6.7+, `__experimentalRole` before): yes.
-		 * - Fallback, strings named like text (label, title, text, caption, heading...): yes.
-		 * - Other strings: yes in saved blocks, no in server rendered blocks, whose strings are mostly options.
+		 * Only block data is read, never the attribute name:
+		 * - read from the block markup as `html`, `rich-text`, `text` or `raw`, or of type `rich-text`: yes;
+		 * - read from an HTML attribute that people read (`alt`, `title`, `aria-label`, `placeholder`): yes;
+		 * - anything else: no. The block scan decides for those.
 		 *
 		 * @since 2.3.0
 		 *
-		 * @param string $key        Attribute name.
+		 * @param string $key        Attribute name (unused, kept for compatibility).
 		 * @param array  $attribute  Attribute schema.
-		 * @param bool   $is_dynamic Whether the block is rendered on the server.
+		 * @param bool   $is_dynamic Whether the block is rendered on the server (unused, kept for compatibility).
 		 * @return bool
 		 */
 		private function linguator_is_text_attribute( $key, $attribute, $is_dynamic ) {
-			return '' !== $this->linguator_text_attribute_signal( $key, $attribute, $is_dynamic );
-		}
-
-		/**
-		 * Why an attribute counts as text, by the rules documented on linguator_is_text_attribute().
-		 *
-		 * @since 2.3.0
-		 *
-		 * @param string $key        Attribute name.
-		 * @param array  $attribute  Attribute schema.
-		 * @param bool   $is_dynamic Whether the block is rendered on the server.
-		 * @return string markup, role or name for a clear signal, fallback for a plain string with no
-		 *                signal, or '' when the attribute is not text.
-		 */
-		private function linguator_text_attribute_signal( $key, $attribute, $is_dynamic ) {
 			$source = isset( $attribute['source'] ) ? (string) $attribute['source'] : '';
 			$types  = isset( $attribute['type'] ) ? (array) $attribute['type'] : array();
 
-			if ( in_array( $source, array( 'html', 'rich-text', 'text', 'query', 'raw' ), true ) || in_array( 'rich-text', $types, true ) ) {
-				return 'markup';
+			if ( in_array( $source, array( 'html', 'rich-text', 'text', 'raw' ), true ) || in_array( 'rich-text', $types, true ) ) {
+				return true;
 			}
 
 			if ( 'attribute' === $source ) {
 				$html_attribute = isset( $attribute['attribute'] ) ? strtolower( (string) $attribute['attribute'] ) : '';
-				return in_array( $html_attribute, array( 'alt', 'title', 'aria-label', 'placeholder', 'value', 'content', 'label' ), true ) ? 'markup' : '';
+
+				return in_array( $html_attribute, array( 'alt', 'title', 'aria-label', 'placeholder' ), true );
 			}
 
-			if ( ! in_array( 'string', $types, true ) || ! empty( $attribute['enum'] ) ) {
-				return '';
+			return false;
+		}
+
+		/**
+		 * Names of the attributes a block declares as text (see linguator_is_text_attribute()).
+		 *
+		 * @since 2.3.0
+		 *
+		 * @param \WP_Block_Type $block Registered block type.
+		 * @return string[]
+		 */
+		private function linguator_get_declared_text_attributes( $block ) {
+			$declared = array();
+
+			foreach ( $this->linguator_get_content_attributes( $block ) as $key => $attribute ) {
+				if ( $this->linguator_is_text_attribute( (string) $key, $attribute, $block->is_dynamic() ) ) {
+					$declared[] = (string) $key;
+				}
 			}
 
-			if ( preg_match( '/(color|gradient|url|href|link|src|ids?|slug|size|width|height|unit|align|alignment|position|style|class|classname|tag|tagname|type|kind|icon|image|anchor|rel|target|format|order|orderby|layout|mode|theme|shadow|border|radius|spacing|opacity|ratio|scale|focal|lock|level|variant|direction|location|area|service|taxonomy|preload|blob|destination|namespace|datetime|separator|placeholder|visibility|ref|hash|key|uuid|version|value|font|weight|transform|animation|effect|speed|delay|duration|css|conditions?|padding|margin|gap|gutter|space|tablet|mobile|desktop|hover|background|transparent|attachment|repeat|blend|behaviou?r|interval|timer|trigger|disableon|lat|lng|skin|language|date|prompt|synced|collapse|arrows|dots|haserror|exclude|iconopen|iconclose|context|parent|center|appearance|classes|filters?|(padding|margin|radius|columnsheight)[a-z]*|onendaction|timer)$/i', $key ) ) {
-				return '';
+			return $declared;
+		}
+
+		/**
+		 * Whether a block declares at least one text attribute.
+		 *
+		 * @since 2.3.0
+		 *
+		 * @param \WP_Block_Type $block Registered block type.
+		 * @return bool
+		 */
+		private function linguator_has_declared_text( $block ) {
+			return ! empty( $this->linguator_get_declared_text_attributes( $block ) );
+		}
+
+		/**
+		 * Saved block scan results, read once per request.
+		 *
+		 * @since 2.3.0
+		 *
+		 * @return array<string, array{r: string, a: string[], h: string}> Block name => result (text, none or
+		 *         unknown), attribute paths seen as text and the fingerprint of the block it was made for.
+		 */
+		private function linguator_get_scan_results() {
+			if ( null === $this->scan_results ) {
+				$results            = get_option( self::SCAN_OPTION, array() );
+				$this->scan_results = is_array( $results ) ? $results : array();
 			}
 
-			$role = '';
-			if ( isset( $attribute['role'] ) ) {
-				$role = (string) $attribute['role'];
-			} elseif ( isset( $attribute['__experimentalRole'] ) ) {
-				$role = (string) $attribute['__experimentalRole'];
+			return $this->scan_results;
+		}
+
+		/**
+		 * Fingerprint of a block's attributes. A scan result is only used while it still matches,
+		 * so a plugin update that changes the block asks for a new scan.
+		 *
+		 * @since 2.3.0
+		 *
+		 * @param \WP_Block_Type $block Registered block type.
+		 * @return string
+		 */
+		private function linguator_get_block_fingerprint( $block ) {
+			// The leading number is the scan version: raise it when the scan itself changes, so saved results are redone.
+			return md5( (string) wp_json_encode( array( 4, $this->linguator_get_content_attributes( $block ), $block->is_dynamic() ) ) );
+		}
+
+		/**
+		 * Tells whether a block shows text of its own, without guessing from attribute names.
+		 *
+		 * Order: no attributes of its own (none), text declared by the block (text), then the saved scan
+		 * result. An empty verdict means the block still has to be scanned.
+		 *
+		 * @since 2.3.0
+		 *
+		 * @param \WP_Block_Type $block Registered block type.
+		 * @return array{verdict: string, attributes: string[]} Verdict is text, none, unknown or ''.
+		 */
+		private function linguator_get_scan_verdict( $block ) {
+			if ( empty( $this->linguator_get_content_attributes( $block ) ) ) {
+				return array(
+					'verdict'    => 'none',
+					'attributes' => array(),
+				);
 			}
 
-			if ( 'content' === $role ) {
-				return 'role';
+			$declared = $this->linguator_get_declared_text_attributes( $block );
+
+			if ( ! empty( $declared ) ) {
+				return array(
+					'verdict'    => 'text',
+					'attributes' => $declared,
+				);
 			}
 
-			if ( preg_match( '/(text|title|label|content|caption|heading|description|desc|byline|prefix|suffix|citation|summary|message|alt|subtitle|name|quote|question|answer|note|tooltip|badge|cta|button)$/i', $key ) ) {
-				return 'name';
+			$results = $this->linguator_get_scan_results();
+			$name    = (string) $block->name;
+
+			if ( isset( $results[ $name ]['r'], $results[ $name ]['h'] ) && $results[ $name ]['h'] === $this->linguator_get_block_fingerprint( $block ) ) {
+				return array(
+					'verdict'    => (string) $results[ $name ]['r'],
+					'attributes' => isset( $results[ $name ]['a'] ) && is_array( $results[ $name ]['a'] ) ? $results[ $name ]['a'] : array(),
+				);
 			}
 
-			return $is_dynamic ? '' : 'fallback';
+			return array(
+				'verdict'    => '',
+				'attributes' => array(),
+			);
+		}
+
+		/**
+		 * Names of the registered blocks that wait for a scan.
+		 *
+		 * @since 2.3.0
+		 *
+		 * @return string[]
+		 */
+		public function linguator_get_blocks_needing_scan() {
+			$names = array();
+
+			foreach ( $this->linguator_get_block_classifications() as $name => $classification ) {
+				if ( ! empty( $classification['needs_scan'] ) ) {
+					$names[] = (string) $name;
+				}
+			}
+
+			return $names;
+		}
+
+		/**
+		 * URL that opens the block editor and runs the scan there.
+		 *
+		 * The scan needs the editor because only it can build the saved markup of a block. The
+		 * Supported Blocks page loads this URL in a hidden frame and shows its own popup.
+		 *
+		 * @since 2.3.0
+		 *
+		 * @param string $block_name Optional. Scan only this block instead of every waiting block.
+		 * @return string
+		 */
+		private function linguator_get_scan_url( $block_name = '' ) {
+			$args = array(
+				'post'            => absint( self::linguator_get_custom_block_post_id() ),
+				'action'          => 'edit',
+				self::SCAN_ACTION => '1',
+			);
+
+			if ( '' !== $block_name ) {
+				$args[ self::SCAN_BLOCK_ARG ] = $block_name;
+			}
+
+			return wp_nonce_url( add_query_arg( array_map( 'rawurlencode', array_map( 'strval', $args ) ), admin_url( 'post.php' ) ), self::SCAN_ACTION );
+		}
+
+		/**
+		 * Loads the popup that runs the scan from the Supported Blocks page.
+		 *
+		 * @since 2.3.0
+		 *
+		 * @return void
+		 */
+		private function linguator_enqueue_scan_popup() {
+			wp_enqueue_script( 'lmat-scan-popup', plugins_url( 'admin/assets/js/lmat-scan-popup.js', LINGUATOR_ROOT_FILE ), array(), LINGUATOR_VERSION, true );
+
+			wp_localize_script(
+				'lmat-scan-popup',
+				'lmatScanPopup',
+				array(
+					'i18n' => array(
+						'titleAll' => __( 'Scanning blocks', 'translate-words' ),
+						/* translators: %d: number of blocks. */
+						'titleCountOne'  => __( 'Scanning %d block', 'translate-words' ),
+						/* translators: %d: number of blocks. */
+						'titleCountMany' => __( 'Scanning %d blocks', 'translate-words' ),
+						'titleOne' => __( 'Scanning block', 'translate-words' ),
+						'starting' => __( 'Getting ready…', 'translate-words' ),
+						'cancel'   => __( 'Cancel scan', 'translate-words' ),
+						'cancelButton' => __( 'Cancel', 'translate-words' ),
+						/* translators: %d: number of blocks. */
+						'scanOne'  => __( 'Scan %d block', 'translate-words' ),
+						/* translators: %d: number of blocks. */
+						'scanMany' => __( 'Scan %d blocks', 'translate-words' ),
+						'status'   => __( 'Status:', 'translate-words' ),
+						'labels'   => array(
+							'supported'   => __( 'Supported', 'translate-words' ),
+							'unsupported' => __( 'Unsupported', 'translate-words' ),
+							'no-text'     => __( 'No text', 'translate-words' ),
+							'needs-scan'  => __( 'Not scanned', 'translate-words' ),
+						),
+						'wait'     => __( 'Please keep this page open.', 'translate-words' ),
+						'done'     => __( 'Scan complete', 'translate-words' ),
+						'failed'   => __( 'The scan did not start. Please reload the page and try again.', 'translate-words' ),
+						'stopped'  => __( 'The server stopped answering, so the scan was paused. Blocks scanned so far are saved. Please run the scan again for the rest.', 'translate-words' ),
+						'close'    => __( 'Close', 'translate-words' ),
+					),
+				)
+			);
+		}
+
+		/**
+		 * Loads the scan script in the custom block editor when the Scan button opened it.
+		 *
+		 * @since 2.3.0
+		 *
+		 * @param string $hook Current admin page.
+		 * @return void
+		 */
+		public function linguator_enqueue_block_scan( $hook ) {
+			if ( 'post.php' !== $hook || ! isset( $_GET[ self::SCAN_ACTION ], $_GET['_wpnonce'] ) || ! current_user_can( 'manage_options' ) ) {
+				return;
+			}
+
+			if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), self::SCAN_ACTION ) ) {
+				return;
+			}
+
+			$screen = get_current_screen();
+
+			if ( ! is_object( $screen ) || 'lmat_add_blocks' !== $screen->post_type || ! $screen->is_block_editor ) {
+				return;
+			}
+
+			$blocks = $this->linguator_get_blocks_needing_scan();
+
+			// A row's Scan link asks for one block: scan it alone, and only while it still waits.
+			if ( isset( $_GET[ self::SCAN_BLOCK_ARG ] ) ) {
+				$only   = sanitize_text_field( wp_unslash( $_GET[ self::SCAN_BLOCK_ARG ] ) );
+				$blocks = in_array( $only, $blocks, true ) ? array( $only ) : array();
+			}
+
+			wp_enqueue_script( 'lmat-scan-blocks', plugins_url( 'admin/assets/js/lmat-scan-blocks.js', LINGUATOR_ROOT_FILE ), array( 'wp-blocks', 'wp-dom-ready' ), LINGUATOR_VERSION, true );
+
+			wp_localize_script(
+				'lmat-scan-blocks',
+				'lmatScanBlocks',
+				array(
+					'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
+					'action'    => self::SCAN_ACTION,
+					'nonce'     => wp_create_nonce( self::SCAN_ACTION ),
+					'blocks'    => $blocks,
+					'skip'      => $this->linguator_get_support_attribute_keys(),
+					'returnUrl' => admin_url( 'admin.php?page=lmat_settings&tab=supported-blocks' ),
+					'i18n'      => array(
+						'scanning' => __( 'Scanning blocks…', 'translate-words' ),
+						'wait'     => __( 'Please keep this page open. You will go back to Supported Blocks when it is done.', 'translate-words' ),
+					),
+				)
+			);
+		}
+
+		/**
+		 * AJAX: renders scanned blocks, looks for their test values in the page text and saves the result.
+		 *
+		 * The editor sends, for each block, its saved markup filled with test values (up to three
+		 * variants) and the list of test values. Only the Supported Blocks table uses the result.
+		 *
+		 * @since 2.3.0
+		 *
+		 * @return void
+		 */
+		public function linguator_ajax_scan_blocks() {
+			if ( ! check_ajax_referer( self::SCAN_ACTION, 'nonce', false ) ) {
+				wp_send_json_error( array( 'message' => __( 'Invalid security token.', 'translate-words' ) ), 403 );
+			}
+
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_send_json_error( array( 'message' => __( 'Unauthorized', 'translate-words' ) ), 403 );
+			}
+
+			// The payload is JSON holding block markup, so each part is validated below instead of sanitized as text.
+			$payload = isset( $_POST['blocks'] ) ? json_decode( wp_unslash( $_POST['blocks'] ), true ) : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+
+			if ( ! is_array( $payload ) ) {
+				wp_send_json_error( array( 'message' => __( 'Invalid request.', 'translate-words' ) ), 400 );
+			}
+
+			$pending  = array_flip( $this->linguator_get_blocks_needing_scan() );
+			$registry = WP_Block_Type_Registry::get_instance();
+			$results  = $this->linguator_get_scan_results();
+			$scanned  = array();
+			$confirm  = array();
+
+			foreach ( array_slice( $payload, 0, 30 ) as $item ) {
+				$name = is_array( $item ) && isset( $item['name'] ) && is_string( $item['name'] ) ? $item['name'] : '';
+
+				// Second pass for a block whose first pass found text: drop the attributes it prints as HTML code.
+				if ( '' !== $name && ! empty( $item['confirm'] ) ) {
+					$block = $registry->get_registered( $name );
+					$saved = isset( $results[ $name ] ) && is_array( $results[ $name ] ) ? $results[ $name ] : array();
+
+					if ( $block && isset( $saved['r'], $saved['a'], $saved['h'] ) && 'text' === $saved['r'] && empty( $saved['c'] ) && $saved['h'] === $this->linguator_get_block_fingerprint( $block ) ) {
+						$scan = $this->linguator_sanitize_scan_item( $name, $item );
+						$code = $this->linguator_scan_block_markup( $scan['variants'], $scan['markers'], true );
+						$kept = array_values( array_diff( (array) $saved['a'], $code['a'] ) );
+
+						$results[ $name ] = array(
+							'r' => empty( $kept ) ? 'markup' : 'text',
+							'a' => empty( $kept ) ? array_values( (array) $saved['a'] ) : $kept,
+							'h' => $saved['h'],
+							'c' => 1,
+						);
+						$scanned[ $name ] = $block;
+					}
+
+					continue;
+				}
+
+				// Only blocks that still wait for a scan are accepted.
+				if ( '' === $name || ! isset( $pending[ $name ] ) ) {
+					continue;
+				}
+
+				$block = $registry->get_registered( $name );
+
+				if ( ! $block ) {
+					continue;
+				}
+
+				$result = array(
+					'r' => 'unknown',
+					'a' => array(),
+				);
+
+				if ( empty( $item['failed'] ) ) {
+					$scan = $this->linguator_sanitize_scan_item( $name, $item );
+
+					// The editor could not build the block: fill it from its registered attributes instead.
+					if ( empty( $scan['variants'] ) ) {
+						$scan = $this->linguator_build_scan_item( $block );
+					}
+
+					$result = $this->linguator_scan_block_markup( $scan['variants'], $scan['markers'] );
+				}
+
+				$results[ $name ] = array(
+					'r' => $result['r'],
+					'a' => $result['a'],
+					'h' => $this->linguator_get_block_fingerprint( $block ),
+				);
+				$scanned[ $name ] = $block;
+
+				if ( 'text' === $result['r'] ) {
+					$confirm[ $name ] = $result['a'];
+				}
+			}
+
+			// Drop results of blocks that are no longer registered.
+			$results = array_intersect_key( $results, $registry->get_all_registered() );
+
+			update_option( self::SCAN_OPTION, $results, false );
+
+			$this->scan_results          = $results;
+			$this->block_classifications = null;
+
+			// Status each scanned block now gets in the list, for the popup on the Supported Blocks page.
+			$statuses = array();
+
+			foreach ( $scanned as $name => $block ) {
+				$statuses[ $name ] = $this->linguator_get_row_status( $this->linguator_classify_block( (string) $name, $block ) );
+			}
+
+			wp_send_json_success(
+				array(
+					'scanned'  => count( $scanned ),
+					'statuses' => $statuses,
+					'confirm'  => $confirm,
+				)
+			);
+		}
+
+		/**
+		 * Validates one scanned block sent by the editor.
+		 *
+		 * @since 2.3.0
+		 *
+		 * @param string $name Block name.
+		 * @param array  $item Raw item: variants (block markup) and markers (test value => attribute path).
+		 * @return array{variants: string[], markers: array<string, string>}
+		 */
+		private function linguator_sanitize_scan_item( $name, array $item ) {
+			$scan = array(
+				'variants' => array(),
+				'markers'  => array(),
+			);
+
+			if ( isset( $item['markers'] ) && is_array( $item['markers'] ) ) {
+				foreach ( array_slice( $item['markers'], 0, 3000, true ) as $marker => $path ) {
+					$marker = (string) $marker;
+
+					// Test values are plain letters and digits with a fixed prefix.
+					if ( 0 === strpos( $marker, 'lmatscan' ) && ctype_alnum( $marker ) && is_string( $path ) ) {
+						$scan['markers'][ $marker ] = sanitize_text_field( $path );
+					}
+				}
+			}
+
+			if ( isset( $item['variants'] ) && is_array( $item['variants'] ) ) {
+				foreach ( array_slice( $item['variants'], 0, 3 ) as $markup ) {
+					if ( ! is_string( $markup ) || strlen( $markup ) > 500000 ) {
+						continue;
+					}
+
+					// Keep only markup that holds exactly the block being scanned.
+					$parsed = array_values(
+						array_filter(
+							parse_blocks( $markup ),
+							static function ( $parsed_block ) {
+								return ! empty( $parsed_block['blockName'] );
+							}
+						)
+					);
+
+					if ( 1 === count( $parsed ) && $name === $parsed[0]['blockName'] ) {
+						$scan['variants'][] = $markup;
+					}
+				}
+			}
+
+			return $scan;
+		}
+
+		/**
+		 * Builds the scan markup of a block on the server, from its registered attributes.
+		 *
+		 * Used for blocks the editor does not know. Every string attribute gets a test value; the
+		 * variants leave on or off settings as they are, turn them all on, and turn them all off.
+		 *
+		 * @since 2.3.0
+		 *
+		 * @param \WP_Block_Type $block Registered block type.
+		 * @return array{variants: string[], markers: array<string, string>}
+		 */
+		private function linguator_build_scan_item( $block ) {
+			$strings  = array();
+			$booleans = array();
+			$markers  = array();
+			$index    = 0;
+
+			foreach ( $this->linguator_get_content_attributes( $block ) as $key => $attribute ) {
+				$types = isset( $attribute['type'] ) ? (array) $attribute['type'] : array();
+
+				if ( ! empty( $attribute['enum'] ) ) {
+					continue;
+				}
+
+				if ( in_array( 'string', $types, true ) || in_array( 'rich-text', $types, true ) ) {
+					$marker             = 'lmatscan' . ( ++$index ) . 'x';
+					$strings[ $key ]    = $marker;
+					$markers[ $marker ] = (string) $key;
+				} elseif ( in_array( 'boolean', $types, true ) ) {
+					$booleans[] = $key;
+				}
+			}
+
+			$variants = array();
+
+			foreach ( array( null, true, false ) as $flag ) {
+				$attributes = $strings;
+
+				if ( null !== $flag ) {
+					if ( empty( $booleans ) ) {
+						continue;
+					}
+
+					$attributes += array_fill_keys( $booleans, $flag );
+				}
+
+				$variants[] = serialize_block(
+					array(
+						'blockName'    => (string) $block->name,
+						'attrs'        => $attributes,
+						'innerBlocks'  => array(),
+						'innerHTML'    => '',
+						'innerContent' => array(),
+					)
+				);
+			}
+
+			return array(
+				'variants' => $variants,
+				'markers'  => $markers,
+			);
+		}
+
+		/**
+		 * Renders block markup and tells whether any test value shows up as text people read.
+		 *
+		 * Remote requests are blocked while rendering, and a block that throws counts as not rendered.
+		 *
+		 * @since 2.3.0
+		 *
+		 * @param string[]              $variants Block markup, one entry per variant.
+		 * @param array<string, string> $markers  Test value => attribute path.
+		 * @return array{r: string, a: string[]} Result text (a test value was shown as text), markup (shown,
+		 *         but printed as HTML code), none (rendered, no test value shown) or unknown (nothing rendered),
+		 *         and the attribute paths that were shown.
+		 */
+		private function linguator_scan_block_markup( array $variants, array $markers, $probe = false ) {
+			global $post;
+
+			$previous_post = $post;
+			$sample_posts  = get_posts(
+				array(
+					'post_type'        => 'post',
+					'post_status'      => 'publish',
+					'numberposts'      => 1,
+					'suppress_filters' => false,
+				)
+			);
+
+			// Blocks that show post data need a post to render.
+			if ( ! empty( $sample_posts ) ) {
+				$post = $sample_posts[0]; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+				setup_postdata( $post );
+			}
+
+			add_filter( 'pre_http_request', array( $this, 'linguator_block_scan_http' ), 10, 0 );
+
+			$rendered = false;
+			$found    = array();
+			$as_code  = array();
+
+			foreach ( $variants as $markup ) {
+				$level  = ob_get_level();
+				$output = '';
+
+				try {
+					ob_start();
+					$output  = (string) do_blocks( $markup );
+					$output .= (string) ob_get_clean();
+				} catch ( \Throwable $error ) {
+					while ( ob_get_level() > $level ) {
+						ob_end_clean();
+					}
+
+					continue;
+				}
+
+				if ( '' === trim( $output ) ) {
+					continue;
+				}
+
+				$rendered = true;
+				$visible  = $this->linguator_get_visible_text( $output );
+
+				foreach ( $markers as $marker => $path ) {
+					// Second pass: the tag sent after the test value came out as a real tag, so the block
+					// prints this attribute as HTML code (an icon, an embed, formatted text).
+					if ( $probe ) {
+						if ( false !== stripos( $output, '<b>' . $marker . 'h</b>' ) ) {
+							$as_code[ $path ] = true;
+						}
+
+						continue;
+					}
+
+					if ( false !== stripos( $visible, (string) $marker ) ) {
+						$found[ $path ] = true;
+					}
+				}
+			}
+
+			remove_filter( 'pre_http_request', array( $this, 'linguator_block_scan_http' ), 10 );
+
+			$post = $previous_post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+
+			if ( $previous_post ) {
+				setup_postdata( $previous_post );
+			}
+
+			if ( $probe ) {
+				return array(
+					'r' => '',
+					'a' => array_keys( $as_code ),
+				);
+			}
+
+			if ( ! empty( $found ) ) {
+				$verdict = 'text';
+			} elseif ( $rendered ) {
+				$verdict = 'none';
+			} else {
+				$verdict = 'unknown';
+			}
+
+			return array(
+				'r' => $verdict,
+				'a' => array_slice( array_keys( $found ), 0, 50 ),
+			);
+		}
+
+		/**
+		 * Blocks remote requests while a block is rendered for the scan.
+		 *
+		 * @since 2.3.0
+		 *
+		 * @return \WP_Error
+		 */
+		public function linguator_block_scan_http() {
+			return new \WP_Error( 'lmat_block_scan', 'Remote requests are disabled during the block scan.' );
+		}
+
+		/**
+		 * Text people read in rendered markup: text outside scripts and styles, plus alt, title,
+		 * placeholder and aria label attributes and the label of buttons.
+		 *
+		 * @since 2.3.0
+		 *
+		 * @param string $html Rendered block markup.
+		 * @return string
+		 */
+		private function linguator_get_visible_text( $html ) {
+			if ( ! class_exists( '\DOMDocument' ) ) {
+				return wp_strip_all_tags( $html );
+			}
+
+			$document = new \DOMDocument();
+			$previous = libxml_use_internal_errors( true );
+
+			$document->loadHTML( '<?xml encoding="utf-8"?><div>' . $html . '</div>' );
+			libxml_clear_errors();
+			libxml_use_internal_errors( $previous );
+
+			$xpath = new \DOMXPath( $document );
+			$text  = '';
+			$nodes = $xpath->query( '//text()[not(ancestor::script) and not(ancestor::style) and not(ancestor::template) and not(ancestor::noscript)]' );
+
+			if ( $nodes ) {
+				foreach ( $nodes as $node ) {
+					$text .= ' ' . $node->nodeValue;
+				}
+			}
+
+			$attributes = $xpath->query( '//@alt | //@title | //@placeholder | //@aria-label | //@aria-description | //input[@type="submit" or @type="button" or @type="reset"]/@value' );
+
+			if ( $attributes ) {
+				foreach ( $attributes as $attribute ) {
+					$text .= ' ' . $attribute->nodeValue;
+				}
+			}
+
+			return $text;
 		}
 
 		private function linguator_supported_block_name($block_name){
@@ -1090,9 +1798,8 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 						'post_type'    => 'lmat_add_blocks',
 					)
 				);
-			} elseif ($query->have_posts()) {
-				$query->the_post();
-				$first_post_id = get_the_ID();
+			} else {
+				$first_post_id = (int) $existing_post->ID;
 			}
 
 			return $first_post_id;
@@ -1122,8 +1829,9 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 				return array();
 			}
 
+			// Scan rules only cover blocks that XML does not name, so XML rules are never changed by them.
 			$block_translation_rules = array(
-				'LmatBlockParseRules' => $xml_data['rules'],
+				'LmatBlockParseRules' => $xml_data['rules'] + $this->linguator_get_scan_rules(),
 			);
 
 			// Custom rules saved by the user take precedence and are deep merged over the built-in and third-party rules.

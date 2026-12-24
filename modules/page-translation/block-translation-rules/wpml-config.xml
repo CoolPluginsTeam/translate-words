@@ -1547,5 +1547,127 @@
     <gutenberg-block type="ub/expand" translate="0"/>
     <gutenberg-block type="ub/tab-block" translate="0"/>
     <gutenberg-block type="yoast-seo/breadcrumbs" translate="0"/>
+    <!-- Tested by hand on 2026-12-24: blocks the automatic scan could not judge. -->
+    <gutenberg-block type="stackable/column" translate="1">
+      <key name="blockLinkTitle"/>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/gallery-collage" translate="1">
+      <key name="images">
+        <key name="*">
+          <key name="caption"/>
+        </key>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="coblocks/gallery-offset" translate="1">
+      <key name="images">
+        <key name="*">
+          <key name="alt"/>
+          <key name="caption"/>
+        </key>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="atomic-wind/box" translate="0"/>
+    <gutenberg-block type="coblocks/alert" translate="0"/>
+    <gutenberg-block type="coblocks/author" translate="0"/>
+    <gutenberg-block type="coblocks/gist" translate="0"/>
+    <gutenberg-block type="coblocks/opentable" translate="0"/>
+    <gutenberg-block type="getwid/ai-text" translate="0"/>
+    <gutenberg-block type="getwid/template-library" translate="0"/>
+    <gutenberg-block type="getwid/template-post-layout-helper" translate="0"/>
+    <gutenberg-block type="stackable/design-library" translate="0"/>
+    <gutenberg-block type="stackable/hero" translate="0"/>
+    <gutenberg-block type="stackable/separator" translate="0"/>
+    <!-- Tested by hand on 2026-12-24 (second round): blocks that waited for a scan. -->
+    <gutenberg-block type="essential-blocks/taxonomy" translate="1">
+      <key name="prefixText"/>
+      <key name="suffixText"/>
+      <key name="separator"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/template-post-author" translate="1">
+      <key name="blockDivider"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/template-post-categories" translate="1">
+      <key name="blockDivider"/>
+      <key name="divider"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/template-post-comments" translate="1">
+      <key name="blockDivider"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/template-post-date" translate="1">
+      <key name="blockDivider"/>
+    </gutenberg-block>
+    <gutenberg-block type="getwid/template-post-tags" translate="1">
+      <key name="blockDivider"/>
+      <key name="divider"/>
+    </gutenberg-block>
+    <gutenberg-block type="generateblocks/element" translate="1">
+      <key name="htmlAttributes">
+        <key name="aria-label"/>
+        <key name="title"/>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="generateblocks/loop-item" translate="1">
+      <key name="htmlAttributes">
+        <key name="aria-label"/>
+        <key name="title"/>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="generateblocks/query" translate="1">
+      <key name="htmlAttributes">
+        <key name="aria-label"/>
+        <key name="title"/>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="generateblocks/media" translate="1">
+      <key name="htmlAttributes">
+        <key name="alt"/>
+        <key name="title"/>
+      </key>
+      <key name="linkHtmlAttributes">
+        <key name="aria-label"/>
+        <key name="title"/>
+      </key>
+    </gutenberg-block>
+    <!-- No text of their own: built from site data, hold other blocks, or hold only settings or code. -->
+    <gutenberg-block type="core/comment-author-name" translate="0"/>
+    <gutenberg-block type="core/comment-content" translate="0"/>
+    <gutenberg-block type="core/comment-date" translate="0"/>
+    <gutenberg-block type="core/comment-edit-link" translate="0"/>
+    <gutenberg-block type="core/comment-reply-link" translate="0"/>
+    <gutenberg-block type="core/comment-template" translate="0"/>
+    <gutenberg-block type="core/comments-pagination" translate="0"/>
+    <gutenberg-block type="core/comments-pagination-numbers" translate="0"/>
+    <gutenberg-block type="core/comments-title" translate="0"/>
+    <gutenberg-block type="core/footnotes" translate="0"/>
+    <gutenberg-block type="core/page-list-item" translate="0"/>
+    <gutenberg-block type="core/post-featured-image" translate="0"/>
+    <gutenberg-block type="core/query-no-results" translate="0"/>
+    <gutenberg-block type="core/query-pagination" translate="0"/>
+    <gutenberg-block type="core/query-pagination-numbers" translate="0"/>
+    <gutenberg-block type="core/site-tagline" translate="0"/>
+    <gutenberg-block type="core/tag-cloud" translate="0"/>
+    <gutenberg-block type="core/term-count" translate="0"/>
+    <gutenberg-block type="core/term-description" translate="0"/>
+    <gutenberg-block type="core/term-name" translate="0"/>
+    <gutenberg-block type="core/term-template" translate="0"/>
+    <gutenberg-block type="atomic-wind/icon" translate="0"/>
+    <gutenberg-block type="coblocks/events" translate="0"/>
+    <gutenberg-block type="essential-blocks/instagram-feed" translate="0"/>
+    <gutenberg-block type="essential-blocks/openverse" translate="0"/>
+    <gutenberg-block type="generateblocks/query-no-results" translate="0"/>
+    <gutenberg-block type="getwid/instagram" translate="0"/>
+    <gutenberg-block type="getwid/template-post-featured-background-image" translate="0"/>
+    <gutenberg-block type="getwid/template-post-featured-image" translate="0"/>
+    <gutenberg-block type="getwid/template-post-meta" translate="0"/>
+    <gutenberg-block type="kadence/header-column" translate="0"/>
+    <gutenberg-block type="stackable/columns" translate="0"/>
+    <gutenberg-block type="stackable/feature" translate="0"/>
+    <gutenberg-block type="stackable/feature-grid" translate="0"/>
+    <gutenberg-block type="stackable/icon-list" translate="0"/>
+    <gutenberg-block type="stackable/tab-content" translate="0"/>
+    <gutenberg-block type="stackable/tabs" translate="0"/>
+    <gutenberg-block type="ub/advanced-video" translate="0"/>
+    <gutenberg-block type="ub/icon" translate="0"/>
+    <gutenberg-block type="ub/styled-box-bordered-content" translate="0"/>
   </gutenberg-blocks>
 </wpml-config>
