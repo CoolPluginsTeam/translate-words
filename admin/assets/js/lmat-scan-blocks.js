@@ -18,7 +18,12 @@
 		return;
 	}
 
+	// Blocks per request: starts small and grows while the server answers fast.
 	const BATCH_SIZE = 5;
+	const MAX_BATCH_SIZE = 20;
+	const FAST_BATCH = 2500;
+	const SLOW_BATCH = 8000;
+	const READY_WAIT = 1500;
 	const MAX_DEPTH = 4;
 	const skipKeys = Array.isArray( config.skip ) ? config.skip : [];
 	const framed = window.parent !== window;
@@ -331,14 +336,30 @@
 
 		update( done, names.length );
 
-		for ( let index = 0; index < names.length; index += BATCH_SIZE ) {
-			const items = names.slice( index, index + BATCH_SIZE ).map( buildItem );
+		let size = BATCH_SIZE;
+
+		for ( let index = 0; index < names.length; ) {
+			const items = names.slice( index, index + size ).map( buildItem );
+			const started = Date.now();
 
 			let serverDown = false;
 
+			index += items.length;
+
 			try {
 				await scan( items, statuses );
+
+				// A fast answer means the server has room: send more blocks next time. A slow one: send fewer.
+				const took = Date.now() - started;
+
+				if ( took < FAST_BATCH ) {
+					size = Math.min( size * 2, MAX_BATCH_SIZE );
+				} else if ( took > SLOW_BATCH ) {
+					size = Math.max( Math.ceil( size / 2 ), 2 );
+				}
 			} catch ( error ) {
+				size = BATCH_SIZE;
+
 				// One block may have stopped the request: wait for the server, then send them one by one.
 				serverDown = ! ( await serverIsBack() );
 
@@ -373,8 +394,21 @@
 		window.location.replace( config.returnUrl );
 	};
 
-	// Wait for the editor to register every block type.
+	// Start as soon as the editor has registered the blocks to scan, without waiting for the editor screen itself.
 	wp.domReady( () => {
-		window.setTimeout( run, 1500 );
+		const started = Date.now();
+
+		const start = () => {
+			const ready = getNames().every( ( name ) => wp.blocks.getBlockType( name ) );
+
+			if ( ready || Date.now() - started >= READY_WAIT ) {
+				run();
+				return;
+			}
+
+			window.setTimeout( start, 100 );
+		};
+
+		start();
 	} );
 } )();

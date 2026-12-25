@@ -78,6 +78,13 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 		private $scan_results = null;
 
 		/**
+		 * Published post used as context while scan blocks are rendered: null until looked up, false when there is none.
+		 *
+		 * @var \WP_Post|false|null
+		 */
+		private $scan_sample_post = null;
+
+		/**
 		 * Parsed WPML XML data for this request (see linguator_parse_wpml_config_blocks()).
 		 *
 		 * @var array|null
@@ -1345,6 +1352,10 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 
 			wp_enqueue_script( 'lmat-scan-blocks', plugins_url( 'admin/assets/js/lmat-scan-blocks.js', LINGUATOR_ROOT_FILE ), array( 'wp-blocks', 'wp-dom-ready' ), LINGUATOR_VERSION, true );
 
+			// The scan only needs the registered block types. Building the editor screen as well costs
+			// seconds and many REST requests, so it is skipped on this request: core and widget blocks are still registered.
+			wp_enqueue_script( 'lmat-scan-editor', plugins_url( 'admin/assets/js/lmat-scan-editor.js', LINGUATOR_ROOT_FILE ), array( 'wp-edit-post' ), LINGUATOR_VERSION, true );
+
 			wp_localize_script(
 				'lmat-scan-blocks',
 				'lmatScanBlocks',
@@ -1614,18 +1625,23 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 			global $post;
 
 			$previous_post = $post;
-			$sample_posts  = get_posts(
-				array(
-					'post_type'        => 'post',
-					'post_status'      => 'publish',
-					'numberposts'      => 1,
-					'suppress_filters' => false,
-				)
-			);
 
-			// Blocks that show post data need a post to render.
-			if ( ! empty( $sample_posts ) ) {
-				$post = $sample_posts[0]; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+			// Blocks that show post data need a post to render. It is looked up once per request.
+			if ( null === $this->scan_sample_post ) {
+				$sample_posts = get_posts(
+					array(
+						'post_type'        => 'post',
+						'post_status'      => 'publish',
+						'numberposts'      => 1,
+						'suppress_filters' => false,
+					)
+				);
+
+				$this->scan_sample_post = empty( $sample_posts ) ? false : $sample_posts[0];
+			}
+
+			if ( $this->scan_sample_post ) {
+				$post = $this->scan_sample_post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 				setup_postdata( $post );
 			}
 
