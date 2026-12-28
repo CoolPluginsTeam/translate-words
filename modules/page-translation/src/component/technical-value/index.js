@@ -55,6 +55,24 @@ const NON_TRANSLATABLE_VALUE_PATTERNS = [
 ];
 
 /**
+ * Checks whether a value is HTML code without any text people read, such as an SVG icon or an embed.
+ *
+ * @param {string} value Trimmed attribute value.
+ * @return {boolean} True when the value holds tags and no letters or numbers outside of them.
+ */
+const isMarkupWithoutText = ( value ) => {
+	if ( ! /<[a-z][^>]*>/i.test( value ) ) {
+		return false;
+	}
+
+	const text = value
+		.replace( /<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '' )
+		.replace( /<[^>]*>/g, '' );
+
+	return ! /[\p{L}\p{N}]/u.test( text );
+};
+
+/**
  * Checks whether an attribute key names a technical value.
  *
  * @param {string|number} key Attribute key.
@@ -76,7 +94,7 @@ export const isTechnicalAttributeKey = ( key ) => {
 };
 
 /**
- * Checks whether a string value is a technical value, such as a URL, email, color, number or slug.
+ * Checks whether a string value is a technical value, such as a URL, email, color, number, slug or HTML code without text.
  *
  * @param {*} value Attribute value.
  * @return {boolean} True when the value is technical.
@@ -90,6 +108,10 @@ export const isTechnicalValue = ( value ) => {
 
 	if ( '' === trimmed ) {
 		return false;
+	}
+
+	if ( isMarkupWithoutText( trimmed ) ) {
+		return true;
 	}
 
 	return NON_TRANSLATABLE_VALUE_PATTERNS.some( ( pattern ) =>

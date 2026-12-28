@@ -25,6 +25,9 @@
 	const SLOW_BATCH = 8000;
 	const READY_WAIT = 1500;
 	const MAX_DEPTH = 4;
+	// Second pass: most variants of one block, and most variants in one request.
+	const MAX_ALONE = 60;
+	const ALONE_PER_REQUEST = 150;
 	const skipKeys = Array.isArray( config.skip ) ? config.skip : [];
 	const framed = window.parent !== window;
 
@@ -68,19 +71,17 @@
 	};
 
 	/**
-	 * Builds the scan data of one block: saved markup variants and their test values.
+	 * Prepares the test values of one block.
 	 *
-	 * @param {string}   name       Block name.
-	 * @param {string[]} probePaths Second pass only: attribute paths whose test value also gets a small
-	 *                              tag, so the server sees whether the block prints them as HTML code.
-	 * @return {Object} Item for the server.
+	 * @param {string} name Block name.
+	 * @return {Object|null} markers (test value => attribute path) and buildAttributes( flag ), or
+	 *                       null when the editor does not know the block.
 	 */
-	const buildItem = ( name, probePaths = [] ) => {
+	const prepare = ( name ) => {
 		const blockType = wp.blocks.getBlockType( name );
 
-		// The server fills blocks the editor does not know.
 		if ( ! blockType ) {
-			return { name, variants: [], markers: {} };
+			return null;
 		}
 
 		const markers = {};
@@ -93,7 +94,7 @@
 				byPath[ path ] = 'lmatscan' + ++count + 'x';
 				markers[ byPath[ path ] ] = path;
 			}
-			return probePaths.includes( path ) ? byPath[ path ] + '<b>' + byPath[ path ] + 'h</b>' : byPath[ path ];
+			return byPath[ path ];
 		};
 
 		const typesOf = ( schema ) => [].concat( ( schema && schema.type ) || [] );
@@ -197,21 +198,88 @@
 			return attributes;
 		};
 
+		return { markers, buildAttributes };
+	};
+
+	/**
+	 * Saved markup of a block with the given attributes.
+	 *
+	 * @param {string} name       Block name.
+	 * @param {Object} attributes Block attributes.
+	 * @return {string} Markup, or an empty string when the block cannot be built with these values.
+	 */
+	const toMarkup = ( name, attributes ) => {
+		try {
+			return wp.blocks.serialize( [ wp.blocks.createBlock( name, attributes, [] ) ] ) || '';
+		} catch ( error ) {
+			return '';
+		}
+	};
+
+	/**
+	 * Builds the scan data of one block: saved markup variants and their test values. Every text
+	 * attribute is filled at once; the variants differ in the on or off settings.
+	 *
+	 * @param {string} name Block name.
+	 * @return {Object} Item for the server.
+	 */
+	const buildItem = ( name ) => {
+		const prepared = prepare( name );
+
+		// The server fills blocks the editor does not know.
+		if ( ! prepared ) {
+			return { name, variants: [], markers: {} };
+		}
+
 		const variants = [];
 
+		// null keeps on or off settings as they are, true turns all on, false turns all off.
 		[ null, true, false ].forEach( ( flag ) => {
-			try {
-				const markup = wp.blocks.serialize( [ wp.blocks.createBlock( name, buildAttributes( flag ), [] ) ] );
+			const markup = toMarkup( name, prepared.buildAttributes( flag ) );
 
-				if ( markup && ! variants.includes( markup ) ) {
-					variants.push( markup );
-				}
-			} catch ( error ) {
-				// A block that cannot be built with these values is left to the other variants.
+			if ( markup && ! variants.includes( markup ) ) {
+				variants.push( markup );
 			}
 		} );
 
-		return { name, variants, markers };
+		return { name, variants, markers: prepared.markers };
+	};
+
+	/**
+	 * Builds the second pass of one block: each attribute that was not found yet is filled alone,
+	 * with every other attribute at its default. A test value in a setting can hide the text of
+	 * another attribute, so the first pass alone misses some.
+	 *
+	 * @param {string}   name  Block name.
+	 * @param {string[]} found Attribute paths the first pass found.
+	 * @return {Object|null} Item for the server, or null when nothing is left to test.
+	 */
+	const buildAloneItem = ( name, found ) => {
+		const prepared = prepare( name );
+
+		if ( ! prepared ) {
+			return null;
+		}
+
+		const attributes = prepared.buildAttributes( null );
+		const paths = Object.values( prepared.markers );
+		const variants = [];
+
+		Object.keys( attributes ).forEach( ( key ) => {
+			const own = paths.filter( ( path ) => path === key || 0 === path.indexOf( key + '/' ) );
+
+			if ( variants.length >= MAX_ALONE || ! own.length || own.every( ( path ) => found.includes( path ) ) ) {
+				return;
+			}
+
+			const markup = toMarkup( name, { [ key ]: attributes[ key ] } );
+
+			if ( markup && ! variants.includes( markup ) ) {
+				variants.push( markup );
+			}
+		} );
+
+		return variants.length ? { name, variants, markers: prepared.markers, confirm: true } : null;
 	};
 
 	/**
@@ -238,8 +306,7 @@
 	};
 
 	/**
-	 * Scans blocks and, for the ones where text was found, runs the second pass that sorts out
-	 * attributes printed as HTML code.
+	 * Scans blocks, then runs the second pass: attributes not found yet are tested alone.
 	 *
 	 * @param {Array}  items    Items built by buildItem().
 	 * @param {Object} statuses Collects the list status of saved blocks.
@@ -248,21 +315,28 @@
 	const scan = async ( items, statuses ) => {
 		const data = await send( items );
 		const confirm = data.confirm && 'object' === typeof data.confirm ? data.confirm : {};
-		const names = Object.keys( confirm );
+		const second = Object.keys( confirm )
+			.map( ( name ) => buildAloneItem( name, [].concat( confirm[ name ] || [] ) ) )
+			.filter( Boolean );
 
 		Object.assign( statuses, data.statuses || {} );
 
-		if ( ! names.length ) {
-			return;
-		}
+		// Sent in groups that stay small: one block can hold many variants.
+		while ( second.length ) {
+			const group = [];
+			let size = 0;
 
-		try {
-			const second = await send(
-				names.map( ( name ) => Object.assign( buildItem( name, [].concat( confirm[ name ] || [] ) ), { confirm: true } ) )
-			);
-			Object.assign( statuses, second.statuses || {} );
-		} catch ( error ) {
-			// The first result stays as it is.
+			while ( second.length && ( ! group.length || size + second[ 0 ].variants.length <= ALONE_PER_REQUEST ) ) {
+				size += second[ 0 ].variants.length;
+				group.push( second.shift() );
+			}
+
+			try {
+				const answer = await send( group );
+				Object.assign( statuses, answer.statuses || {} );
+			} catch ( error ) {
+				// The first result stays as it is.
+			}
 		}
 	};
 

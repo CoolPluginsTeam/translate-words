@@ -71,6 +71,14 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 		const SCAN_BLOCK_ARG = 'lmat_scan_block';
 
 		/**
+		 * Most markup variants accepted for one block in a scan request.
+		 *
+		 * @since 2.3.1
+		 * @var int
+		 */
+		const SCAN_MAX_VARIANTS = 60;
+
+		/**
 		 * Block scan results for this request (see linguator_get_scan_results()).
 		 *
 		 * @var array|null
@@ -787,9 +795,6 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 			} elseif ( 'text' === $scan['verdict'] ) {
 				$result['status']     = 'translatable';
 				$result['attributes'] = $scan['attributes'];
-			} elseif ( 'markup' === $scan['verdict'] ) {
-				// Shown on the page, but printed as HTML code: a person decides whether it is text.
-				$result['attributes'] = $scan['attributes'];
 			} else {
 				$reason = $this->linguator_get_unrendered_reason( $block, $this->linguator_get_cached_parent_block_names() );
 
@@ -1183,7 +1188,7 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 		 */
 		private function linguator_get_block_fingerprint( $block ) {
 			// The leading number is the scan version: raise it when the scan itself changes, so saved results are redone.
-			return md5( (string) wp_json_encode( array( 4, $this->linguator_get_content_attributes( $block ), $block->is_dynamic() ) ) );
+			return md5( (string) wp_json_encode( array( 5, $this->linguator_get_content_attributes( $block ), $block->is_dynamic() ) ) );
 		}
 
 		/**
@@ -1378,7 +1383,8 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 		 * AJAX: renders scanned blocks, looks for their test values in the page text and saves the result.
 		 *
 		 * The editor sends, for each block, its saved markup filled with test values (up to three
-		 * variants) and the list of test values. Only the Supported Blocks table uses the result.
+		 * variants) and the list of test values. In a second request it sends the attributes not found
+		 * yet, one filled at a time. Text attributes found also become translation rules.
 		 *
 		 * @since 2.3.0
 		 *
@@ -1409,22 +1415,17 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 			foreach ( array_slice( $payload, 0, 30 ) as $item ) {
 				$name = is_array( $item ) && isset( $item['name'] ) && is_string( $item['name'] ) ? $item['name'] : '';
 
-				// Second pass for a block whose first pass found text: drop the attributes it prints as HTML code.
+				// Second pass: each attribute the first pass did not find is rendered alone, with every other
+				// attribute at its default. A test value in another attribute can hide the text otherwise.
 				if ( '' !== $name && ! empty( $item['confirm'] ) ) {
 					$block = $registry->get_registered( $name );
 					$saved = isset( $results[ $name ] ) && is_array( $results[ $name ] ) ? $results[ $name ] : array();
 
-					if ( $block && isset( $saved['r'], $saved['a'], $saved['h'] ) && 'text' === $saved['r'] && empty( $saved['c'] ) && $saved['h'] === $this->linguator_get_block_fingerprint( $block ) ) {
-						$scan = $this->linguator_sanitize_scan_item( $name, $item );
-						$code = $this->linguator_scan_block_markup( $scan['variants'], $scan['markers'], true );
-						$kept = array_values( array_diff( (array) $saved['a'], $code['a'] ) );
+					if ( $block && isset( $saved['r'], $saved['a'], $saved['h'] ) && empty( $saved['c'] ) && $saved['h'] === $this->linguator_get_block_fingerprint( $block ) ) {
+						$scan  = $this->linguator_sanitize_scan_item( $name, $item );
+						$alone = $this->linguator_scan_block_markup( $scan['variants'], $scan['markers'] );
 
-						$results[ $name ] = array(
-							'r' => empty( $kept ) ? 'markup' : 'text',
-							'a' => empty( $kept ) ? array_values( (array) $saved['a'] ) : $kept,
-							'h' => $saved['h'],
-							'c' => 1,
-						);
+						$results[ $name ]   = $this->linguator_merge_scan_results( $saved, $alone );
 						$scanned[ $name ] = $block;
 					}
 
@@ -1447,15 +1448,23 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 					'a' => array(),
 				);
 
+				$from_editor = false;
+
 				if ( empty( $item['failed'] ) ) {
-					$scan = $this->linguator_sanitize_scan_item( $name, $item );
+					$scan        = $this->linguator_sanitize_scan_item( $name, $item );
+					$from_editor = ! empty( $scan['variants'] );
 
 					// The editor could not build the block: fill it from its registered attributes instead.
-					if ( empty( $scan['variants'] ) ) {
+					if ( ! $from_editor ) {
 						$scan = $this->linguator_build_scan_item( $block );
 					}
 
 					$result = $this->linguator_scan_block_markup( $scan['variants'], $scan['markers'] );
+
+					// Blocks built here get their attributes tested alone right away.
+					if ( ! $from_editor && ! empty( $scan['alone'] ) ) {
+						$result = $this->linguator_merge_scan_results( $result, $this->linguator_scan_block_markup( $scan['alone'], $scan['markers'] ) );
+					}
 				}
 
 				$results[ $name ] = array(
@@ -1465,7 +1474,8 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 				);
 				$scanned[ $name ] = $block;
 
-				if ( 'text' === $result['r'] ) {
+				// The editor sends the attributes not found yet again, one at a time.
+				if ( $from_editor ) {
 					$confirm[ $name ] = $result['a'];
 				}
 			}
@@ -1490,6 +1500,36 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 					'scanned'  => count( $scanned ),
 					'statuses' => $statuses,
 					'confirm'  => $confirm,
+				)
+			);
+		}
+
+		/**
+		 * Adds the result of the second pass (attributes rendered alone) to the first result of a block.
+		 *
+		 * @since 2.3.1
+		 *
+		 * @param array $first First result, holding r (verdict) and a (attribute paths).
+		 * @param array $alone Result of the attributes rendered alone.
+		 * @return array Merged result. The key c marks that the second pass ran.
+		 */
+		private function linguator_merge_scan_results( array $first, array $alone ) {
+			$paths   = array_slice( array_values( array_unique( array_merge( (array) $first['a'], (array) $alone['a'] ) ) ), 0, 50 );
+			$verdict = (string) $first['r'];
+
+			if ( ! empty( $paths ) ) {
+				$verdict = 'text';
+			} elseif ( 'unknown' === $verdict && 'none' === $alone['r'] ) {
+				// It prints nothing with every attribute filled, but it does render with its defaults.
+				$verdict = 'none';
+			}
+
+			return array_merge(
+				$first,
+				array(
+					'r' => $verdict,
+					'a' => $paths,
+					'c' => 1,
 				)
 			);
 		}
@@ -1521,7 +1561,7 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 			}
 
 			if ( isset( $item['variants'] ) && is_array( $item['variants'] ) ) {
-				foreach ( array_slice( $item['variants'], 0, 3 ) as $markup ) {
+				foreach ( array_slice( $item['variants'], 0, self::SCAN_MAX_VARIANTS ) as $markup ) {
 					if ( ! is_string( $markup ) || strlen( $markup ) > 500000 ) {
 						continue;
 					}
@@ -1550,11 +1590,12 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 		 *
 		 * Used for blocks the editor does not know. Every string attribute gets a test value; the
 		 * variants leave on or off settings as they are, turn them all on, and turn them all off.
+		 * The alone variants fill one text attribute each.
 		 *
 		 * @since 2.3.0
 		 *
 		 * @param \WP_Block_Type $block Registered block type.
-		 * @return array{variants: string[], markers: array<string, string>}
+		 * @return array{variants: string[], alone: string[], markers: array<string, string>}
 		 */
 		private function linguator_build_scan_item( $block ) {
 			$strings  = array();
@@ -1602,8 +1643,24 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 				);
 			}
 
+			$alone = array();
+
+			// One variant per text attribute, every other attribute at its default.
+			foreach ( array_slice( $strings, 0, self::SCAN_MAX_VARIANTS, true ) as $key => $marker ) {
+				$alone[] = serialize_block(
+					array(
+						'blockName'    => (string) $block->name,
+						'attrs'        => array( $key => $marker ),
+						'innerBlocks'  => array(),
+						'innerHTML'    => '',
+						'innerContent' => array(),
+					)
+				);
+			}
+
 			return array(
 				'variants' => $variants,
+				'alone'    => $alone,
 				'markers'  => $markers,
 			);
 		}
@@ -1617,11 +1674,10 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 		 *
 		 * @param string[]              $variants Block markup, one entry per variant.
 		 * @param array<string, string> $markers  Test value => attribute path.
-		 * @return array{r: string, a: string[]} Result text (a test value was shown as text), markup (shown,
-		 *         but printed as HTML code), none (rendered, no test value shown) or unknown (nothing rendered),
-		 *         and the attribute paths that were shown.
+		 * @return array{r: string, a: string[]} Result text (a test value was shown as text), none (rendered,
+		 *         no test value shown) or unknown (nothing rendered), and the attribute paths that were shown.
 		 */
-		private function linguator_scan_block_markup( array $variants, array $markers, $probe = false ) {
+		private function linguator_scan_block_markup( array $variants, array $markers ) {
 			global $post;
 
 			$previous_post = $post;
@@ -1649,7 +1705,6 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 
 			$rendered = false;
 			$found    = array();
-			$as_code  = array();
 
 			foreach ( $variants as $markup ) {
 				$level  = ob_get_level();
@@ -1675,16 +1730,6 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 				$visible  = $this->linguator_get_visible_text( $output );
 
 				foreach ( $markers as $marker => $path ) {
-					// Second pass: the tag sent after the test value came out as a real tag, so the block
-					// prints this attribute as HTML code (an icon, an embed, formatted text).
-					if ( $probe ) {
-						if ( false !== stripos( $output, '<b>' . $marker . 'h</b>' ) ) {
-							$as_code[ $path ] = true;
-						}
-
-						continue;
-					}
-
 					if ( false !== stripos( $visible, (string) $marker ) ) {
 						$found[ $path ] = true;
 					}
@@ -1697,13 +1742,6 @@ if ( ! class_exists( 'Supported_Blocks' ) ) {
 
 			if ( $previous_post ) {
 				setup_postdata( $previous_post );
-			}
-
-			if ( $probe ) {
-				return array(
-					'r' => '',
-					'a' => array_keys( $as_code ),
-				);
 			}
 
 			if ( ! empty( $found ) ) {
