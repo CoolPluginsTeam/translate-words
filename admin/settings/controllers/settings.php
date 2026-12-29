@@ -687,13 +687,11 @@ class Linguator_Settings extends Linguator_Admin_Base {
 			$translations_data=array('total_string_count' => 0, 'total_character_count' => 0, 'total_time_taken' => 0, 'service_providers' => array());
 			if(Linguator_Translation_Dashboard::class){
 				$avilable_service_providers = array(
-					'chrome_local_ai'      => 'Chrome AI',
-					'edge_local_ai'        => 'Edge AI',
-					'google'               => 'Google',
-					'gemini'               => 'Gemini AI',
-					'openai'               => 'OpenAI',
-					'localAiTranslator'    => 'Chrome AI',
-					'edgeLocalAiTranslator' => 'Edge AI',
+					'chrome-built-in-ai' => 'Chrome AI',
+					'edge-built-in-ai'   => 'Edge AI',
+					'google-translate'   => 'Google',
+					'gemini'             => 'Gemini AI',
+					'openai'             => 'OpenAI',
 				);
 				if ( function_exists( 'linguator_get_external_ai_providers' ) ) {
 					foreach ( linguator_get_external_ai_providers() as $external_key => $external ) {
@@ -705,7 +703,7 @@ class Linguator_Settings extends Linguator_Admin_Base {
 				$translations_data['total_string']=isset($cpt_dashboard_data['total_string_count']) ? $this->linguator_format_number($cpt_dashboard_data['total_string_count']) : 0;
 				$translations_data['total_character']=isset($cpt_dashboard_data['total_character_count']) ? $this->linguator_format_number($cpt_dashboard_data['total_character_count']) : 0;
 				$translations_data['total_time']=isset($cpt_dashboard_data['total_time_taken']) ? $this->linguator_format_time_taken($cpt_dashboard_data['total_time_taken']) : 0;
-				$translations_data['total_pages']=isset($cpt_dashboard_data['data']) ? count($cpt_dashboard_data['data']) : 0;
+				$translations_data['total_pages']=isset($cpt_dashboard_data['total_pages']) ? $cpt_dashboard_data['total_pages'] : 0;
 				$translations_data['service_providers']=array_map(function($item) use ($avilable_service_providers){
 					$key = is_string( $item ) ? $item : '';
 					if ( isset( $avilable_service_providers[ $key ] ) ) {

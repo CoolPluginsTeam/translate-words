@@ -5,13 +5,20 @@ final class LMAT_MCP_Security {
  private static $authenticated = false;
  private static $owner = 0;
 
+ /** Set once the old Application Passwords are gone, so the cleanup queries do not run again. */
+ const LEGACY_DONE_OPTION = 'lmat_mcp_legacy_cleanup_done';
+ /** Set while the notice about the removed passwords is shown. */
+ const LEGACY_NOTICE_OPTION = 'lmat_mcp_legacy_notice';
+
  public static function init() {
   // Run after core's application-password and cookie checks. Only our custom
   // credential can override their failed Basic-auth attempt on our exact route.
   add_filter( 'rest_authentication_errors', array( __CLASS__, 'authenticate' ), 200 );
   add_filter( 'rest_pre_dispatch', array( __CLASS__, 'restrict_dispatch' ), 0, 3 );
   add_action( 'wp_authenticate_application_password_errors', array( __CLASS__, 'deny_legacy_password' ), 10, 3 );
+  add_action( 'admin_init', array( __CLASS__, 'dismiss_legacy_notice' ), 10, 0 );
   add_action( 'admin_init', array( __CLASS__, 'revoke_legacy_passwords' ) );
+  add_action( 'admin_notices', array( __CLASS__, 'legacy_migration_notice' ), 10, 0 );
  }
  public static function secure_transport() {
   return is_ssl() || ( function_exists( 'wp_get_environment_type' ) && in_array( wp_get_environment_type(), array( 'local', 'development' ), true ) );
@@ -97,13 +104,15 @@ final class LMAT_MCP_Security {
   }
  }
  public static function revoke_legacy_passwords() {
-  if ( ! current_user_can( 'manage_options' ) || ! class_exists( 'WP_Application_Passwords' ) ) { return; }
+  if ( ! current_user_can( 'manage_options' ) || ! class_exists( 'WP_Application_Passwords' ) || get_option( self::LEGACY_DONE_OPTION ) ) { return; }
   // This query finds only users who received credentials from the old setup.
   // phpcs:disable WordPress.DB.SlowDBQuery -- One-time cleanup of old credentials, run only by an admin.
   $ids = get_users( array( 'blog_id' => 0, 'fields' => 'ID', 'meta_key' => 'cpaf_mcp_credentials' ) );
   $named = get_users( array( 'blog_id' => 0, 'fields' => 'ID', 'meta_key' => '_application_passwords', 'meta_value' => 'AI Translation Tools - ', 'meta_compare' => 'LIKE' ) );
   // phpcs:enable WordPress.DB.SlowDBQuery
   $ids = array_unique( array_merge( $ids, $named ) );
+  $revoked = false;
+  $all_done = true;
   foreach ( $ids as $user_id ) {
    $legacy = get_user_meta( $user_id, 'cpaf_mcp_credentials', true );
    $complete = true;
@@ -111,7 +120,7 @@ final class LMAT_MCP_Security {
    foreach ( WP_Application_Passwords::get_user_application_passwords( $user_id ) as $password ) {
     if ( isset( $password['name'] ) && 0 === strpos( $password['name'], 'AI Translation Tools - ' ) ) {
      $deleted = WP_Application_Passwords::delete_application_password( $user_id, $password['uuid'] );
-     if ( is_wp_error( $deleted ) || ! $deleted ) { $complete = false; }
+     if ( is_wp_error( $deleted ) || ! $deleted ) { $complete = false; } else { $revoked = true; }
     }
    }
    foreach ( is_array( $legacy ) ? $legacy : array() as $credential ) {
@@ -119,10 +128,45 @@ final class LMAT_MCP_Security {
     $existing = WP_Application_Passwords::get_user_application_password( $user_id, $credential['uuid'] );
     if ( $existing ) {
      $deleted = WP_Application_Passwords::delete_application_password( $user_id, $credential['uuid'] );
-     if ( is_wp_error( $deleted ) || ! $deleted ) { $complete = false; }
+     if ( is_wp_error( $deleted ) || ! $deleted ) { $complete = false; } else { $revoked = true; }
     }
    }
-   if ( $complete ) { delete_user_meta( $user_id, 'cpaf_mcp_credentials' ); }
+   if ( $complete ) { delete_user_meta( $user_id, 'cpaf_mcp_credentials' ); } else { $all_done = false; }
   }
+  if ( $revoked ) { update_option( self::LEGACY_NOTICE_OPTION, '1', false ); }
+  // A failed deletion is tried again on the next admin request.
+  if ( $all_done ) { update_option( self::LEGACY_DONE_OPTION, '1', true ); }
+ }
+ /**
+  * Hides the notice about removed passwords after a click on its Dismiss link.
+  *
+  * @return void
+  */
+ public static function dismiss_legacy_notice() {
+  if ( ! isset( $_GET['lmat_mcp_dismiss_legacy'] ) || ! current_user_can( 'manage_options' ) ) { return; }
+  check_admin_referer( 'lmat_mcp_dismiss_legacy' );
+  delete_option( self::LEGACY_NOTICE_OPTION );
+  wp_safe_redirect( remove_query_arg( array( 'lmat_mcp_dismiss_legacy', '_wpnonce' ) ) );
+  exit;
+ }
+ /**
+  * Tells administrators that old MCP connections were removed and must be created again.
+  *
+  * @return void
+  */
+ public static function legacy_migration_notice() {
+  if ( ! current_user_can( 'manage_options' ) || '1' !== get_option( self::LEGACY_NOTICE_OPTION ) || ! class_exists( 'LMAT_MCP_Tools_Page' ) ) { return; }
+  $dismiss_url = wp_nonce_url( add_query_arg( 'lmat_mcp_dismiss_legacy', '1' ), 'lmat_mcp_dismiss_legacy' );
+  ?>
+  <div class="notice notice-warning">
+   <p>
+    <strong><?php esc_html_e( 'MCP security upgrade:', 'translate-words' ); ?></strong>
+    <?php esc_html_e( 'The WordPress Application Passwords that older versions created for AI Translation Tools were removed. Create a new MCP connection to reconnect your AI app.', 'translate-words' ); ?>
+    <a href="<?php echo esc_url( LMAT_MCP_Tools_Page::url() ); ?>"><?php esc_html_e( 'Open MCP settings', 'translate-words' ); ?></a>
+    &nbsp;|&nbsp;
+    <a href="<?php echo esc_url( $dismiss_url ); ?>"><?php esc_html_e( 'Dismiss', 'translate-words' ); ?></a>
+   </p>
+  </div>
+  <?php
  }
 }

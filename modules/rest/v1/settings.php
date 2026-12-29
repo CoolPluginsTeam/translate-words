@@ -409,14 +409,9 @@ class Settings extends Abstract_Controller {
 		$stored_bool = $this->sanitize_boolean_param( $stored_value );
 		if ( $result !== false || $stored_bool === $complete ) {
 				$cpfm_opt_in_choice = linguator_get_cpfm_opt_in_choice();
-				$lmat_feedback_data = (bool) $this->options->get( 'lmat_feedback_data' );
-				if ( $complete && ( 'yes' === $cpfm_opt_in_choice || $lmat_feedback_data ) ) {
-					if ( class_exists( '\\CPFM_Usage_Cron' ) ) {
-						\CPFM_Usage_Cron::cpfm_schedule_event( 'lmat_extra_data_update' );
-						if ( 'no' !== $cpfm_opt_in_choice ) {
-							do_action( 'lmat_extra_data_update' );
-						}
-					}
+				if ( $complete && 'yes' === $cpfm_opt_in_choice && class_exists( '\\CPFM_Usage_Cron' ) ) {
+					\CPFM_Usage_Cron::cpfm_schedule_event( 'lmat_extra_data_update' );
+					do_action( 'lmat_extra_data_update' );
 				}
 			return rest_ensure_response( array(
 				'success' => true,
@@ -736,17 +731,8 @@ class Settings extends Abstract_Controller {
 		$response['lmat_video_status'] = get_option('lmat_video_status');
 		$response['lmat_migration_completed'] = get_option('lmat_migration_completed', false);
 		$response['lmat_setup_complete'] = $this->sanitize_boolean_param( get_option( 'lmat_setup_complete', false ) );
-		// Check CPFM opt-in choice and feedback data option (default to true if not explicitly set)
-		$raw_options = get_option( 'linguator' );
-		$is_setup_complete = get_option( 'lmat_setup_complete' );
-		if ( is_array( $raw_options ) && array_key_exists( 'lmat_feedback_data', $raw_options ) ) {
-			$response['lmat_feedback_data'] = (bool) $raw_options['lmat_feedback_data'];
-		} elseif ( ! $is_setup_complete ) {
-			$response['lmat_feedback_data'] = true;
-		} else {
-			$cpfm_opt_in_choice = linguator_get_cpfm_opt_in_choice();
-			$response['lmat_feedback_data'] = ( 'no' !== $cpfm_opt_in_choice );
-		}
+		// The switch shows the real consent: on only after an explicit yes.
+		$response['lmat_feedback_data'] = ( 'yes' === linguator_get_cpfm_opt_in_choice() );
 
 		// Never return raw API keys over REST; return masked values so the UI can show "configured".
 		// Keys live in dedicated WP options `connectors_ai_google_api_key`.
@@ -1128,20 +1114,13 @@ class Settings extends Abstract_Controller {
 				case 'media_support':
 					$this->trigger_mass_language_assignment( $option_name, $previous_value, $new_value );
 					break;
-
-				case 'lmat_feedback_data':
-					$opt_in = (bool) $new_value;
-					update_option( 'cpfm_opt_in_choice_cool_translations', $opt_in ? 'yes' : 'no' );
-					if ( $opt_in ) {
-						if ( class_exists( '\\CPFM_Usage_Cron' ) ) {
-							\CPFM_Usage_Cron::cpfm_schedule_event( 'lmat_extra_data_update' );
-							do_action( 'lmat_extra_data_update' );
-						}
-					}
-					break;
 			}
 		}
 		
+		if ( isset( $options['lmat_feedback_data'] ) ) {
+			$this->save_usage_consent( (bool) $options['lmat_feedback_data'] );
+		}
+
 		// Handle cron job scheduling/removal based on CPFM opt-in choice and data usage sharing
 		$this->handle_cron_scheduling();
 		
@@ -1160,17 +1139,38 @@ class Settings extends Abstract_Controller {
 	}
 
 	/**
+	 * Saves the usage data switch as the shared opt-in choice, when the user changed it.
+	 *
+	 * The settings screen sends the switch with every save. A switch left off is not stored as a "no",
+	 * because the choice is shared with the other Cool Plugins translation plugins.
+	 *
+	 * @param bool $opt_in Whether the switch is on.
+	 * @return void
+	 */
+	private function save_usage_consent( $opt_in ) {
+		if ( $opt_in === ( 'yes' === linguator_get_cpfm_opt_in_choice() ) ) {
+			return;
+		}
+
+		update_option( 'cpfm_opt_in_choice_cool_translations', $opt_in ? 'yes' : 'no' );
+
+		if ( $opt_in && class_exists( '\\CPFM_Usage_Cron' ) ) {
+			\CPFM_Usage_Cron::cpfm_schedule_event( 'lmat_extra_data_update' );
+			do_action( 'lmat_extra_data_update' );
+		}
+	}
+
+	/**
 	 * Handles cron job scheduling/removal based on CPFM opt-in choice and data usage sharing.
 	 *
 	 *  
 	 */
 	private function handle_cron_scheduling() {
 		$cpfm_opt_in_choice = linguator_get_cpfm_opt_in_choice();
-		$lmat_feedback_data = (bool) $this->options->get( 'lmat_feedback_data' );
 		$is_setup_complete  = get_option( 'lmat_setup_complete' );
 		
 		// Determine if cron should be scheduled based on the conditions
-		$should_schedule_cron = ( $is_setup_complete && ( 'yes' === $cpfm_opt_in_choice || $lmat_feedback_data ) );
+		$should_schedule_cron = ( $is_setup_complete && 'yes' === $cpfm_opt_in_choice );
 		
 		// Schedule or remove the cron job
 		if ( $should_schedule_cron ) {

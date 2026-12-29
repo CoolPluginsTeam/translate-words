@@ -1140,7 +1140,7 @@ const General =  ({ data, setData }) => {
                                         <p>{__("Opt in to receive email updates about security improvements, new features, helpful tutorials, and occasional special offers. We'll collect:", 'translate-words')} <a href='https://my.coolplugins.net/terms/usage-tracking/' target='_blank' rel="noopener noreferrer">Click Here</a></p>
                                         <ul style={{listStyleType: 'auto', paddingLeft: '20px'}}>
                                             <li>{__("Your website home URL and WordPress admin email.", 'translate-words')}</li>
-                                            <li>{__("To check plugin compatibility, we will collect the following: list of active plugins and themes, server type, MySQL version, WordPress version, memory limit, site language and database prefix.", 'translate-words')}</li>
+                                            <li>{__("To check plugin compatibility, we will collect the following: list of active plugins and themes, server type, MySQL version, WordPress version, memory limit, site language, database prefix, translation statistics and plugin settings.", 'translate-words')}</li>
                                         </ul>
                                     </div>
                                 </div>

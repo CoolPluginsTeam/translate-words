@@ -39,7 +39,7 @@ class Feedback_Data extends Abstract_Boolean {
 	 * @return bool
 	 */
 	protected function get_default() {
-		return true;
+		return false;
 	}
 
 	/**

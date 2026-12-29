@@ -298,6 +298,8 @@ if ( ! class_exists( 'Linguator_Page_Translation_Helper' ) ) {
 					'editor_type'            => $editor_type,
 					'date_time'              => $date,
 					'version_type'           => 'free',
+					// Only the bulk translation screen sends extraData.
+					'mode'                   => isset( $_POST['extraData'] ) ? 'bulk' : 'single-page',
 				);
 
 				if ( ! empty( $extra_data ) && is_array( $extra_data ) && count( $extra_data ) > 0 ) {

@@ -5,6 +5,8 @@ if(!defined('ABSPATH')){
     exit;
 }
 
+require_once __DIR__ . '/class-cpt-translation-stats.php';
+
 /**
  * Dashboard
  * 
@@ -79,6 +81,11 @@ if(!class_exists('Linguator_Translation_Dashboard')){
     class Linguator_Translation_Dashboard{
 
         /**
+         * Post/term meta key marking objects translated by Linguator (used for the unique count).
+         */
+        const OBJECT_META = '_cpt_stats_translated';
+
+        /**
          * Init
          * @var object
          */
@@ -101,112 +108,83 @@ if(!class_exists('Linguator_Translation_Dashboard')){
             return self::$init;
         }
 
-        public function __construct(){}
+        public function __construct(){
+            add_action('admin_init', array(__CLASS__, 'maybe_migrate'), 20, 0);
+        }
 
         /**
-         * Store options
-         * @param string $plugin_name
-         * @param string $prefix
-         * @param array $data
+         * Move Linguator's old statistics rows into the shared statistics option.
+         *
+         * @return void
+         */
+        public static function maybe_migrate(){
+            \CPT_Translation_Stats::maybe_migrate('lmat', LINGUATOR_VERSION);
+        }
+
+        /**
+         * Add a finished translation to the translation statistics.
+         *
+         * @param string $prefix     Stats prefix.
+         * @param string $unique_key Unused, kept for existing callers.
+         * @param string $old_data   Unused, kept for existing callers.
+         * @param array  $data       Translation data; string_count and character_count are required.
          * @return void
          */
         public static function store_options($prefix='', $unique_key='', $old_data='update', array $data = array()){
-            if(!empty($prefix) && isset($data['string_count']) && isset($data['character_count'])){
-                $prefix = sanitize_key($prefix);
-                $all_data = get_option('cpt_dashboard_data', array());
-                
-                if(isset($all_data[$prefix])){
-                    $data_update = false;
-                    foreach($all_data[$prefix] as $key => $translate_data){
-                        if(!empty($unique_key) && isset($translate_data[$unique_key]) && 
-                        sanitize_text_field($translate_data[$unique_key]) === sanitize_text_field($data[$unique_key]) && 
-                        sanitize_text_field($translate_data['service_provider']) === sanitize_text_field($data['service_provider']) &&
-                        sanitize_text_field($translate_data['target_language']) === sanitize_text_field($data['target_language']) &&
-                        sanitize_text_field($translate_data['source_language']) === sanitize_text_field($data['source_language'])
-                        ){
-                            
-                            if($old_data=='update'){
-                                $data['string_count'] = absint($data['string_count']) + absint($translate_data['string_count']);
-                                $data['character_count'] = absint($data['character_count']) + absint($translate_data['character_count']);
-                                $data['time_taken'] = absint($data['time_taken']) + absint($translate_data['time_taken']);
-                            }
-                            
-                            foreach($data as $id => $value){
-                                $all_data[$prefix][$key][sanitize_key($id)] = sanitize_text_field($value);
-                            }
-                            $data_update = true;
-                        }
-                    }
-
-                    if(!$data_update){
-                        $all_data[$prefix][] = array_map('sanitize_text_field', $data);
-                    }
-                }else{
-                    $all_data[$prefix][] = array_map('sanitize_text_field', $data);
-                }
-
-                update_option('cpt_dashboard_data', $all_data);
+            if(empty($prefix) || !isset($data['string_count']) || !isset($data['character_count'])){
+                return;
             }
+
+            $object_id = isset($data['post_id']) ? absint($data['post_id']) : 0;
+            $is_term   = isset($data['editor_type']) && 'taxonomy' === $data['editor_type'];
+            $taxonomy  = '';
+
+            if($is_term){
+                $term     = $object_id > 0 ? get_term($object_id) : null;
+                $taxonomy = $term instanceof \WP_Term ? $term->taxonomy : (isset($data['taxonomy']) ? (string) $data['taxonomy'] : '');
+            }
+
+            \CPT_Translation_Stats::record(
+                $prefix,
+                array(
+                    'provider'         => isset($data['service_provider']) ? (string) $data['service_provider'] : '',
+                    'mode'             => isset($data['mode']) ? (string) $data['mode'] : 'unknown',
+                    'editor'           => isset($data['editor_type']) ? (string) $data['editor_type'] : '',
+                    'object_id'        => $object_id,
+                    'object_kind'      => $is_term ? 'term' : 'post',
+                    'object_type'      => $is_term ? 'taxonomy' : '',
+                    'taxonomy'         => $taxonomy,
+                    'source_language'  => isset($data['source_language']) ? (string) $data['source_language'] : '',
+                    'target_language'  => isset($data['target_language']) ? (string) $data['target_language'] : '',
+                    'characters'       => absint($data['character_count']),
+                    'words'            => isset($data['word_count']) ? absint($data['word_count']) : 0,
+                    'strings'          => absint($data['string_count']),
+                    'duration_seconds' => isset($data['time_taken']) ? absint($data['time_taken']) : 0,
+                )
+            );
         }
 
         /**
-         * Get translation data
-         * @param string $prefix
+         * Get the translation totals of a plugin.
+         *
+         * @param string $prefix     Stats prefix.
+         * @param array  $key_exists Unused, kept for existing callers.
          * @return array
          */
         public static function get_translation_data($prefix, $key_exists=array()){
-            $prefix = sanitize_key($prefix);
-            $all_data = get_option('cpt_dashboard_data', array());
-            $data = array();
-            $used_service_providers = array();
+            $summary = \CPT_Translation_Stats::get_summary($prefix);
 
-            if(isset($all_data[$prefix])){
-                $total_string_count = 0;
-                $total_character_count = 0;
-                $total_time_taken = 0;
-
-                foreach($all_data[$prefix] as $key => $value){
-
-                    $continue=false;
-                    foreach($key_exists as $key_exists_key => $key_exists_value){
-                        if(!isset($value[$key_exists_key]) || (isset($value[$key_exists_key]) && $value[$key_exists_key] !== $key_exists_value)){
-                            $continue=true;
-                            break;
-                        }
-                    }
-
-                    if($continue){
-                        continue;
-                    }
-
-                    $total_string_count += isset($value['string_count']) ? absint($value['string_count']) : 0;
-                    $total_character_count += isset($value['character_count']) ? absint($value['character_count']) : 0;
-                    $total_time_taken += isset($value['time_taken']) ? absint($value['time_taken']) : 0;
-                    if(!in_array(sanitize_text_field($value['service_provider']), $used_service_providers)){
-                        $used_service_providers[] = isset($value['service_provider']) ? sanitize_text_field($value['service_provider']) : '';
-                    }
-                }
-
-                $data = array(
-                    'prefix' => $prefix,
-                    'data' => array_map(function($item) {
-                        return array_map('sanitize_text_field', $item);
-                    }, $all_data[$prefix]),
-                    'total_string_count' => $total_string_count,
-                    'total_character_count' => $total_character_count,
-                    'total_time_taken' => $total_time_taken,
-                    'service_providers' => $used_service_providers,
-                );
-            }else{
-                $data = array(
-                    'prefix' => $prefix,
-                    'total_string_count' => 0,
-                    'total_character_count' => 0,
-                    'total_time_taken' => 0,
-                );
-            }
-
-            return $data;
+            return array(
+                'prefix' => sanitize_key($prefix),
+                'total_string_count' => $summary['strings'],
+                'total_character_count' => $summary['characters'],
+                'total_time_taken' => $summary['duration_seconds'],
+                'total_pages' => $summary['unique_objects'],
+                // Another plugin can have loaded an older copy of the class without this method.
+                'service_providers' => is_callable(array('CPT_Translation_Stats', 'get_used_providers')) ? \CPT_Translation_Stats::get_used_providers($prefix) : array(),
+            );
         }
     }
+
+    \CPT_Translation_Stats::set_object_meta( 'lmat', Linguator_Translation_Dashboard::OBJECT_META );
 }

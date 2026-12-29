@@ -463,6 +463,11 @@ class Linguator {
 			unset( $settings['lmat_gemini_models_list']['fingerprint'] );
 		}
 
+		// The usage report also carries the translation statistics. The feedback server rejects reports over 60 KB.
+		if ( doing_action( 'lmat_extra_data_update' ) && is_callable( array( 'CPT_Translation_Stats', 'get_shareable_stats' ) ) ) {
+			$settings['translation_stats'] = \CPT_Translation_Stats::get_shareable_stats( 'lmat', max( 0, 40000 - strlen( (string) wp_json_encode( $settings ) ) ) );
+		}
+
 		return $settings;
 	}
 
@@ -605,6 +610,13 @@ class Linguator {
 			'pages'          => array( 'lmat', 'lmat_settings' ),
 			'always_show_on' => array( 'lmat', 'lmat_settings' ),
 			'plugin_name'    => 'lmat',
+			'i18n'           => array(
+				'panel_title'         => __( 'Help Improve Plugins', 'translate-words' ),
+				'yes_label'           => __( "Yes, it's OK", 'translate-words' ),
+				'no_label'            => __( 'No, Thanks', 'translate-words' ),
+				'more_info'           => __( 'More info', 'translate-words' ),
+				'consent_item_compat' => __( 'To check plugin compatibility, we will collect the following: list of active plugins and themes, server type, MySQL version, WordPress version, memory limit, site language, database prefix, translation statistics and plugin settings.', 'translate-words' ),
+			),
 		);
 
 		if ( class_exists( 'CPFM_Feedback_Notice' ) ) {
@@ -638,10 +650,10 @@ class Linguator {
 	}
 
 	/**
-	 * Check if the user consented to telemetry.
+	 * Check if the user consented to telemetry. No answer is not consent.
 	 */
 	public function has_usage_tracking_consent() {
-		return 'no' !== get_option( 'cpfm_opt_in_choice_cool_translations' );
+		return 'yes' === linguator_get_cpfm_opt_in_choice();
 	}
 
 	/**

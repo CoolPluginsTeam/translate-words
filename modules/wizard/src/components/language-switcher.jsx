@@ -12,7 +12,7 @@ const LanguageSwitcher = () => {
     const { setupProgress, setSetupProgress, data, setData } = React.useContext(setupContext) // get the context
     const [selectedLanguageSwitchers, setSelectedLanguageSwitchers] = React.useState(data.lmat_language_switcher_options || ['default']);
     const [lmatFeedbackData, setLmatFeedbackData] = React.useState(
-        data?.lmat_setup_complete && typeof data?.lmat_feedback_data === 'boolean' ? data.lmat_feedback_data : true
+        data?.lmat_feedback_data === true
     );
     const [showTerms, setShowTerms] = React.useState(false);
 
@@ -114,7 +114,7 @@ const LanguageSwitcher = () => {
                                 </p>
                                 <ul className="list-disc pl-4 space-y-1 m-0">
                                     <li>{__("Your website home URL and WordPress admin email.", 'translate-words')}</li>
-                                    <li>{__("To check plugin compatibility, we will collect: list of active plugins and themes, server type, MySQL version, WordPress version, memory limit, site language, database prefix, and setup wizard configuration.", 'translate-words')}</li>
+                                    <li>{__("To check plugin compatibility, we will collect: list of active plugins and themes, server type, MySQL version, WordPress version, memory limit, site language, database prefix, translation statistics, plugin settings and setup wizard configuration.", 'translate-words')}</li>
                                 </ul>
                             </div>
                         )}
