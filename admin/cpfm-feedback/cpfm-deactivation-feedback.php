@@ -34,6 +34,13 @@ if ( ! class_exists( 'CPFM_Deactivation_Feedback' ) ) {
 	class CPFM_Deactivation_Feedback {
 
 		/**
+		 * Longest follow-up note accepted, in characters.
+		 *
+		 * @var int
+		 */
+		const CPFM_NOTE_MAX_LENGTH = 1000;
+
+		/**
 		 * Registered plugin configs, keyed by id.
 		 *
 		 * @var array<string,array>
@@ -195,7 +202,7 @@ if ( ! class_exists( 'CPFM_Deactivation_Feedback' ) ) {
 			return $this->cpfm_text(
 				$cfg,
 				'consent',
-				'Submitting shares your reason plus your site URL, admin email and basic environment details (PHP, WordPress, active plugins). Skip & Deactivate sends nothing.'
+				'Submitting shares your reason and message, site URL, admin email, plugin version, active plugins and theme, and server details (server software, PHP, MySQL and WordPress versions, debug mode, memory and upload limits, permalink structure, multisite status, language and database prefix). Skip & Deactivate sends nothing.'
 			);
 		}
 
@@ -224,6 +231,7 @@ if ( ! class_exists( 'CPFM_Deactivation_Feedback' ) ) {
 				$map[ $pid ]  = $pcfg['slug'];
 				$i18n[ $pid ] = array(
 					'pickReason'   => $this->cpfm_text( $pcfg, 'pick_reason', 'Please choose a reason.' ),
+					'pickNote'     => $this->cpfm_text( $pcfg, 'pick_note', 'Please share details before submitting.' ),
 					'deactivating' => $this->cpfm_text( $pcfg, 'deactivating', 'Deactivating…' ),
 				);
 			}
@@ -293,7 +301,7 @@ if ( ! class_exists( 'CPFM_Deactivation_Feedback' ) ) {
 										<span class="cpfm-df__reason"><?php echo esc_html( $reason['title'] ); ?></span>
 									</label>
 									<?php if ( '' !== $reason['placeholder'] ) : ?>
-										<textarea class="cpfm-df__note" rows="2" data-reason="<?php echo esc_attr( $key ); ?>" placeholder="<?php echo esc_attr( $reason['placeholder'] ); ?>"></textarea>
+										<textarea class="cpfm-df__note" rows="2" data-reason="<?php echo esc_attr( $key ); ?>" placeholder="<?php echo esc_attr( $reason['placeholder'] ); ?>" aria-label="<?php echo esc_attr( $reason['placeholder'] ); ?>" aria-required="true" maxlength="<?php echo esc_attr( (string) self::CPFM_NOTE_MAX_LENGTH ); ?>"></textarea>
 									<?php endif; ?>
 								</div>
 							<?php endforeach; ?>
@@ -352,6 +360,12 @@ if ( ! class_exists( 'CPFM_Deactivation_Feedback' ) ) {
 			if ( ! array_key_exists( $reason, $reasons ) ) {
 				$reason = 'other';
 			}
+
+			// Same rule as the modal: a reason that shows a note field needs a note.
+			if ( '' === $message && '' !== $reasons[ $reason ]['placeholder'] ) {
+				wp_send_json_error( 'Message required.', 400 );
+			}
+			$message = mb_substr( $message, 0, self::CPFM_NOTE_MAX_LENGTH );
 
 			if ( '' === $cfg['api'] ) {
 				wp_send_json_success(); // Nothing to send — let the deactivation proceed.

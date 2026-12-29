@@ -86,10 +86,6 @@ $GLOBALS['lmat_local_config'] = apply_filters( 'lmat_local_config', $lmat_config
 class Linguator {
 
 	/**
-	 * @var Linguator_Admin_Feedback|null
-	 */
-	public $feedback;
-	/**
 	 * @var CPFM_Feedback_Notice|null
 	 */
 	public $cpfm_feedback_notice;
@@ -141,7 +137,6 @@ class Linguator {
 		}
 
 		// Initialize feedback functionality
-		$this->feedback = new \Linguator\Admin\Feedback\Linguator_Admin_Feedback( $this );
 		$this->register_cpfm_feedback();
 
 		/*
@@ -447,7 +442,28 @@ class Linguator {
 			add_action( 'update_option_cpfm_opt_in_choice_cool_translations', array( $this, 'sync_lmat_feedback_data_on_update' ), 10, 2 );
 		}
 
+		// 'lmat_feedback_settings' is never stored: the framework reads it with get_option() and gets the filtered settings.
+		add_filter( 'pre_option_lmat_feedback_settings', array( $this, 'get_feedback_settings' ), 10, 0 );
+
 		$this->register_usage_cron();
+	}
+
+	/**
+	 * Linguator settings for feedback payloads, without the hash of the Gemini API key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function get_feedback_settings() {
+		$settings = get_option( 'linguator', array() );
+		if ( ! is_array( $settings ) ) {
+			return array();
+		}
+
+		if ( isset( $settings['lmat_gemini_models_list'] ) && is_array( $settings['lmat_gemini_models_list'] ) ) {
+			unset( $settings['lmat_gemini_models_list']['fingerprint'] );
+		}
+
+		return $settings;
 	}
 
 	/**
@@ -537,7 +553,7 @@ class Linguator {
 					'site_key'               => '153',
 					'install_date_option'    => 'lmat_install_date',
 					'initial_version_option' => 'lmat_initial_version',
-					'onboarding_data'        => 'linguator',
+					'onboarding_data'        => 'lmat_feedback_settings',
 					'reasons'                => array(
 						'not_working'  => array(
 							'title'       => __( "The plugin isn't working", 'translate-words' ),
@@ -568,10 +584,11 @@ class Linguator {
 						'skip'         => __( 'Skip & Deactivate', 'translate-words' ),
 						'deactivating' => __( 'Deactivating…', 'translate-words' ),
 						'pick_reason'  => __( 'Please choose a reason.', 'translate-words' ),
+						'pick_note'    => __( 'Please share details before submitting.', 'translate-words' ),
 						'close_label'  => __( 'Close', 'translate-words' ),
 						/* translators: %s: company name. */
 						'byline'       => __( 'A plugin by %s', 'translate-words' ),
-						'consent'      => __( 'Submitting shares your reason plus your site URL, admin email and basic environment details (PHP, WordPress, active plugins). Skip & Deactivate sends nothing.', 'translate-words' ),
+						'consent'      => __( 'Submitting shares your reason and message, site URL, admin email, plugin version, active plugins and theme, and server details (server software, PHP, MySQL and WordPress versions, debug mode, memory and upload limits, permalink structure, multisite status, language and database prefix), plus your Linguator settings. Skip & Deactivate sends nothing.', 'translate-words' ),
 					),
 				)
 			);
@@ -614,7 +631,7 @@ class Linguator {
 				'consent_callback'       => array( $this, 'has_usage_tracking_consent' ),
 				'install_date_option'    => 'lmat_install_date',
 				'initial_version_option' => 'lmat_initial_version',
-				'onboarding_data'        => 'linguator',
+				'onboarding_data'        => 'lmat_feedback_settings',
 				'site_key'               => '153',
 			)
 		);
