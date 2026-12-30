@@ -482,6 +482,20 @@ class Linguator {
 		if ( class_exists( 'CPFM_Review' ) ) {
 			$name = 'Linguator – AI Auto Translate & Create Multilingual Sites';
 
+			$notice_screens = array(
+				'plugins',
+				'languages_page_lmat',
+				'languages_page_lmat_settings',
+				'languages_page_lmat_scan',
+				'toplevel_page_lmat',
+			);
+
+			// Every settings tab shares one screen ID, so the License tab is told apart by its tab argument.
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only tab check, nothing is saved.
+			if ( isset( $_GET['tab'] ) && 'license' === sanitize_key( wp_unslash( $_GET['tab'] ) ) ) {
+				$notice_screens = array_values( array_diff( $notice_screens, array( 'languages_page_lmat_settings' ) ) );
+			}
+
 			\CPFM_Review::cpfm_register(
 				array(
 					'id'          => 'lmat',
@@ -503,13 +517,7 @@ class Linguator {
 					'notice'      => array(
 						'enabled'        => true,
 						'template'       => 'two_step',
-						'screens'        => array(
-							'plugins',
-							'languages_page_lmat',
-							'languages_page_lmat_settings',
-							'languages_page_lmat_scan',
-							'toplevel_page_lmat',
-						),
+						'screens'        => $notice_screens,
 						'inline_screens' => array(),
 					),
 					'row'         => array( 'enabled' => true ),
